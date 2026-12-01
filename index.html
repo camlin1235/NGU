@@ -2933,6 +2933,12 @@
       return Number((amountDue - remaining).toFixed(2));
     }
 
+    function countPlayerHandCards(player) {
+      return Array.isArray(player && player.hand)
+        ? player.hand.reduce((count, card) => count + (card && !card.isPlaceholder ? 1 : 0), 0)
+        : 0;
+    }
+
     function replenishPlayerHandToThree(player, turnNumber = null) {
       if (!player || !gameState) return;
       const effectiveTurn = turnNumber !== null ? turnNumber : gameState.turn;
@@ -2941,16 +2947,24 @@
 
       const hasSurgery = player.hand.some(c => c && c.investmentCardType === 'experimental_surgery');
       const targetHandSize = hasSurgery ? 5 : 3;
-      if (player.hand.length >= targetHandSize) return;
+      let handCardCount = countPlayerHandCards(player);
+      if (handCardCount >= targetHandSize) {
+        player.hand = player.hand.filter(card => card && !card.isPlaceholder);
+        return;
+      }
 
-      while (player.hand.length < targetHandSize) {
+      while (handCardCount < targetHandSize) {
         const nextCard = drawNextPlayerDeckCard(effectiveTurn);
         if (!nextCard) break;
-        player.hand.push({
+        const drawnCard = {
           ...nextCard,
           uid: nextCard.uid || ('dd_' + effectiveTurn + '_' + player.id + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
           drawnTurn: effectiveTurn
-        });
+        };
+        const emptySlotIdx = player.hand.findIndex(card => card && card.isPlaceholder);
+        if (emptySlotIdx === -1) player.hand.push(drawnCard);
+        else player.hand[emptySlotIdx] = drawnCard;
+        handCardCount++;
       }
 
       player.lastReplenishedTurn = effectiveTurn;
@@ -3086,7 +3100,11 @@
             return;
           }
           if (!Array.isArray(victim.hand)) victim.hand = [];
-          if (victim.hand.length === 0) {
+          let availableIndexes = victim.hand.reduce((indexes, card, index) => {
+            if (card && !card.isPlaceholder) indexes.push(index);
+            return indexes;
+          }, []);
+          if (availableIndexes.length === 0) {
             const fallbackPool = (Array.isArray(playercarddeck) && playercarddeck.length > 0)
               ? playercarddeck.filter(c => c && !c.isPlaceholder)
               : DRAW_CARDS;
@@ -3097,9 +3115,15 @@
               ...tpl,
               uid: `pvp_stolen_${gameState.turn}_${victim.id}_${Math.random().toString(36).slice(2, 7)}`
             });
+            availableIndexes = [victim.hand.length - 1];
           }
-          const randIdx = Math.floor(Math.random() * victim.hand.length);
+          const randIdx = availableIndexes[Math.floor(Math.random() * availableIndexes.length)];
           const [transferredCard] = victim.hand.splice(randIdx, 1);
+          victim.hand.splice(randIdx, 0, {
+            uid: `stolen_slot_${gameState.turn}_${victim.id}_${Math.random().toString(36).slice(2, 7)}`,
+            isPlaceholder: true,
+            stolenBy: actor.name
+          });
           actor.hand = Array.isArray(actor.hand) ? actor.hand : [];
           actor.hand.push(transferredCard);
           const cardLabel = pvpType === 'iou' ? 'IOU' : 'This Is A StickUp';
@@ -3227,7 +3251,7 @@
       }
 
       const targetOptions = targetPool.map(cand => ({
-        label: `${cand.isAI ? '🤖' : '🎯'} Target ${cand.name} (${Array.isArray(cand.hand) ? cand.hand.length : 0} cards)`,
+        label: `${cand.isAI ? '🤖' : '🎯'} Target ${cand.name} (${countPlayerHandCards(cand)} cards)`,
         onClick: () => {
           closeCardActionModal();
           if (typeof removeSourceCardFn === 'function') removeSourceCardFn();
@@ -3405,7 +3429,7 @@
       }
 
       if (card.pvpCardType === 'give_held_card') {
-        const otherHeldCards = player.hand.filter(c => c && c.uid !== uid);
+        const otherHeldCards = player.hand.filter(c => c && !c.isPlaceholder && c.uid !== uid);
         if (otherHeldCards.length === 0) {
           showToast('No Card to Pass', 'You have no other held cards in your hand to give away.', 'warning');
           return;
@@ -3464,10 +3488,12 @@
     }
 
     function isCardDiscardable(card) {
-      return Boolean(card) && !(
+      if (!card || card.isPlaceholder) return false;
+      const hasPositiveIncome = typeof card.gameIncomeDelta === 'number' && card.gameIncomeDelta > 0;
+      return !(
         card.undiscardable ||
-        card.singletonInCirculation ||
-        typeof card.gameIncomeDelta === 'number' ||
+        (card.singletonInCirculation && !hasPositiveIncome) ||
+        (typeof card.gameIncomeDelta === 'number' && !hasPositiveIncome) ||
         card.pvpCardType === 'doofus_harry' ||
         card.id === 'doofus_harry' ||
         card.repairCardRule ||
@@ -4647,6 +4673,22 @@
       const drawPhasePreview = document.getElementById('cardDrawPhaseHandPreview');
 
       const renderHandCardHtml = (card, allowPlay) => {
+        if (card && card.isPlaceholder) {
+          const stolenBy = String(card.stolenBy || 'another player').replace(/[&<>"']/g, character => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+          })[character]);
+          return `
+            <div class="w-full max-w-[515px] max-h-full aspect-[515/668] mx-auto m-0 p-3 rounded-xl bg-slate-950/70 border-2 border-dashed border-rose-500/50 flex flex-col items-center justify-center gap-2 text-center select-none">
+              <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Empty Card Slot</span>
+              <span class="text-xs font-extrabold uppercase tracking-wide text-rose-400">Stolen By</span>
+              <span class="text-sm font-extrabold text-white break-words">${stolenBy}</span>
+            </div>
+          `;
+        }
         const customImageUrl = typeof card.imageUrl === 'string' && card.imageUrl.trim() ? card.imageUrl.trim() : '';
         const driveMatch = customImageUrl.match(/drive\.google\.com\/file\/d\/([^/]+)/);
         const normalizedPreviewUrl = customImageUrl.replace(/\/preview1(?=[?#]|$)/i, '/preview');
@@ -4682,10 +4724,15 @@
             </div>
             ${allowPlay && !activeP.isAI
               ? (() => {
-                  const isPassiveCard = (typeof card.gameIncomeDelta === 'number' && card.gameIncomeDelta !== 0) || card.investmentCardType === 'gambling_addiction';
+                  const hasPassiveIncome = typeof card.gameIncomeDelta === 'number' && card.gameIncomeDelta !== 0;
+                  const isPassiveCard = hasPassiveIncome || card.investmentCardType === 'gambling_addiction';
                   if (isPassiveCard) {
                     return `<div class="pt-2 border-t border-slate-800/80 text-[10px] font-mono text-amber-300/90 shrink-0">
-                      Passive • Triggers at start of each turn while held
+                      <div>Passive • ${hasPassiveIncome ? 'Affects income while held' : 'Triggers at start of each turn while held'}</div>
+                      ${isCardDiscardable(card)
+                        ? `<button type="button" onclick="discardDrawnCardFromHand('${card.uid}')" class="mt-1.5 w-full py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-rose-950/80 border border-slate-700 hover:border-rose-500/50 text-slate-200 hover:text-rose-300 font-bold text-[11px] transition">Discard</button>`
+                        : ''
+                      }
                     </div>`;
                   }
                   const isBondCard = card.investmentCardType === 'bond';
