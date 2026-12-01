@@ -2231,6 +2231,7 @@
     let bgPulseSynth = null;
     let bgChordLoop = null;
     let bgPulseLoop = null;
+    let sfxAudio = null;
 
     function toggleSoundEffects() {
       isSoundEnabled = !isSoundEnabled;
@@ -2250,6 +2251,92 @@
         }
       }
       showToast('Sound Effects', isSoundEnabled ? 'SFX enabled.' : 'SFX muted.', 'info');
+    }
+
+    async function getSoundEffectsAudio(effect) {
+      await Tone.start();
+      if (!sfxAudio) sfxAudio = {};
+
+      if (effect === 'cash' && !sfxAudio.cash) {
+        sfxAudio.cash = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'triangle' },
+          envelope: { attack: 0.005, decay: 0.25, sustain: 0.05, release: 0.6 }
+        }).toDestination();
+        sfxAudio.cash.volume.value = -8;
+      }
+      if (effect === 'flip') {
+        if (!sfxAudio.chime) {
+          sfxAudio.chime = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'triangle' },
+            envelope: { attack: 0.01, decay: 0.25, sustain: 0.05, release: 0.4 }
+          }).toDestination();
+          sfxAudio.chime.volume.value = -10;
+        }
+      }
+      if (effect === 'buzzer' && !sfxAudio.buzzer) {
+        sfxAudio.buzzer = new Tone.Synth({
+          oscillator: { type: 'sawtooth' },
+          envelope: { attack: 0.01, decay: 0.4, sustain: 0.2, release: 0.3 }
+        }).toDestination();
+        sfxAudio.buzzer.volume.value = -8;
+      }
+      if (effect === 'buy' && !sfxAudio.buy) {
+        sfxAudio.buy = new Tone.Synth({
+          oscillator: { type: 'sine' },
+          envelope: { attack: 0.004, decay: 0.12, sustain: 0.02, release: 0.18 }
+        }).toDestination();
+        sfxAudio.buy.volume.value = -9;
+      }
+      if (effect === 'sell' && !sfxAudio.sell) {
+        sfxAudio.sell = new Tone.Synth({
+          oscillator: { type: 'triangle' },
+          envelope: { attack: 0.004, decay: 0.14, sustain: 0.02, release: 0.2 }
+        }).toDestination();
+        sfxAudio.sell.volume.value = -9;
+      }
+      if (effect === 'trash' && !sfxAudio.trashNoise) {
+        sfxAudio.trashFilter = new Tone.Filter({ frequency: 2800, type: 'bandpass', Q: 1.8 }).toDestination();
+        sfxAudio.trashNoise = new Tone.NoiseSynth({
+          noise: { type: 'white' },
+          envelope: { attack: 0.002, decay: 0.055, sustain: 0, release: 0.02 }
+        }).connect(sfxAudio.trashFilter);
+        sfxAudio.trashNoise.volume.value = -10;
+        sfxAudio.trashThud = new Tone.MembraneSynth({
+          pitchDecay: 0.05,
+          octaves: 2,
+          envelope: { attack: 0.004, decay: 0.14, sustain: 0, release: 0.12 }
+        }).toDestination();
+        sfxAudio.trashThud.volume.value = -13;
+      }
+      if (effect === 'flip' && !sfxAudio.flipNoise) {
+        sfxAudio.flipNoise = new Tone.NoiseSynth({
+          noise: { type: 'white' },
+          envelope: { attack: 0.005, decay: 0.07, sustain: 0 }
+        }).toDestination();
+        sfxAudio.flipNoise.volume.value = -16;
+      }
+      if (effect === 'shuffle' && !sfxAudio.shuffleNoise) {
+        sfxAudio.shuffleFilter = new Tone.Filter({ frequency: 1900, type: 'bandpass', Q: 1.4 }).toDestination();
+        sfxAudio.shuffleNoise = new Tone.NoiseSynth({
+          noise: { type: 'white' },
+          envelope: { attack: 0.003, decay: 0.045, sustain: 0, release: 0.02 }
+        }).connect(sfxAudio.shuffleFilter);
+        sfxAudio.shuffleNoise.volume.value = -11;
+      }
+      if (effect === 'fold' && !sfxAudio.foldNoise) {
+        sfxAudio.foldNoise = new Tone.NoiseSynth({
+          noise: { type: 'pink' },
+          envelope: { attack: 0.002, decay: 0.065, sustain: 0, release: 0.03 }
+        }).toDestination();
+        sfxAudio.foldNoise.volume.value = -12;
+        sfxAudio.foldThud = new Tone.MembraneSynth({
+          pitchDecay: 0.03,
+          octaves: 2,
+          envelope: { attack: 0.002, decay: 0.09, sustain: 0, release: 0.08 }
+        }).toDestination();
+        sfxAudio.foldThud.volume.value = -14;
+      }
+      return sfxAudio;
     }
 
     async function toggleBackgroundMusic() {
@@ -2335,19 +2422,14 @@
       }
     }
 
-    async function playKaChingSound() {
+    async function playKaChingSound(delay = 0) {
       if (!isSoundEnabled) return;
       try {
-        await Tone.start();
-        const synth = new Tone.PolySynth(Tone.Synth, {
-          oscillator: { type: 'triangle' },
-          envelope: { attack: 0.005, decay: 0.25, sustain: 0.05, release: 0.6 }
-        }).toDestination();
-        synth.volume.value = -6;
-        const now = Tone.now();
-        synth.triggerAttackRelease('B5', '16n', now);
-        synth.triggerAttackRelease('E6', '8n', now + 0.09);
-        synth.triggerAttackRelease(['E6', 'B6'], '4n', now + 0.16);
+        const audio = await getSoundEffectsAudio('cash');
+        const now = Tone.now() + delay;
+        audio.cash.triggerAttackRelease('B5', '16n', now);
+        audio.cash.triggerAttackRelease('E6', '8n', now + 0.09);
+        audio.cash.triggerAttackRelease(['E6', 'B6'], '4n', now + 0.16);
       } catch (e) {
         console.warn('Audio playback skipped:', e);
       }
@@ -2357,45 +2439,26 @@
     async function playTrashBagSound() {
       if (!isSoundEnabled) return;
       try {
-        await Tone.start();
-        const crinkleFilter = new Tone.Filter({ frequency: 2800, type: 'bandpass', Q: 1.8 }).toDestination();
-        const crinkleNoise = new Tone.NoiseSynth({
-          noise: { type: 'white' },
-          envelope: { attack: 0.002, decay: 0.055, sustain: 0, release: 0.02 }
-        }).connect(crinkleFilter);
-        crinkleNoise.volume.value = -10;
-
-        const bagDropThud = new Tone.MembraneSynth({
-          pitchDecay: 0.05,
-          octaves: 2,
-          envelope: { attack: 0.004, decay: 0.14, sustain: 0, release: 0.12 }
-        }).toDestination();
-        bagDropThud.volume.value = -13;
-
+        const audio = await getSoundEffectsAudio('trash');
         const now = Tone.now();
         const rustleOffsets = [0, 0.045, 0.095, 0.155, 0.22, 0.29, 0.37];
         rustleOffsets.forEach((dt, idx) => {
-          crinkleFilter.frequency.setValueAtTime(2200 + ((idx * 520) % 2400), now + dt);
-          crinkleNoise.triggerAttackRelease('32n', now + dt);
+          audio.trashFilter.frequency.setValueAtTime(2200 + ((idx * 520) % 2400), now + dt);
+          audio.trashNoise.triggerAttackRelease('32n', now + dt);
         });
-        bagDropThud.triggerAttackRelease('F2', '16n', now + 0.26);
+        audio.trashThud.triggerAttackRelease('F2', '16n', now + 0.26);
       } catch (e) {
         console.warn('Trash bag audio skipped:', e);
       }
     }
 
-    async function playBuzzerSound() {
+    async function playBuzzerSound(delay = 0) {
       if (!isSoundEnabled) return;
       try {
-        await Tone.start();
-        const synth = new Tone.Synth({
-          oscillator: { type: 'sawtooth' },
-          envelope: { attack: 0.01, decay: 0.4, sustain: 0.2, release: 0.3 }
-        }).toDestination();
-        synth.volume.value = -8;
-        const now = Tone.now();
-        synth.triggerAttackRelease('E2', '8n', now);
-        synth.triggerAttackRelease('D#2', '4n', now + 0.14);
+        const audio = await getSoundEffectsAudio('buzzer');
+        const now = Tone.now() + delay;
+        audio.buzzer.triggerAttackRelease('E2', '8n', now);
+        audio.buzzer.triggerAttackRelease('D#2', '4n', now + 0.14);
       } catch (e) {
         console.warn('Audio playback skipped:', e);
       }
@@ -2404,15 +2467,10 @@
     async function playBuySound() {
       if (!isSoundEnabled) return;
       try {
-        await Tone.start();
-        const synth = new Tone.Synth({
-          oscillator: { type: 'sine' },
-          envelope: { attack: 0.004, decay: 0.12, sustain: 0.02, release: 0.18 }
-        }).toDestination();
-        synth.volume.value = -9;
+        const audio = await getSoundEffectsAudio('buy');
         const now = Tone.now();
-        synth.triggerAttackRelease('C5', '32n', now);
-        synth.triggerAttackRelease('G5', '16n', now + 0.055);
+        audio.buy.triggerAttackRelease('C5', '32n', now);
+        audio.buy.triggerAttackRelease('G5', '16n', now + 0.055);
       } catch (e) {
         console.warn('Audio playback skipped:', e);
       }
@@ -2421,15 +2479,10 @@
     async function playSellSound() {
       if (!isSoundEnabled) return;
       try {
-        await Tone.start();
-        const synth = new Tone.Synth({
-          oscillator: { type: 'triangle' },
-          envelope: { attack: 0.004, decay: 0.14, sustain: 0.02, release: 0.2 }
-        }).toDestination();
-        synth.volume.value = -9;
+        const audio = await getSoundEffectsAudio('sell');
         const now = Tone.now();
-        synth.triggerAttackRelease('G5', '32n', now);
-        synth.triggerAttackRelease('D5', '16n', now + 0.055);
+        audio.sell.triggerAttackRelease('G5', '32n', now);
+        audio.sell.triggerAttackRelease('D5', '16n', now + 0.055);
       } catch (e) {
         console.warn('Audio playback skipped:', e);
       }
@@ -2438,22 +2491,11 @@
     async function playCardFlipSound() {
       if (!isSoundEnabled) return;
       try {
-        await Tone.start();
-        const noise = new Tone.NoiseSynth({
-          noise: { type: 'white' },
-          envelope: { attack: 0.005, decay: 0.07, sustain: 0 }
-        }).toDestination();
-        noise.volume.value = -16;
-        noise.triggerAttackRelease('32n');
-
-        const chime = new Tone.PolySynth(Tone.Synth, {
-          oscillator: { type: 'triangle' },
-          envelope: { attack: 0.01, decay: 0.25, sustain: 0.05, release: 0.4 }
-        }).toDestination();
-        chime.volume.value = -10;
+        const audio = await getSoundEffectsAudio('flip');
         const now = Tone.now();
-        chime.triggerAttackRelease('D5', '16n', now + 0.18);
-        chime.triggerAttackRelease(['A5', 'D6'], '8n', now + 0.26);
+        audio.flipNoise.triggerAttackRelease('32n', now);
+        audio.chime.triggerAttackRelease('D5', '16n', now + 0.18);
+        audio.chime.triggerAttackRelease(['A5', 'D6'], '8n', now + 0.26);
       } catch (e) {
         console.warn('Audio playback skipped:', e);
       }
@@ -2462,19 +2504,12 @@
     async function playCardShuffleSound() {
       if (!isSoundEnabled) return;
       try {
-        await Tone.start();
-        const filter = new Tone.Filter({ frequency: 1900, type: 'bandpass', Q: 1.4 }).toDestination();
-        const riffleNoise = new Tone.NoiseSynth({
-          noise: { type: 'white' },
-          envelope: { attack: 0.003, decay: 0.045, sustain: 0, release: 0.02 }
-        }).connect(filter);
-        riffleNoise.volume.value = -11;
-
+        const audio = await getSoundEffectsAudio('shuffle');
         const now = Tone.now();
-        const offsets = [0, 0.06, 0.12, 0.19, 0.27, 0.36, 0.46, 0.57, 0.68];
+        const offsets = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4];
         offsets.forEach((dt, idx) => {
-          filter.frequency.setValueAtTime(1650 + (idx % 4) * 260, now + dt);
-          riffleNoise.triggerAttackRelease('32n', now + dt);
+          audio.shuffleFilter.frequency.setValueAtTime(1650 + (idx % 4) * 260, now + dt);
+          audio.shuffleNoise.triggerAttackRelease('32n', now + dt);
         });
       } catch (e) {
         console.warn('Shuffle audio skipped:', e);
@@ -2484,23 +2519,10 @@
     async function playCardFoldSound() {
       if (!isSoundEnabled) return;
       try {
-        await Tone.start();
-        const snapNoise = new Tone.NoiseSynth({
-          noise: { type: 'pink' },
-          envelope: { attack: 0.002, decay: 0.065, sustain: 0, release: 0.03 }
-        }).toDestination();
-        snapNoise.volume.value = -12;
-
-        const thud = new Tone.MembraneSynth({
-          pitchDecay: 0.03,
-          octaves: 2,
-          envelope: { attack: 0.002, decay: 0.09, sustain: 0, release: 0.08 }
-        }).toDestination();
-        thud.volume.value = -14;
-
+        const audio = await getSoundEffectsAudio('fold');
         const now = Tone.now();
-        snapNoise.triggerAttackRelease('16n', now);
-        thud.triggerAttackRelease('G2', '32n', now + 0.02);
+        audio.foldNoise.triggerAttackRelease('16n', now);
+        audio.foldThud.triggerAttackRelease('G2', '32n', now + 0.02);
       } catch (e) {
         console.warn('Fold audio skipped:', e);
       }
@@ -4125,8 +4147,8 @@
           if (flipEl) flipEl.classList.add('card-flipped');
           netImpact += rollData.cvs[i];
         }
-        if (netImpact > 0) playKaChingSound();
-        else if (netImpact < 0) playBuzzerSound();
+        if (netImpact > 0) playKaChingSound(0.65);
+        else if (netImpact < 0) playBuzzerSound(0.65);
       }, 450);
       rollAnimationTimers.push(simultaneousFlipTimeout);
 
@@ -4247,7 +4269,7 @@
           const cardTimer = setTimeout(() => {
             const cardEl = document.getElementById(`rainDeckCard_${r}`);
             if (cardEl) cardEl.classList.add('animate-merged-rain-card');
-            if (r % 6 === 0) playCardFoldSound();
+            if (r % 18 === 0) playCardFoldSound();
           }, r * stepMs);
           rollAnimationTimers.push(cardTimer);
         }
