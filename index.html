@@ -1681,13 +1681,13 @@
     ];
 
     const AI_PERSONAS = [
-      { id: 'conservative', name: 'Arthur Pendelton', title: 'Conservative Banker', weights: [0.65, 0.30, 0.05, 0.00] },
-      { id: 'balanced', name: 'Maya Lin', title: 'Balanced Indexer', weights: [0.20, 0.50, 0.25, 0.05] },
-      { id: 'growth', name: 'Devon Vance', title: 'Growth Tech Bro', weights: [0.05, 0.15, 0.55, 0.25] },
-      { id: 'crypto', name: 'Satoshi Max', title: 'Crypto Degen', weights: [0.00, 0.05, 0.20, 0.75] },
-      { id: 'quant', name: 'Dr. Elena Rostova', title: 'Quantitative Arbitrageur', weights: [0.30, 0.30, 0.25, 0.15] },
-      { id: 'dividend', name: 'Walter Sterling', title: 'Dividend Aristocrat', weights: [0.50, 0.40, 0.10, 0.00] },
-      { id: 'momentum', name: 'Zoe Mercer', title: 'Momentum Scalper', weights: [0.05, 0.10, 0.45, 0.40] }
+      { id: 'conservative', name: 'Arthur Pendelton', title: 'Conservative Banker', weights: [0.65, 0.30, 0.05, 0.00], discardRate: 0.12 },
+      { id: 'balanced', name: 'Maya Lin', title: 'Balanced Indexer', weights: [0.20, 0.50, 0.25, 0.05], discardRate: 0.22 },
+      { id: 'growth', name: 'Devon Vance', title: 'Growth Tech Bro', weights: [0.05, 0.15, 0.55, 0.25], discardRate: 0.30 },
+      { id: 'crypto', name: 'Satoshi Max', title: 'Crypto Degen', weights: [0.00, 0.05, 0.20, 0.75], discardRate: 0.38 },
+      { id: 'quant', name: 'Dr. Elena Rostova', title: 'Quantitative Arbitrageur', weights: [0.30, 0.30, 0.25, 0.15], discardRate: 0.26 },
+      { id: 'dividend', name: 'Walter Sterling', title: 'Dividend Aristocrat', weights: [0.50, 0.40, 0.10, 0.00], discardRate: 0.16 },
+      { id: 'momentum', name: 'Zoe Mercer', title: 'Momentum Scalper', weights: [0.05, 0.10, 0.45, 0.40], discardRate: 0.34 }
     ];
 
     const PLAYER_COLORS = ['#fbbf24', '#38bdf8', '#34d399', '#f472b6', '#a78bfa', '#fb923c', '#2dd4bf', '#f87171'];
@@ -3463,14 +3463,8 @@
       renderAll();
     }
 
-    function discardDrawnCardFromHand(uid) {
-      if (!gameState) return;
-      const player = gameState.players[gameState.activePlayerIndex];
-      if (!player || player.isAI || !Array.isArray(player.hand)) return;
-      const idx = player.hand.findIndex(c => c.uid === uid);
-      if (idx === -1) return;
-      const card = player.hand[idx];
-      if (
+    function isCardDiscardable(card) {
+      return Boolean(card) && !(
         card.undiscardable ||
         card.singletonInCirculation ||
         typeof card.gameIncomeDelta === 'number' ||
@@ -3478,9 +3472,13 @@
         card.id === 'doofus_harry' ||
         card.repairCardRule ||
         (Number(card.cashPenaltyAmount) || 0) > 0
-      ) {
-        return;
-      }
+      );
+    }
+
+    function discardCardFromHand(player, uid, shouldRender = true) {
+      if (!gameState || !player || !Array.isArray(player.hand)) return false;
+      const idx = player.hand.findIndex(c => c.uid === uid);
+      if (idx === -1 || !isCardDiscardable(player.hand[idx])) return false;
       const [removed] = player.hand.splice(idx, 1);
       playTrashBagSound();
       if (removed.investmentCardType === 'nest_egg') {
@@ -3515,8 +3513,16 @@
       }
       if (!Array.isArray(gameState.drawDeck)) gameState.drawDeck = [];
       gameState.drawDeck.unshift({ ...removed, uid: 'dd_disc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6) });
-      addLog(`🗑️ ${player.name} discarded "${card.name}".`, 'info');
-      renderAll();
+      addLog(`🗑️ ${player.name} discarded "${removed.name}".`, 'info');
+      if (shouldRender) renderAll();
+      return true;
+    }
+
+    function discardDrawnCardFromHand(uid) {
+      if (!gameState) return;
+      const player = gameState.players[gameState.activePlayerIndex];
+      if (!player || player.isAI) return;
+      discardCardFromHand(player, uid);
     }
 
     function settleUnpaidTaxBalanceIfPossible(player) {
@@ -3779,6 +3785,14 @@
             if (curIdx !== -1) ai.hand.splice(curIdx, 1);
           });
         }
+      });
+
+      const baseDiscardRate = Number(ai.persona && ai.persona.discardRate);
+      const discardRate = Number.isFinite(baseDiscardRate) ? baseDiscardRate : 0.25;
+      [...ai.hand].forEach(card => {
+        if (!isCardDiscardable(card)) return;
+        const chance = Math.max(0, Math.min(1, discardRate + (Math.random() * 0.2 - 0.1)));
+        if (Math.random() < chance) discardCardFromHand(ai, card.uid, false);
       });
 
       replenishPlayerHandToThree(ai, gameState.turn);
@@ -4681,15 +4695,7 @@
                     </div>`;
                   }
                   const isAutoOnly = Boolean(card.oneTimeTaxFeeImmunity || card.pvpCardType === 'tax_refund');
-                  const isUndiscardable = Boolean(
-                    card.undiscardable ||
-                    card.singletonInCirculation ||
-                    typeof card.gameIncomeDelta === 'number' ||
-                    card.pvpCardType === 'doofus_harry' ||
-                    card.id === 'doofus_harry' ||
-                    card.repairCardRule ||
-                    (Number(card.cashPenaltyAmount) || 0) > 0
-                  );
+                  const isUndiscardable = !isCardDiscardable(card);
                   if (isAutoOnly) {
                     return `<div class="pt-2 border-t border-slate-800/80 grid grid-cols-1 gap-1.5 shrink-0">
                       <button type="button" onclick="discardDrawnCardFromHand('${card.uid}')" class="w-full py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-rose-950/80 border border-slate-700 hover:border-rose-500/50 text-slate-200 hover:text-rose-300 font-bold text-[11px] transition">Discard</button>
