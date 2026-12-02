@@ -279,15 +279,386 @@
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
+
+    @keyframes phasePanelEnter {
+      0% { opacity: 0; transform: translateY(12px) scale(0.99); filter: blur(3px); }
+      65% { opacity: 1; transform: translateY(-2px) scale(1); filter: blur(0); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    .phase-panel-enter {
+      animation: phasePanelEnter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .phase-panel-enter { animation-duration: 1ms; }
+    }
+
+    @keyframes tutorialSceneReveal {
+      from { opacity: 0; transform: translateY(8px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .tutorial-stage {
+      display: none;
+      animation: tutorialSceneReveal 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #tutorialCutscene[data-step="0"] .tutorial-stage[data-tutorial-step="0"],
+    #tutorialCutscene[data-step="1"] .tutorial-stage[data-tutorial-step="1"],
+    #tutorialCutscene[data-step="2"] .tutorial-stage[data-tutorial-step="2"],
+    #tutorialCutscene[data-step="3"] .tutorial-stage[data-tutorial-step="3"] {
+      display: grid;
+    }
+    .tutorial-phase-pill {
+      opacity: 0.45;
+      transition: opacity 180ms ease, color 180ms ease, background-color 180ms ease;
+    }
+    #tutorialCutscene[data-step="0"] [data-phase-index="0"],
+    #tutorialCutscene[data-step="1"] [data-phase-index="1"],
+    #tutorialCutscene[data-step="2"] [data-phase-index="2"],
+    #tutorialCutscene[data-step="3"] [data-phase-index="3"] {
+      opacity: 1;
+      color: #fde68a;
+      background-color: rgba(245, 158, 11, 0.14);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tutorial-stage,
+      .tutorial-phase-pill { animation: none; transition: none; }
+    }
+
+    .story-card-marquee {
+      display: none;
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    @media (min-width: 1440px) {
+      #gameExperienceModal[data-show-story-cards="true"] .story-card-marquee { display: block; }
+    }
+    .story-card-rail {
+      position: absolute;
+      top: 1vh;
+      bottom: 1vh;
+      width: min(clamp(190px, 16.25vw, 260px), calc((100vw - 72rem) / 2 - 24px));
+      overflow: hidden;
+      opacity: 0.44;
+      filter: saturate(0.82);
+      -webkit-mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
+      mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
+    }
+    .story-card-rail-left { left: calc(25% - 18rem); transform: translateX(-50%); }
+    .story-card-rail-right { right: calc(25% - 18rem); transform: translateX(50%); }
+    .story-card-rail-track {
+      display: flex;
+      flex-direction: column;
+      animation: storyCardDrift 300s linear infinite;
+      will-change: transform;
+    }
+    .story-card-rail-right .story-card-rail-track { animation-duration: 360s; animation-direction: reverse; }
+    .story-card-rail-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      padding-bottom: 0.65rem;
+    }
+    .story-card-rail-list img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 515 / 668;
+      object-fit: cover;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      border-radius: 6px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+    .story-roster-detail {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      line-clamp: 2;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+    }
+    #gameStoryContent {
+      height: min(90dvh, 700px);
+      max-height: calc(100dvh - 2rem);
+      overflow: hidden;
+    }
+    @media (max-height: 560px) {
+      #gameStoryContent { padding: 0.65rem; }
+      #gameStoryContent > div { gap: 0.5rem; }
+      #gameStoryContent header { padding-bottom: 0.5rem; }
+      #gameStoryContent main { margin-top: 0.5rem; gap: 0.5rem; }
+      #gameStoryContent footer { margin-top: 0.5rem; padding-top: 0.5rem; }
+      #gameStoryRoster { margin-top: 0.25rem; gap: 0.25rem; }
+    }
+    @media (max-height: 420px) {
+      #gameStoryContent .story-narrative p:nth-child(2) { display: none; }
+      #gameStoryRoster .story-roster-detail { line-clamp: 1; -webkit-line-clamp: 1; }
+      #gameStoryContent footer button { padding: 0.3rem 0.55rem; }
+    }
+    body[data-card-scroll-context="menu"] {
+      --card-scroll-content-width: 46rem;
+      --card-scroll-content-center: 11.5rem;
+    }
+    body[data-card-scroll-context="setup"] {
+      --card-scroll-content-width: 64rem;
+      --card-scroll-content-center: 16rem;
+    }
+    #backgroundCardMarquee {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    @media (min-width: 1280px) {
+      body[data-show-card-marquee="true"] #backgroundCardMarquee { display: block; }
+    }
+    .global-card-rail {
+      width: min(clamp(190px, 16.25vw, 260px), calc((100vw - var(--card-scroll-content-width)) / 2 - 24px));
+    }
+    .global-card-rail-left {
+      left: calc(25% - var(--card-scroll-content-center));
+      transform: translateX(-50%);
+    }
+    .global-card-rail-right {
+      right: calc(25% - var(--card-scroll-content-center));
+      transform: translateX(50%);
+    }
+    .overlay-card-marquee {
+      display: none;
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    @media (min-width: 1024px) {
+      #settingsModal[data-show-card-marquee="true"] .overlay-card-marquee,
+      #creditsModal[data-show-card-marquee="true"] .overlay-card-marquee { display: block; }
+    }
+    .overlay-card-rail {
+      width: min(clamp(190px, 16.25vw, 260px), calc((100vw - 28rem) / 2 - 24px));
+    }
+    .overlay-card-rail-left { left: calc(25% - 7rem); transform: translateX(-50%); }
+    .overlay-card-rail-right { right: calc(25% - 7rem); transform: translateX(50%); }
+    @keyframes storyCardDrift {
+      to { transform: translateY(-50%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .story-card-rail-track { animation: none; }
+    }
+
+    .card-hand-grid {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      flex-wrap: nowrap;
+      overflow: hidden;
+      padding: 2rem 1rem 1rem;
+      min-height: 100%;
+    }
+
+    .hand-card {
+      flex-shrink: 0;
+      transform-origin: 50% 100%;
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+      border: 3px solid #d6b45a;
+      box-shadow:
+        inset 0 0 0 1px #6d511d,
+        inset 0 0 0 3px rgba(255, 229, 153, 0.9),
+        0 0 0 1px rgba(255, 219, 128, 0.4),
+        0 5px 16px rgba(0, 0, 0, 0.35);
+    }
+    .hand-card:hover,
+    .hand-card:focus-within,
+    .hand-card.is-revealed {
+      z-index: 40 !important;
+    }
+    .hand-card::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border: 1px solid rgba(255, 225, 143, 0.85);
+      border-radius: 0.6rem;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .hand-card-artwork > img,
+    .hand-card-artwork > iframe {
+      transform: scale(1.08);
+    }
+
+    .hand-card-artwork,
+    .hand-card-overlay {
+      transition: filter 0.18s ease, opacity 0.18s ease;
+    }
+    .card-preview-trigger {
+      display: inline;
+      padding: 0;
+      border: 0;
+      border-bottom: 1px dotted rgba(252, 211, 77, 0.75);
+      background: transparent;
+      color: #fde68a;
+      font: inherit;
+      line-height: inherit;
+      cursor: help;
+    }
+    .card-preview-trigger:hover,
+    .card-preview-trigger:focus-visible {
+      color: #fff;
+      border-bottom-color: #fbbf24;
+      outline: none;
+    }
+    #cardPreviewPopover {
+      display: none;
+      position: fixed;
+      z-index: 70;
+      width: min(320px, calc(100vw - 16px));
+      grid-template-columns: 82px minmax(0, 1fr);
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid rgba(245, 196, 74, 0.75);
+      border-radius: 10px;
+      background: rgba(8, 17, 15, 0.98);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 224, 138, 0.16);
+      color: #e2e8f0;
+    }
+    #cardPreviewPopover.is-open {
+      display: grid;
+    }
+    .card-preview-art {
+      width: 82px;
+      aspect-ratio: 515 / 668;
+      overflow: hidden;
+      border: 1px solid rgba(245, 196, 74, 0.45);
+      border-radius: 6px;
+      background: #111827;
+    }
+    .card-preview-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .card-preview-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      color: #fcd34d;
+      font-size: 30px;
+      text-align: center;
+    }
+    .card-preview-copy {
+      min-width: 0;
+      align-self: center;
+    }
+    .card-preview-copy h4 {
+      margin: 0 0 5px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+    .card-preview-copy p {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 11px;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+    .hand-card-overlay {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .hand-card:hover .hand-card-artwork,
+    .hand-card:focus-within .hand-card-artwork,
+    .hand-card.is-revealed .hand-card-artwork {
+      filter: brightness(0.72);
+    }
+    .hand-card:hover .hand-card-overlay,
+    .hand-card:focus-within .hand-card-overlay,
+    .hand-card.is-revealed .hand-card-overlay {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .hand-card:focus-visible {
+      outline: 2px solid #fbbf24;
+      outline-offset: 3px;
+    }
+    .hand-card-dust-clone {
+      position: fixed !important;
+      z-index: 100 !important;
+      margin: 0 !important;
+      pointer-events: none !important;
+      transform-origin: center;
+    }
+    .hand-card-dust-clone.is-dusting {
+      animation: handCardDissolve 760ms ease-out forwards;
+    }
+    .hand-card-dust-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .hand-card-dust {
+      position: absolute;
+      left: var(--dust-left);
+      top: var(--dust-top);
+      width: var(--dust-size);
+      height: var(--dust-size);
+      border-radius: 50%;
+      background: #fbbf24;
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.85);
+      opacity: 0;
+      animation: handCardDustParticle 680ms ease-out var(--dust-delay) forwards;
+    }
+    .hand-card-dust:nth-child(3n) {
+      background: #a7f3d0;
+      box-shadow: 0 0 8px rgba(110, 231, 183, 0.8);
+    }
+    @keyframes handCardDissolve {
+      0% { opacity: 1; filter: brightness(1); transform: scale(1); }
+      18% { opacity: 1; filter: brightness(1.35) saturate(0.75); transform: scale(1.01); }
+      100% { opacity: 0; filter: brightness(1.7) saturate(0.2) blur(2px); transform: scale(0.96) translateY(-5px); }
+    }
+    @keyframes handCardDustParticle {
+      0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.25); }
+      12% { opacity: 1; }
+      100% { opacity: 0; transform: translate3d(var(--dust-x), var(--dust-y), 0) scale(0.1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hand-card-dust-clone.is-dusting { animation-duration: 120ms; }
+      .hand-card-dust { animation-duration: 120ms; }
+    }
+
+    @media (hover: none) {
+      .hand-card:hover:not(.is-revealed):not(:focus-within) .hand-card-artwork {
+        filter: none;
+      }
+      .hand-card:hover:not(.is-revealed):not(:focus-within) .hand-card-overlay {
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
   </style>
 </head>
 
-<body class="felt-pattern antialiased selection:bg-amber-500/30 selection:text-amber-200">
+<body class="felt-pattern antialiased selection:bg-amber-500/30 selection:text-amber-200" data-show-card-marquee="true" data-card-scroll-context="menu">
+
+  <div id="backgroundCardMarquee" aria-hidden="true">
+    <div class="story-card-rail global-card-rail global-card-rail-left"><div class="story-card-rail-track"></div></div>
+    <div class="story-card-rail story-card-rail-right global-card-rail global-card-rail-right"><div class="story-card-rail-track"></div></div>
+  </div>
 
   <!-- ======================================================================= -->
   <!-- 2. SCREEN 1: MAIN MENU SCREEN                                           -->
   <!-- ======================================================================= -->
-  <div id="mainMenuScreen" class="min-h-dvh w-full max-w-[100vw] flex items-center justify-center p-[clamp(0.75rem,3vw,2.5rem)] overflow-x-hidden">
+  <div id="mainMenuScreen" class="relative z-10 min-h-dvh w-full max-w-[100vw] flex items-center justify-center p-[clamp(0.75rem,3vw,2.5rem)] overflow-x-hidden">
     <div class="w-full max-w-[min(94vw,46rem)] max-h-[calc(100dvh-clamp(1.5rem,6vw,5rem))] overflow-y-auto bg-slate-900/95 border border-emerald-800/60 rounded-2xl shadow-2xl backdrop-blur-md flex flex-col">
       <div class="h-1.5 w-full shrink-0 bg-gradient-to-r from-emerald-500 via-amber-400 to-emerald-500"></div>
 
@@ -333,7 +704,7 @@
   <!-- ======================================================================= -->
   <!-- 3. SCREEN 2: MULTI-STEP GAME SETUP WIZARD                               -->
   <!-- ======================================================================= -->
-  <div id="setupScreen" class="hidden min-h-dvh w-full max-w-[100vw] flex items-center justify-center p-[clamp(0.5rem,2.5vw,2rem)] overflow-x-hidden">
+  <div id="setupScreen" class="hidden relative z-10 min-h-dvh w-full max-w-[100vw] flex items-center justify-center p-[clamp(0.5rem,2.5vw,2rem)] overflow-x-hidden">
     <div class="w-full max-w-[min(95vw,64rem)] max-h-[calc(100dvh-clamp(1rem,5vw,4rem))] bg-slate-900/95 border border-emerald-800/60 rounded-2xl shadow-2xl overflow-hidden backdrop-blur-md flex flex-col">
       <div class="h-1.5 w-full shrink-0 bg-gradient-to-r from-emerald-500 via-amber-400 to-emerald-500"></div>
 
@@ -661,10 +1032,11 @@
 
         <!-- Phase View 3: Card Draw & Hand Play -->
         <section id="cardDrawPhaseSection" class="hidden flex-1 min-h-0 bg-slate-900/90 border border-slate-800 rounded-xl p-2 shadow-lg flex flex-col justify-between">
-          <div id="cardDrawPhaseHandPreview" class="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 sm:grid-cols-3 gap-2 items-stretch"></div>
+          <div id="cardDrawPhaseStatus" class="mb-2 rounded-lg border border-amber-500/30 bg-amber-950/30 px-3 py-2 text-xs font-semibold text-amber-200"></div>
+          <div id="cardDrawPhaseHandPreview" class="flex-1 min-h-0 overflow-hidden flex card-hand-grid items-end"></div>
           <div class="mt-2 pt-2 border-t border-slate-800 shrink-0">
-            <button type="button" onclick="advancePlayerTurnPhase()" class="w-full py-4 px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition transform active:scale-98">
-              Next Phase
+            <button id="btnContinueFromCardDraw" type="button" onclick="advancePlayerTurnPhase()" class="w-full py-4 px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition transform active:scale-98">
+              Continue to Buy Phase
             </button>
           </div>
         </section>
@@ -957,7 +1329,11 @@
 
   <!-- 5.4 Settings Modal -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden">
+    <div class="overlay-card-marquee" aria-hidden="true">
+      <div class="story-card-rail overlay-card-rail overlay-card-rail-left"><div class="story-card-rail-track"></div></div>
+      <div class="story-card-rail story-card-rail-right overlay-card-rail overlay-card-rail-right"><div class="story-card-rail-track"></div></div>
+    </div>
+    <div class="relative z-10 w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden">
       <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-950">
         <h3 class="text-base font-bold text-white flex items-center gap-2">
           <span>⚙️ Settings</span>
@@ -1000,7 +1376,11 @@
 
   <!-- 5.5 Credits Modal -->
   <div id="creditsModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="w-full max-w-md bg-slate-900 border border-amber-500/40 rounded-2xl shadow-2xl overflow-hidden">
+    <div class="overlay-card-marquee" aria-hidden="true">
+      <div class="story-card-rail overlay-card-rail overlay-card-rail-left"><div class="story-card-rail-track"></div></div>
+      <div class="story-card-rail story-card-rail-right overlay-card-rail overlay-card-rail-right"><div class="story-card-rail-track"></div></div>
+    </div>
+    <div class="relative z-10 w-full max-w-md bg-slate-900 border border-amber-500/40 rounded-2xl shadow-2xl overflow-hidden">
       <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-950">
         <h3 class="text-base font-bold text-white flex items-center gap-2">
           <span>🏅 Credits</span>
@@ -1022,7 +1402,197 @@
     </div>
   </div>
 
-  <!-- 5.6 End-of-Game Victory & Standings Modal -->
+  <!-- 5.6 First-Game Check, Story and Quick Tutorial -->
+  <div id="gameExperienceModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3">
+    <div id="storyCardMarquee" class="story-card-marquee" aria-hidden="true">
+      <div id="storyCardRailLeft" class="story-card-rail story-card-rail-left"><div class="story-card-rail-track"></div></div>
+      <div id="storyCardRailRight" class="story-card-rail story-card-rail-right"><div class="story-card-rail-track"></div></div>
+    </div>
+    <div class="relative z-10 w-full max-w-6xl max-h-[calc(100dvh-2rem)] overflow-hidden bg-slate-900 border border-amber-500/50 rounded-xl shadow-2xl">
+      <div id="gameExperienceQuestion" class="p-5 sm:p-6 text-center">
+        <div class="text-3xl mb-2">🃏</div>
+        <h2 class="font-serif text-xl sm:text-2xl font-extrabold text-white">Have you played before?</h2>
+        <p class="text-sm text-slate-300 mt-2">Your players and game mode are ready.</p>
+        <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button type="button" onclick="answerGameExperience(true)" class="px-5 py-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition">Yes, start the game</button>
+          <button type="button" onclick="answerGameExperience(false)" class="px-5 py-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-bold text-sm transition">No, show me how</button>
+        </div>
+        <button type="button" onclick="closeGameExperienceModal()" class="mt-3 px-4 py-2 text-xs font-semibold text-slate-400 hover:text-white transition">Back to player setup</button>
+      </div>
+
+      <div id="gameStoryContent" class="hidden max-h-[calc(100dvh-2rem)] overflow-hidden flex-col p-4 sm:p-5 lg:p-6">
+        <div class="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col">
+          <header class="flex flex-wrap items-end justify-between gap-x-5 gap-y-3 border-b border-slate-700 pb-3">
+            <div class="min-w-0">
+              <div class="text-[9px] font-bold uppercase tracking-[0.18em] text-amber-400">Private briefing · Wall Street</div>
+              <h2 id="gameStoryHeadline" class="mt-1 font-serif text-xl sm:text-2xl font-extrabold text-white">One title. Five competitors.</h2>
+            </div>
+            <div class="flex shrink-0 items-center gap-3 border-l-2 border-emerald-400 pl-3">
+              <span class="font-mono text-2xl sm:text-3xl font-extrabold leading-none text-emerald-300">$100K</span>
+              <span class="text-[9px] font-bold uppercase leading-tight tracking-wide text-slate-400">Net-worth<br>finish line</span>
+            </div>
+          </header>
+
+          <main class="mt-3 grid min-h-0 flex-1 grid-cols-1 gap-4 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+            <section class="flex flex-col justify-between gap-3 border-l-2 border-amber-500/70 pl-3 sm:pl-4">
+              <div class="space-y-2 text-xs sm:text-sm leading-relaxed text-slate-300">
+                <p>A wealthy Wall Street investor is searching for the next generation of successful investors. You and a select field enter an exclusive contest with equal starting capital and very different instincts.</p>
+                <p>Grow your net worth to $100,000 before anyone else. Ambition, reputation, or proving doubters wrong drives the field. One bad investment can cost ground; one sharp move can put you first.</p>
+              </div>
+              <div class="border-t border-slate-700 pt-2">
+                <div class="text-[9px] font-bold uppercase tracking-widest text-sky-300">The rules</div>
+                <p class="mt-1 text-[11px] leading-relaxed text-slate-400">Invest wisely. Manage your money. Watch the market and your rivals.</p>
+                <p class="mt-2 font-serif text-sm font-bold text-white">Equal opportunity. Different strategies. One winner.</p>
+              </div>
+            </section>
+
+            <section class="min-w-0 border-t border-slate-700 pt-3 md:border-l md:border-t-0 md:pl-4 md:pt-0">
+              <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                <h3 class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-white">Meet the field</h3>
+                <p id="gameStoryRosterSummary" class="text-[9px] font-mono uppercase tracking-wide text-amber-300" aria-live="polite"></p>
+              </div>
+              <ul id="gameStoryRoster" class="mt-2 grid grid-cols-2 gap-1.5 text-slate-300"></ul>
+            </section>
+          </main>
+
+          <footer class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-700 pt-3">
+            <button type="button" onclick="showGameExperienceQuestion()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold transition">Back</button>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="skipGameStory()" class="px-3 py-2 rounded-lg border border-slate-600 text-slate-300 hover:bg-slate-800 text-[11px] font-bold transition">Skip story</button>
+              <button type="button" onclick="continueFromGameStory()" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-extrabold transition">Continue to tutorial</button>
+            </div>
+          </footer>
+        </div>
+      </div>
+
+      <div id="gameTutorialContent" class="hidden max-h-[calc(100dvh-2rem)] overflow-y-auto p-4 sm:p-6">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-widest text-amber-400">Quick Guide</div>
+            <h2 class="font-serif text-xl sm:text-2xl font-extrabold text-white mt-1">A turn on the trading floor</h2>
+          </div>
+          <span id="tutorialStepCounter" class="font-mono text-[10px] font-bold text-slate-400">Step 1 of 4</span>
+        </div>
+
+        <div id="tutorialCutscene" data-step="0" class="mt-4 overflow-hidden rounded-xl border border-emerald-700/50 bg-[#07110d] shadow-inner">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-950/90 px-3 py-2">
+            <div class="flex items-center gap-2 text-[10px] font-mono font-bold uppercase tracking-wider">
+              <span class="text-amber-300">Month 4</span><span class="text-slate-600">•</span><span class="text-emerald-300">Maya Lin</span>
+            </div>
+            <div id="tutorialCutsceneCaption" class="text-[10px] font-semibold text-slate-300" aria-live="polite">Allowance arrives. The new month begins.</div>
+          </div>
+
+          <div class="grid grid-cols-4 border-b border-slate-800 bg-slate-900/80">
+            <div data-phase-index="0" class="tutorial-phase-pill px-1 py-2 text-center text-[9px] sm:text-[10px] font-bold text-slate-300">1 · Income</div>
+            <div data-phase-index="1" class="tutorial-phase-pill px-1 py-2 text-center text-[9px] sm:text-[10px] font-bold text-slate-300">2 · Cards</div>
+            <div data-phase-index="2" class="tutorial-phase-pill px-1 py-2 text-center text-[9px] sm:text-[10px] font-bold text-slate-300">3 · Trade</div>
+            <div data-phase-index="3" class="tutorial-phase-pill px-1 py-2 text-center text-[9px] sm:text-[10px] font-bold text-slate-300">4 · Market</div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-[minmax(0,0.9fr)_minmax(0,2.2fr)_minmax(0,1.1fr)] min-h-[300px]">
+            <aside class="border-b sm:border-b-0 sm:border-r border-slate-800 bg-slate-900/70 p-3">
+              <div class="text-[9px] font-bold uppercase tracking-wider text-slate-500">Leaderboard</div>
+              <div class="mt-2 space-y-1.5 text-[10px]">
+                <div class="flex items-center justify-between rounded bg-amber-400/10 px-2 py-1.5 text-amber-100"><span>1. Maya Lin</span><strong>$2,750</strong></div>
+                <div class="flex items-center justify-between px-2 text-slate-400"><span>2. Alex Morgan</span><span>$2,420</span></div>
+                <div class="flex items-center justify-between px-2 text-slate-500"><span>3. Sam Rivera</span><span>$1,980</span></div>
+              </div>
+              <div class="mt-4 border-t border-slate-800 pt-3 text-[9px] font-bold uppercase tracking-wider text-slate-500">Market Wire</div>
+              <div class="mt-2 space-y-2 text-[9px] leading-relaxed text-slate-400">
+                <p><span class="text-emerald-300">UP</span> Treasury demand lifts bond prices.</p>
+                <p><span class="text-rose-300">NEWS</span> Volatility rattles crypto traders.</p>
+              </div>
+              <div class="mt-4 border-t border-slate-800 pt-3 text-[9px] font-bold uppercase tracking-wider text-slate-500">Portfolio</div>
+              <div class="mt-1 text-sm font-extrabold text-white">Maya Lin</div>
+              <div class="mt-3 space-y-2 font-mono text-[10px]">
+                <div class="flex justify-between gap-2"><span class="text-slate-400">Cash</span><strong id="tutorialMockCash" class="text-emerald-300">$2,000</strong></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-400">Stocks</span><strong class="text-sky-300">$750</strong></div>
+                <div class="flex justify-between gap-2 border-t border-slate-800 pt-2"><span class="text-slate-300">Net Worth</span><strong id="tutorialMockNetWorth" class="text-amber-300">$2,750</strong></div>
+              </div>
+              <div class="mt-3 h-1.5 overflow-hidden rounded bg-slate-950"><div class="h-full w-[3%] bg-gradient-to-r from-emerald-500 to-amber-400"></div></div>
+              <div class="mt-1 text-right font-mono text-[9px] text-slate-500">$100K goal</div>
+            </aside>
+
+            <div class="relative min-w-0 border-b md:border-b-0 md:border-r border-slate-800 p-3 sm:p-4">
+              <div class="tutorial-stage grid-cols-1 gap-3" data-tutorial-step="0">
+                <div class="flex items-center justify-between gap-2">
+                  <div><div class="text-[9px] uppercase tracking-widest text-emerald-300">Monthly allowance</div><div class="text-sm font-extrabold text-white">Cash hits your account</div></div>
+                  <div class="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 font-mono text-sm font-extrabold text-emerald-300">+$1,000</div>
+                </div>
+                <div class="flex items-center gap-2 text-[10px] text-slate-400"><span class="h-2 w-2 rounded-full bg-emerald-400"></span>Income and held-card effects settle before your turn.</div>
+              </div>
+
+              <div class="tutorial-stage grid-cols-1 gap-3" data-tutorial-step="1">
+                <div class="flex items-center justify-between gap-2"><div><div class="text-[9px] uppercase tracking-widest text-amber-300">Card phase</div><div class="text-sm font-extrabold text-white">Draw, react, or use a card</div></div><span class="rounded border border-amber-500/30 bg-amber-500/10 px-2 py-1 font-mono text-[9px] text-amber-200">HAND 3 / 3</span></div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div class="overflow-hidden rounded-lg border border-amber-400/40 bg-slate-950"><img src="assets/images/tip-money.png" alt="Tip Money card" class="aspect-[515/668] w-full object-cover"><div class="px-1.5 py-1 text-[9px] font-bold text-white">Tip Money · Use</div></div>
+                  <div class="overflow-hidden rounded-lg border border-emerald-400/40 bg-slate-950"><img src="assets/images/bonds.png" alt="Bonds card" class="aspect-[515/668] w-full object-cover"><div class="px-1.5 py-1 text-[9px] font-bold text-white">Bonds · Hold</div></div>
+                  <div class="overflow-hidden rounded-lg border border-sky-400/40 bg-slate-950"><img src="assets/images/no-u.png" alt="No-U response card" class="aspect-[515/668] w-full object-cover"><div class="px-1.5 py-1 text-[9px] font-bold text-white">No-U! · React</div></div>
+                </div>
+              </div>
+
+              <div class="tutorial-stage grid-cols-1 gap-3" data-tutorial-step="2">
+                <div><div class="text-[9px] uppercase tracking-widest text-sky-300">Trading desk</div><div class="text-sm font-extrabold text-white">Choose whole shares</div></div>
+                <div class="grid grid-cols-2 gap-2 text-[10px]">
+                  <div class="rounded-lg border border-slate-700 bg-slate-950 p-2"><div class="font-bold text-sky-300">Treasury Bonds</div><div class="mt-1 font-mono text-slate-300">$50.00 / share</div><div class="mt-2 flex gap-1"><span class="rounded bg-emerald-500 px-2 py-1 font-bold text-slate-950">+1</span><span class="rounded bg-emerald-500/20 px-2 py-1 font-bold text-emerald-200">MAX</span><span class="rounded bg-rose-500/20 px-2 py-1 font-bold text-rose-200">SELL</span></div></div>
+                  <div class="rounded-lg border border-slate-700 bg-slate-950 p-2"><div class="font-bold text-amber-300">Crypto</div><div class="mt-1 font-mono text-slate-300">$60.00 / share</div><div class="mt-2 flex gap-1"><span class="rounded bg-emerald-500 px-2 py-1 font-bold text-slate-950">+1</span><span class="rounded bg-emerald-500/20 px-2 py-1 font-bold text-emerald-200">MAX</span><span class="rounded bg-rose-500/20 px-2 py-1 font-bold text-rose-200">ALL</span></div></div>
+                </div>
+                <div class="rounded bg-emerald-500/10 px-2 py-1.5 text-[10px] font-semibold text-emerald-200">Lock trades when ready. Unspent cash rolls over.</div>
+              </div>
+
+              <div class="tutorial-stage grid-cols-1 gap-3" data-tutorial-step="3">
+                <div class="flex items-center justify-between gap-2"><div><div class="text-[9px] uppercase tracking-widest text-rose-300">Market resolution</div><div class="text-sm font-extrabold text-white">Prices move, then the next month starts</div></div><span class="rounded border border-rose-500/30 bg-rose-500/10 px-2 py-1 text-[9px] text-rose-200">4 DECKS</span></div>
+                <div class="grid grid-cols-4 gap-2">
+                  <div class="h-20 rounded-lg border border-slate-800 bg-slate-950 p-2 flex items-end"><div class="h-[35%] w-full rounded-sm bg-sky-400"></div></div>
+                  <div class="h-20 rounded-lg border border-slate-800 bg-slate-950 p-2 flex items-end"><div class="h-[55%] w-full rounded-sm bg-emerald-400"></div></div>
+                  <div class="h-20 rounded-lg border border-slate-800 bg-slate-950 p-2 flex items-end"><div class="h-[72%] w-full rounded-sm bg-rose-400"></div></div>
+                  <div class="h-20 rounded-lg border border-slate-800 bg-slate-950 p-2 flex items-end"><div class="h-[45%] w-full rounded-sm bg-amber-400"></div></div>
+                </div>
+                <div class="text-[10px] text-slate-400">Net worth updates from cash, shares, debt, and deferred trades.</div>
+              </div>
+            </div>
+
+            <aside class="min-w-0 bg-slate-900/70 p-3">
+              <div class="flex items-center justify-between">
+                <div class="text-[9px] font-bold uppercase tracking-wider text-slate-500">Market Pulse</div>
+                <span class="font-mono text-[9px] text-emerald-300">LIVE</span>
+              </div>
+              <div class="mt-2 flex h-20 items-end gap-1 border-b border-l border-slate-700 px-2">
+                <div class="h-[35%] flex-1 rounded-t bg-sky-400/80"></div><div class="h-[58%] flex-1 rounded-t bg-emerald-400/80"></div><div class="h-[46%] flex-1 rounded-t bg-amber-400/80"></div><div class="h-[75%] flex-1 rounded-t bg-rose-400/80"></div><div class="h-[62%] flex-1 rounded-t bg-sky-400/80"></div><div class="h-[88%] flex-1 rounded-t bg-emerald-400/80"></div>
+              </div>
+              <div class="mt-1 flex justify-between font-mono text-[8px] text-slate-600"><span>JAN</span><span>APR</span><span>JUL</span><span>OCT</span></div>
+              <div class="mt-4 border-t border-slate-800 pt-3 text-[9px] font-bold uppercase tracking-wider text-slate-500">Card Decks</div>
+              <div class="mt-2 space-y-1.5 text-[9px]">
+                <div class="flex items-center justify-between rounded bg-slate-950 px-2 py-1.5"><span class="text-sky-200">Market</span><span class="text-slate-500">12 cards</span></div>
+                <div class="flex items-center justify-between rounded bg-slate-950 px-2 py-1.5"><span class="text-emerald-200">Income</span><span class="text-slate-500">8 cards</span></div>
+                <div class="flex items-center justify-between rounded bg-slate-950 px-2 py-1.5"><span class="text-amber-200">Action</span><span class="text-slate-500">9 cards</span></div>
+                <div class="flex items-center justify-between rounded bg-slate-950 px-2 py-1.5"><span class="text-rose-200">Reaction</span><span class="text-slate-500">6 cards</span></div>
+              </div>
+            </aside>
+          </div>
+          <div class="flex items-center justify-between gap-3 border-t border-slate-800 bg-slate-950/70 px-3 py-2">
+            <div id="tutorialCutsceneStatus" class="text-[10px] font-semibold text-amber-200" aria-live="polite">Allowance arrives before the turn begins.</div>
+          </div>
+          <div class="flex items-center justify-between gap-2 border-t border-slate-800/70 bg-slate-950/50 px-3 py-2">
+            <button id="tutorialPreviousButton" type="button" onclick="stepTutorialCutscene(-1)" class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-bold transition">← Previous</button>
+            <div class="flex gap-1" aria-hidden="true"><span data-tutorial-dot="0" class="h-1.5 w-4 rounded-full bg-slate-700"></span><span data-tutorial-dot="1" class="h-1.5 w-4 rounded-full bg-slate-700"></span><span data-tutorial-dot="2" class="h-1.5 w-4 rounded-full bg-slate-700"></span><span data-tutorial-dot="3" class="h-1.5 w-4 rounded-full bg-slate-700"></span></div>
+            <button id="tutorialNextButton" type="button" onclick="stepTutorialCutscene(1)" class="px-3 py-1.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 text-[10px] font-extrabold transition">Next →</button>
+          </div>
+        </div>
+
+        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-300">
+          <div class="rounded-lg border border-amber-500/20 bg-slate-950/70 p-3"><h3 class="font-bold text-amber-300">Win condition</h3><p class="mt-1">Standard: reach $100,000 net worth or lead after Month 24. Business Rivals: be the last solvent player.</p></div>
+          <div class="rounded-lg border border-emerald-500/20 bg-slate-950/70 p-3"><h3 class="font-bold text-emerald-300">Cards and trades</h3><p class="mt-1">Use playable cards in the card phase; keep reaction cards for prompts. Buy or sell whole shares, then lock trades to resolve the market.</p></div>
+        </div>
+        <div class="mt-5 flex flex-col-reverse sm:flex-row sm:justify-between gap-2">
+          <button type="button" onclick="showGameStory()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition">Back</button>
+          <button type="button" onclick="launchNewGame()" class="px-6 py-3 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-sm transition">Start Game</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5.7 End-of-Game Victory & Standings Modal -->
   <div id="victoryModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-3">
     <div class="w-full max-w-lg bg-slate-900 border-2 border-amber-400 rounded-2xl p-6 shadow-2xl text-center relative overflow-hidden">
       <div class="h-1.5 w-full bg-gradient-to-r from-emerald-400 via-amber-400 to-emerald-400 absolute top-0 left-0"></div>
@@ -1035,7 +1605,10 @@
 
       <div id="victoryStandings" class="mt-4 space-y-2 text-left text-xs max-h-60 overflow-y-auto pr-1"></div>
 
-      <div class="mt-5 flex justify-center">
+      <div class="mt-5 flex flex-wrap justify-center gap-2">
+        <button type="button" onclick="exportPriceChangesCSV()" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-emerald-500/40 text-emerald-200 font-extrabold text-xs tracking-wide shadow-lg transition">
+          Export Price History CSV
+        </button>
         <button type="button" onclick="resetToSetup()" class="px-7 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-xs tracking-wide shadow-lg transition">
           Play Again
         </button>
@@ -1045,6 +1618,7 @@
 
   <!-- 5.7 Floating Toast Notification Container -->
   <div id="toastContainer" class="fixed bottom-3 right-3 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+  <div id="cardPreviewPopover" role="tooltip" aria-hidden="true"></div>
 
   <!-- ======================================================================= -->
   <!-- 6. JAVASCRIPT GAME ENGINE & LOGIC                                       -->
@@ -1502,6 +2076,7 @@
         rollMod: 0,
         isPlayerDrawOnly: true,
         investmentCardType: 'upstart_business',
+        upstartStarted: false,
         upstartInvestmentPerTurn: 0,
         upstartTurnsRemaining: 0,
         upstartIncomeGain: 0
@@ -1612,6 +2187,144 @@
         isPlayerDrawOnly: true,
         pvpCardType: 'turn_stock_card_pulse',
         pulseRate: -0.01
+      },
+      {
+        id: 'debt_card',
+        name: 'Debt Card',
+        icon: '💳',
+        imageUrl: 'assets/images/debt.png',
+        artworkDesc: 'A balance owed to the bank.',
+        desc: 'Repay this zero-interest liability with Use. Outstanding debt reduces net worth.',
+        rollMod: 0,
+        isPlayerDrawOnly: true,
+        isGeneratedOnly: true,
+        investmentCardType: 'debt',
+        debtAmount: 1000,
+        undiscardable: true
+      },
+      {
+        id: 'joint_loan',
+        name: 'Joint Loan',
+        icon: '🤝',
+        imageUrl: 'assets/images/joint-loan.png',
+        artworkDesc: 'Two borrowers signing the same loan contract.',
+        desc: 'Choose another player. You and the target each gain $1,000 cash and a $1,000 Debt Card.',
+        rollMod: 0,
+        isPlayerDrawOnly: true,
+        pvpCardType: 'joint_loan'
+      },
+      {
+        id: 'money_tree',
+        name: 'Money Tree',
+        icon: '🌳',
+        imageUrl: 'assets/images/money-tree.png',
+        artworkDesc: 'A tree with dollar bills for leaves.',
+        desc: 'Use to gain +$100 monthly income. Then wager cash to try to double this income; odds are 25% plus half your wager as a share of monthly income.',
+        rollMod: 0,
+        isPlayerDrawOnly: true,
+        investmentCardType: 'money_tree',
+        moneyTreeIncome: 0
+      },
+      {
+        id: 'lawsuit',
+        name: 'Lawsuit',
+        icon: '⚖️',
+        imageUrl: 'assets/images/lawsuit.png',
+        artworkDesc: 'A courtroom and a growing settlement pot.',
+        desc: 'Choose a player to sue. Each active party pays $300 per month into the pot; opt out on your turn. The last party remaining wins it.',
+        rollMod: 0,
+        isPlayerDrawOnly: true,
+        pvpCardType: 'lawsuit'
+      },
+      {
+        id: 'brand_new_me',
+        name: 'A Brand New Me',
+        icon: '🕶️',
+        imageUrl: 'assets/images/a-brand-new-me.png',
+        artworkDesc: 'A smiling person in a disguise.',
+        desc: 'Discard your hand and redraw to your hand limit. Self only.',
+        rollMod: 0,
+        isPlayerDrawOnly: true,
+        pvpCardType: 'brand_new_me'
+      },
+      {
+        id: 'identity_theft',
+        name: 'Identity Theft',
+        icon: '🎭',
+        imageUrl: 'assets/images/identity-theft.png',
+        artworkDesc: 'A stolen identity and a new face.',
+        desc: 'Copy the target’s cash, stocks, held cards, and income modifiers. The target keeps their own assets.',
+        rollMod: 0,
+        isPlayerDrawOnly: true,
+        pvpCardType: 'identity_theft'
+      },
+      {
+        id: 'i_declare_bankruptcy',
+        name: 'I Declare Bankruptcy',
+        icon: '🏦',
+        imageUrl: 'assets/images/i-declare-bankruptcy.png',
+        artworkDesc: 'A bank split apart.',
+        desc: 'Discard your hand, clear your assets and debts, reset recurring income, gain $1,000 × current turn, and draw a fresh hand.',
+        rollMod: 0,
+        isPlayerDrawOnly: true,
+        pvpCardType: 'i_declare_bankruptcy'
+      },
+      {
+        id: 'im_taking_you_with_me',
+        name: "I'm Taking You With Me",
+        icon: '🪂',
+        imageUrl: 'assets/images/im-taking-you-with-me.png',
+        artworkDesc: 'Two people locked together in a fall.',
+        desc: 'Reaction: when a player uses a targeted card, make its effect hit you and its user. The original target is replaced.',
+        rollMod: 0,
+        isPlayerDrawOnly: true,
+        pvpCardType: 'take_with_me',
+        isReactiveCard: true
+      },
+      {
+        id: 'deflection',
+        name: 'Deflection',
+        icon: '🏏',
+        imageUrl: 'assets/images/deflection.png',
+        artworkDesc: 'A ball redirected toward an unexpected target.',
+        desc: 'Reaction: redirect a targeted card to an uninvolved third player. If no legal target exists, its effect is canceled.',
+        rollMod: 0,
+        isPlayerDrawOnly: true,
+        pvpCardType: 'deflection',
+        isReactiveCard: true
+      },
+      {
+        id: 'corporate_collusion',
+        name: 'Corporate Collusion',
+        icon: '🤝',
+        imageUrl: 'assets/images/corporate-collusion.png',
+        artworkDesc: 'Executives linking arms around a deal.',
+        desc: 'Choose a target. At the end of your turn, they copy your buys and sells; unfunded buys create Debt Cards.',
+        rollMod: 0,
+        isPlayerDrawOnly: true,
+        pvpCardType: 'corporate_collusion'
+      },
+      {
+        id: 'shorting',
+        name: 'Shorting',
+        icon: '📏',
+        imageUrl: 'assets/images/shorting.png',
+        artworkDesc: 'A too-tall rider barred from a ride.',
+        desc: 'Choose a player. Their buys this turn are paid at the start of next turn; unpaid balances are covered with whole shares.',
+        rollMod: 0,
+        isPlayerDrawOnly: true,
+        pvpCardType: 'shorting'
+      },
+      {
+        id: 'longing',
+        name: 'Longing',
+        icon: '📏',
+        imageUrl: 'assets/images/longing.png',
+        artworkDesc: 'A rider tall enough to reach the ride.',
+        desc: 'Choose a player. They receive proceeds from this turn’s sells at the start of next turn.',
+        rollMod: 0,
+        isPlayerDrawOnly: true,
+        pvpCardType: 'longing'
       }
     ];
 
@@ -1664,8 +2377,48 @@
       { id: 'market_rumors', name: 'Market Rumors', icon: '👂', desc: 'Rumors circulate across the trading floor, but none are confirmed.', rollMod: 0 },
       { id: 'slow_news_day', name: 'Slow News Day', icon: '🗞️', desc: 'The financial press struggles to find anything worth reporting.', rollMod: 0 },
       { id: 'board_meeting', name: 'Board Meeting', icon: '📋', desc: 'Corporate boards meet behind closed doors. No announcements are made.', rollMod: 0 },
-      { id: 'business_as_usual', name: 'Business as Usual', icon: '💼', desc: 'Markets open, traders trade, and life goes on. No special effects this turn.', rollMod: 0 }
+      { id: 'business_as_usual', name: 'Business as Usual', icon: '💼', desc: 'Markets open, traders trade, and life goes on. No special effects this turn.', rollMod: 0 },
+      { id: 'bank_lawsuit', name: 'Lawsuit', icon: '⚖️', desc: 'The Bank opens a class-action lawsuit involving all players. Each active player contributes $300 per month; the last to opt out wins the pot.', rollMod: 0, lawsuitRule: true },
+      { id: 'bank_joint_loan', name: 'Joint Loan', icon: '🤝', desc: 'The Bank pairs two active players; both receive $1,000 cash and a $1,000 Debt Card.', rollMod: 0, jointLoanRule: true },
+      { id: 'bank_hand_refresh', name: 'A Brand New Me', icon: '🕶️', desc: 'The Bank sends every active player to discard their hand and draw a fresh hand.', rollMod: 0, handRefreshRule: true },
+      { id: 'bankruptcy_wave', name: 'Bankruptcy Wave', icon: '🏦', desc: 'The Bank selects one active player to declare bankruptcy.', rollMod: 0, bankruptcyRule: true },
+      { id: 'bank_shorting', name: 'Bank Shorting', icon: '📏', desc: 'All active players may defer this turn’s stock-buy payments until next turn.', rollMod: 0, shortingRule: true },
+      { id: 'bank_longing', name: 'Bank Longing', icon: '📏', desc: 'All active players defer this turn’s stock-sale proceeds until next turn.', rollMod: 0, longingRule: true }
     ];
+
+    const DRAW_CARD_PREVIEW_IMAGES = {
+      bull_market: 'assets/images/market-rally.png',
+      bear_market: 'assets/images/stock-dip.png',
+      market_crash: 'assets/images/market-crash.png',
+      economic_boom: 'assets/images/stock-boom.png',
+      bank_lawsuit: 'assets/images/lawsuit.png',
+      bank_joint_loan: 'assets/images/joint-loan.png',
+      bank_hand_refresh: 'assets/images/a-brand-new-me.png',
+      bankruptcy_wave: 'assets/images/i-declare-bankruptcy.png',
+      bank_shorting: 'assets/images/shorting.png',
+      bank_longing: 'assets/images/longing.png'
+    };
+
+    const CARD_PREVIEW_CARDS = [
+      ...playercarddeck,
+      ...NEST_EGG_REVEALS.map(card => ({
+        ...card,
+        desc: card.desc || card.summary,
+        imageUrl: `assets/images/${card.id.replace(/_([a-z])/g, (_, letter) => `-${letter}`).replace(/_egg$/, '-nest-egg')}.png`
+      })),
+      ...DRAW_CARDS.map(card => ({ ...card, imageUrl: DRAW_CARD_PREVIEW_IMAGES[card.id] || '' }))
+    ].filter(card => card && card.name && card.desc);
+    const CARD_PREVIEW_BY_ID = new Map(CARD_PREVIEW_CARDS.map(card => [card.id, card]));
+    const CARD_PREVIEW_BY_NAME = new Map();
+    CARD_PREVIEW_CARDS.forEach(card => {
+      const key = card.name.toLowerCase();
+      if (!CARD_PREVIEW_BY_NAME.has(key)) CARD_PREVIEW_BY_NAME.set(key, card);
+    });
+    const CARD_PREVIEW_NAMES_PATTERN = CARD_PREVIEW_CARDS
+      .map(card => card.name)
+      .sort((a, b) => b.length - a.length)
+      .map(name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+      .join('|');
 
     const COMEDIC_NEWS_FLAVOR = [
       'BREAKING: Tech CEO accidentally tweets grocery list; stock surges 14% on "bold supply-chain synergy" rumors.',
@@ -1689,6 +2442,13 @@
       { id: 'dividend', name: 'Walter Sterling', title: 'Dividend Aristocrat', weights: [0.50, 0.40, 0.10, 0.00], discardRate: 0.16 },
       { id: 'momentum', name: 'Zoe Mercer', title: 'Momentum Scalper', weights: [0.05, 0.10, 0.45, 0.40], discardRate: 0.34 }
     ];
+    const AI_NAME_POOL = [
+      'Noah Bennett', 'Priya Shah', 'Marcus Cole', 'Sofia Reyes', 'Ethan Park', 'Amara Okafor',
+      'Lucas Moreau', 'Nia Brooks', 'Gabriel Chen', 'Leila Haddad', 'Caleb Foster', 'Naomi Wells',
+      'Rafael Costa', 'Mina Tanaka', 'Julian Price', 'Aisha Rahman', 'Owen Clarke', 'Elena Petrov',
+      'Theo Martin', 'Zara Ali', 'Miles Cooper', 'Vivian Zhou', 'Andre Silva', 'Ruby Collins',
+      'Adrian Kim', 'Layla Hassan', 'Felix Turner', 'Camille Laurent'
+    ];
 
     const PLAYER_COLORS = ['#fbbf24', '#38bdf8', '#34d399', '#f472b6', '#a78bfa', '#fb923c', '#2dd4bf', '#f87171'];
 
@@ -1709,11 +2469,14 @@
         if (!card || card.isPlaceholder) return 0;
 
         const powerfulIds = new Set([
-          'payday_bonus', 'house_repair', 'doofus_harry', 'no_u_reverse',
+          'payday_bonus', 'house_repair', 'iou', 'stick_up', 'doofus_harry', 'no_u_reverse',
           'brokerage_fee', 'income_tax', 'sales_tax', 'nest_egg',
           'upstart_business', 'experimental_surgery', 'gambling_addiction',
-          'lets_go_rally', 'its_all_over_panic'
+          'lets_go_rally', 'its_all_over_panic', 'joint_loan', 'money_tree', 'lawsuit',
+          'brand_new_me', 'identity_theft', 'i_declare_bankruptcy', 'im_taking_you_with_me',
+          'deflection', 'corporate_collusion', 'shorting', 'longing'
         ]);
+        if (card.isGeneratedOnly) return 0;
         if (powerfulIds.has(card.id)) return 1;
 
         const lowUtilityIds = new Set([
@@ -1779,7 +2542,7 @@
         return candidate;
       }
       const fallbackPool = (Array.isArray(playercarddeck) ? playercarddeck : DRAW_CARDS)
-        .filter(c => c && !c.singletonInCirculation);
+        .filter(c => c && !c.singletonInCirculation && !c.isGeneratedOnly);
       const tpl = fallbackPool[Math.floor(Math.random() * fallbackPool.length)] || DRAW_CARDS[0];
       return {
         ...tpl,
@@ -1795,7 +2558,8 @@
             if (!c) return sum;
             const staticDelta = Number(c.gameIncomeDelta) || 0;
             const upstartGain = Number(c.upstartIncomeGain) || 0;
-            return sum + staticDelta + upstartGain;
+            const moneyTreeGain = Number(c.moneyTreeIncome) || 0;
+            return sum + staticDelta + upstartGain + moneyTreeGain;
           }, 0)
         : 0;
       return Number((baseDelta + activeHandDelta).toFixed(2));
@@ -1928,7 +2692,10 @@
     function getMonthlyAllowanceForTurn(turnNum, player = null) {
       const baseAllowance = 1000;
       const modifier = player ? (Number(player.gameIncomeModifier) || 0) : 0;
-      return Number((baseAllowance + modifier).toFixed(2));
+      const moneyTreeIncome = Array.isArray(player && player.hand)
+        ? player.hand.reduce((sum, card) => sum + (Number(card && card.moneyTreeIncome) || 0), 0)
+        : 0;
+      return Number((baseAllowance + modifier + moneyTreeIncome).toFixed(2));
     }
 
     /* ----------------------------------------------------------------------- */
@@ -1957,6 +2724,7 @@
     let floorSelectedAsset = null;
     let stockChartModes = [false, false, false, false];
     let gameState = null;
+    let lastPhaseTransition = null;
     let isRollingDice = false;
     let rollAnimationTimers = [];
     let roiDisplayMode = 'percent';
@@ -2020,11 +2788,13 @@
           btnAI.className = 'p-5 rounded-2xl border-2 border-amber-500 bg-amber-500/10 text-left transition transform hover:-translate-y-0.5';
           btnLocal.className = 'p-5 rounded-2xl border-2 border-slate-800 bg-slate-800/50 hover:border-slate-700 text-left transition transform hover:-translate-y-0.5';
           setupState.slots[0].isAI = false;
+          setupState.slots[0].customName = false;
           if (/^Player\s+\d+$/i.test(setupState.slots[0].name)) {
             setupState.slots[0].name = 'You (Wall St. Wolf)';
           }
           for (let i = 1; i < setupState.slots.length; i++) {
             setupState.slots[i].isAI = true;
+            setupState.slots[i].customName = false;
             const persona = AI_PERSONAS[i % AI_PERSONAS.length];
             setupState.slots[i].personaId = persona.id;
             setupState.slots[i].name = persona.name;
@@ -2034,6 +2804,7 @@
           btnAI.className = 'p-5 rounded-2xl border-2 border-slate-800 bg-slate-800/50 hover:border-slate-700 text-left transition transform hover:-translate-y-0.5';
           for (let i = 0; i < setupState.slots.length; i++) {
             setupState.slots[i].isAI = false;
+            setupState.slots[i].customName = false;
             setupState.slots[i].name = `Player ${i + 1}`;
           }
         }
@@ -2568,6 +3339,8 @@
       document.getElementById('gameScreen').classList.add('hidden');
       document.getElementById('mainMenuScreen').classList.remove('hidden');
       document.getElementById('setupScreen').classList.add('hidden');
+      document.body.dataset.showCardMarquee = 'true';
+      document.body.dataset.cardScrollContext = 'menu';
     }
 
     function exportPriceChangesCSV() {
@@ -2619,12 +3392,16 @@
     function openGameModeSetup() {
       document.getElementById('mainMenuScreen').classList.add('hidden');
       document.getElementById('setupScreen').classList.remove('hidden');
+      document.body.dataset.showCardMarquee = 'true';
+      document.body.dataset.cardScrollContext = 'setup';
       setSetupStep(1);
     }
 
     function returnToMainMenu() {
       document.getElementById('setupScreen').classList.add('hidden');
       document.getElementById('mainMenuScreen').classList.remove('hidden');
+      document.body.dataset.showCardMarquee = 'true';
+      document.body.dataset.cardScrollContext = 'menu';
     }
 
     function toggleSettingsModal(show) {
@@ -2632,6 +3409,8 @@
       if (!modal) return;
       if (show) modal.classList.remove('hidden');
       else modal.classList.add('hidden');
+      modal.dataset.showCardMarquee = String(show);
+      if (show) renderStoryCardMarquee();
     }
 
     function toggleCreditsModal(show) {
@@ -2639,12 +3418,225 @@
       if (!modal) return;
       if (show) modal.classList.remove('hidden');
       else modal.classList.add('hidden');
+      modal.dataset.showCardMarquee = String(show);
+      if (show) renderStoryCardMarquee();
     }
 
     /* ----------------------------------------------------------------------- */
     /* 6.7 GAME INITIALIZATION, PORTFOLIO VALUATION & TURN START PHASE         */
     /* ----------------------------------------------------------------------- */
     function startNewGame() {
+      assignRandomAINamesForNewGame();
+      renderSetupPlayers();
+      renderGameStoryRoster();
+      showGameExperienceQuestion();
+      const modal = document.getElementById('gameExperienceModal');
+      if (modal) modal.classList.remove('hidden');
+      document.body.dataset.showCardMarquee = 'false';
+    }
+
+    function assignRandomAINamesForNewGame() {
+      const activeSlots = setupState.slots.slice(0, setupState.playerCount);
+      const reservedNames = new Set(activeSlots
+        .filter(slot => slot.isAI && slot.customName)
+        .map(slot => (slot.name || '').trim().toLowerCase())
+        .filter(Boolean));
+      const names = AI_NAME_POOL.filter(name => !reservedNames.has(name.toLowerCase()));
+      for (let i = names.length - 1; i > 0; i--) {
+        const randomIndex = Math.floor(Math.random() * (i + 1));
+        [names[i], names[randomIndex]] = [names[randomIndex], names[i]];
+      }
+      let nextName = 0;
+      activeSlots.forEach(slot => {
+        if (slot.isAI && !slot.customName && names[nextName]) {
+          slot.name = names[nextName++];
+        }
+      });
+    }
+
+    function setTutorialCutsceneStep(step) {
+      const scene = document.getElementById('tutorialCutscene');
+      if (!scene) return;
+      const steps = [
+        { caption: 'Allowance arrives. The new month begins.', status: '1 / 4 · Income is added before your turn.', cash: '$2,000', netWorth: '$2,750' },
+        { caption: 'Draw a card, use it, or hold a response card.', status: '2 / 4 · Resolve cards and discard to your hand limit.', cash: '$2,000', netWorth: '$2,750' },
+        { caption: 'Buy or sell whole shares, then lock your trades.', status: '3 / 4 · Cash rolls over; share prices are still in motion.', cash: '$1,950', netWorth: '$2,800' },
+        { caption: 'Four decks move the market. A new month begins.', status: '4 / 4 · Your portfolio is marked to the new prices.', cash: '$1,950', netWorth: '$2,860' }
+      ];
+      const currentIndex = Math.max(0, Math.min(steps.length - 1, Number(step) || 0));
+      const current = steps[currentIndex];
+      scene.dataset.step = String(currentIndex);
+      const caption = document.getElementById('tutorialCutsceneCaption');
+      const status = document.getElementById('tutorialCutsceneStatus');
+      const counter = document.getElementById('tutorialStepCounter');
+      const cash = document.getElementById('tutorialMockCash');
+      const netWorth = document.getElementById('tutorialMockNetWorth');
+      if (caption) caption.textContent = current.caption;
+      if (status) status.textContent = current.status;
+      if (counter) counter.textContent = `Step ${currentIndex + 1} of ${steps.length}`;
+      if (cash) cash.textContent = current.cash;
+      if (netWorth) netWorth.textContent = current.netWorth;
+      document.querySelectorAll('[data-tutorial-dot]').forEach(dot => {
+        const isCurrent = Number(dot.dataset.tutorialDot) === currentIndex;
+        dot.classList.toggle('bg-amber-400', isCurrent);
+        dot.classList.toggle('bg-slate-700', !isCurrent);
+      });
+      const previousButton = document.getElementById('tutorialPreviousButton');
+      const nextButton = document.getElementById('tutorialNextButton');
+      if (previousButton) previousButton.disabled = currentIndex === 0;
+      if (nextButton) nextButton.disabled = currentIndex === steps.length - 1;
+    }
+
+    function startTutorialCutscene() {
+      setTutorialCutsceneStep(0);
+    }
+
+    function restartTutorialCutscene() {
+      startTutorialCutscene();
+    }
+
+    function stepTutorialCutscene(direction) {
+      const scene = document.getElementById('tutorialCutscene');
+      const currentStep = Number(scene && scene.dataset.step) || 0;
+      setTutorialCutsceneStep(currentStep + (Number(direction) || 0));
+    }
+
+    function showGameExperienceQuestion() {
+      const question = document.getElementById('gameExperienceQuestion');
+      const story = document.getElementById('gameStoryContent');
+      const tutorial = document.getElementById('gameTutorialContent');
+      const modal = document.getElementById('gameExperienceModal');
+      if (question) question.classList.remove('hidden');
+      if (story) story.classList.add('hidden');
+      if (tutorial) tutorial.classList.add('hidden');
+      if (modal) modal.dataset.showStoryCards = 'true';
+    }
+
+    function showGameStory() {
+      const question = document.getElementById('gameExperienceQuestion');
+      const story = document.getElementById('gameStoryContent');
+      const tutorial = document.getElementById('gameTutorialContent');
+      const modal = document.getElementById('gameExperienceModal');
+      if (question) question.classList.add('hidden');
+      if (story) story.classList.remove('hidden');
+      if (tutorial) tutorial.classList.add('hidden');
+      if (modal) modal.dataset.showStoryCards = 'true';
+      renderGameStoryRoster();
+      renderStoryCardMarquee();
+    }
+
+    function renderStoryCardMarquee() {
+      const rails = Array.from(document.querySelectorAll('.story-card-rail'));
+      const imageUrls = [...new Set(CARD_PREVIEW_CARDS
+        .map(card => card.imageUrl)
+        .filter(url => typeof url === 'string' && url.startsWith('assets/images/')))];
+      const offset = Math.ceil(imageUrls.length / 2);
+
+      rails.forEach(rail => {
+        const track = rail.querySelector('.story-card-rail-track');
+        if (!track || track.dataset.populated === 'true') return;
+
+        const cardList = document.createElement('div');
+        cardList.className = 'story-card-rail-list';
+        const railImages = rail.classList.contains('story-card-rail-right')
+          ? [...imageUrls.slice(offset), ...imageUrls.slice(0, offset)]
+          : imageUrls;
+        railImages.forEach(url => {
+          const image = document.createElement('img');
+          image.src = url;
+          image.alt = '';
+          image.loading = 'lazy';
+          image.decoding = 'async';
+          cardList.appendChild(image);
+        });
+        track.append(cardList, cardList.cloneNode(true));
+        track.dataset.populated = 'true';
+      });
+    }
+
+    function renderGameStoryRoster() {
+      const summary = document.getElementById('gameStoryRosterSummary');
+      const roster = document.getElementById('gameStoryRoster');
+      const headline = document.getElementById('gameStoryHeadline');
+      if (!summary || !roster) return;
+
+      const players = setupState.slots.slice(0, setupState.playerCount);
+      const aiCount = players.filter(slot => slot.isAI).length;
+      if (headline) headline.textContent = `One title. ${players.length} competitors.`;
+      summary.textContent = `${players.length} players · ${aiCount} AI investors`;
+      roster.innerHTML = '';
+
+      players.forEach((slot, index) => {
+        const entry = document.createElement('li');
+        entry.className = `min-w-0 border-l-2 ${slot.isAI ? 'border-amber-500' : 'border-emerald-500'} bg-slate-950/60 p-1.5`;
+
+        const header = document.createElement('div');
+        header.className = 'flex flex-wrap items-baseline gap-x-2 gap-y-0.5';
+        const name = document.createElement('strong');
+        name.className = 'text-white';
+        name.textContent = (slot.name || '').trim() || `Player ${index + 1}`;
+        const kind = document.createElement('span');
+        kind.className = `text-[9px] font-bold uppercase ${slot.isAI ? 'text-amber-300' : 'text-emerald-300'}`;
+        kind.textContent = slot.isAI ? 'AI' : (setupState.mode === 'ai' && index === 0 ? 'You' : 'Human');
+        header.append(name, kind);
+        entry.appendChild(header);
+
+        const detail = document.createElement('p');
+        detail.className = 'story-roster-detail mt-0.5 text-[9px] leading-snug text-slate-400';
+        if (slot.isAI) {
+          const persona = AI_PERSONAS.find(item => item.id === slot.personaId) || AI_PERSONAS[0];
+          const allocation = persona.weights
+            .map((weight, assetIndex) => ({ weight, asset: ASSETS[assetIndex] }))
+            .filter(item => item.weight > 0 && item.asset)
+            .sort((a, b) => b.weight - a.weight)
+            .map(item => `${item.asset.name} ${Math.round(item.weight * 100)}%`)
+            .slice(0, 1)
+            .join(' · ');
+          detail.textContent = `${persona.title} · ${allocation}`;
+        } else {
+          detail.textContent = 'Human competitor';
+        }
+        entry.appendChild(detail);
+        roster.appendChild(entry);
+      });
+    }
+
+    function continueFromGameStory() {
+      const question = document.getElementById('gameExperienceQuestion');
+      const story = document.getElementById('gameStoryContent');
+      const tutorial = document.getElementById('gameTutorialContent');
+      const modal = document.getElementById('gameExperienceModal');
+      if (question) question.classList.add('hidden');
+      if (story) story.classList.add('hidden');
+      if (tutorial) tutorial.classList.remove('hidden');
+      if (modal) modal.dataset.showStoryCards = 'false';
+      document.body.dataset.showCardMarquee = 'false';
+      startTutorialCutscene();
+    }
+
+    function skipGameStory() {
+      continueFromGameStory();
+    }
+
+    function answerGameExperience(hasPlayedBefore) {
+      if (hasPlayedBefore) {
+        launchNewGame();
+        return;
+      }
+      showGameStory();
+    }
+
+    function closeGameExperienceModal() {
+      const modal = document.getElementById('gameExperienceModal');
+      if (modal) modal.classList.add('hidden');
+      showGameExperienceQuestion();
+      document.body.dataset.showCardMarquee = 'true';
+      document.body.dataset.cardScrollContext = 'setup';
+    }
+
+    function launchNewGame() {
+      const experienceModal = document.getElementById('gameExperienceModal');
+      if (experienceModal) experienceModal.classList.add('hidden');
       const isRivals = setupState.gameMode === 'rivals';
       const players = [];
       const startPrices = ASSETS.map(a => a.startingPrice);
@@ -2669,8 +3661,13 @@
           shares: initShares,
           costBasis: initCostBasis,
           hand: [],
+          deferredBuys: [],
+          deferredSales: [],
+          currentTurnTradeOrders: [],
+          shortingTurn: -1,
+          longingTurn: -1,
+          lastMandatoryDrawTurn: null,
           gameIncomeModifier: 0,
-          oneTimeImmunityCount: 0,
           hasTaxFeePass: false,
           pendingDoofusNextTurn: false,
           lastTurnIncome: 0,
@@ -2712,6 +3709,8 @@
         ],
         drawDeck: buildPlayerDrawDeck(),
         stockFeeOwners: [null, null, null, null],
+        collusionContracts: [],
+        lawsuit: null,
         activeDrawCard: null,
         lastRollSummary: null,
         logs: [],
@@ -2722,6 +3721,7 @@
       document.getElementById('setupScreen').classList.add('hidden');
       document.getElementById('victoryModal').classList.add('hidden');
       document.getElementById('gameScreen').classList.remove('hidden');
+      document.body.dataset.showCardMarquee = 'false';
 
       if (!isMusicPlaying) {
         toggleBackgroundMusic();
@@ -2748,9 +3748,164 @@
       return Number(total.toFixed(2));
     }
 
+    function getPlayerDebtTotal(player) {
+      if (!player) return 0;
+      const cardDebts = Array.isArray(player.hand)
+        ? player.hand.reduce((sum, card) => sum + (card && card.investmentCardType === 'debt' ? Math.max(0, Number(card.debtAmount) || 0) : 0), 0)
+        : 0;
+      const deferredBuys = Array.isArray(player.deferredBuys)
+        ? player.deferredBuys.reduce((sum, order) => sum + Math.max(0, Number(order.amountDue) || 0), 0)
+        : 0;
+      return Number((cardDebts + deferredBuys).toFixed(2));
+    }
+
+    function getPlayerDeferredReceivables(player) {
+      if (!player || !Array.isArray(player.deferredSales)) return 0;
+      return Number(player.deferredSales.reduce((sum, order) => sum + Math.max(0, Number(order.amountDue) || 0), 0).toFixed(2));
+    }
+
     function calculateNetWorth(player) {
       if (!player) return 0;
-      return Number(((Number(player.cash) || 0) + calculateStockValue(player)).toFixed(2));
+      return Number(((Number(player.cash) || 0) + calculateStockValue(player) + getPlayerDeferredReceivables(player) - getPlayerDebtTotal(player)).toFixed(2));
+    }
+
+    function createDebtCard(amount, source = 'loan') {
+      const base = playercarddeck.find(card => card && card.id === 'debt_card') || {};
+      const debtAmount = Number(Math.max(0, amount).toFixed(2));
+      return {
+        ...base,
+        uid: `debt_${gameState.turn}_${Math.random().toString(36).slice(2, 9)}`,
+        name: 'Debt Card',
+        debtAmount,
+        debtSource: source,
+        desc: `Outstanding debt: ${formatMoney(debtAmount)}. Use this card to repay from cash. Zero interest.`
+      };
+    }
+
+    function addDebtCard(player, amount, source = 'loan') {
+      if (!player || amount <= 0) return null;
+      player.hand = Array.isArray(player.hand) ? player.hand : [];
+      const card = createDebtCard(amount, source);
+      player.hand.push(card);
+      return card;
+    }
+
+    function recordPlayerTradeOrder(player, type, assetIdx, qty) {
+      if (!player || !['buy', 'sell'].includes(type) || qty <= 0) return;
+      player.currentTurnTradeOrders = Array.isArray(player.currentTurnTradeOrders) ? player.currentTurnTradeOrders : [];
+      player.currentTurnTradeOrders.push({ type, assetIdx, qty, turn: gameState.turn });
+    }
+
+    function getMoneyTreeDoubleOdds(wager, player) {
+      const income = Math.max(1, getMonthlyAllowanceForTurn(gameState.turn, player));
+      return clamp(0.25 + 0.5 * (Math.max(0, Number(wager) || 0) / income), 0.25, 1);
+    }
+
+    function settleDeferredTradeOrders(player, turnNumber) {
+      if (!player) return;
+      player.deferredSales = Array.isArray(player.deferredSales) ? player.deferredSales : [];
+      player.deferredBuys = Array.isArray(player.deferredBuys) ? player.deferredBuys : [];
+
+      const pendingSales = [];
+      player.deferredSales.forEach(order => {
+        if (Number(order.dueTurn) > turnNumber) {
+          pendingSales.push(order);
+          return;
+        }
+        const amount = Math.max(0, Number(order.amountDue) || 0);
+        player.cash = Number((player.cash + amount).toFixed(2));
+        player.currentTurnStockGains = Number(((player.currentTurnStockGains || 0) + (Number(order.realizedGain) || 0)).toFixed(2));
+        if (Number(order.feeAmount) > 0) {
+          const feeRecipient = gameState.players[order.feeOwnerId];
+          if (feeRecipient && !feeRecipient.eliminated) feeRecipient.cash = Number((feeRecipient.cash + Number(order.feeAmount)).toFixed(2));
+        }
+        recordTurnRecapEntry(player, 'extraIncome', `Longing settled: +${formatMoney(amount)} sale proceeds.`);
+        addLog(`📏 ${player.name} received ${formatMoney(amount)} from Longing at the start of Turn ${turnNumber}.`, 'info');
+      });
+      player.deferredSales = pendingSales;
+
+      const pendingBuys = [];
+      player.deferredBuys.forEach(order => {
+        if (Number(order.dueTurn) > turnNumber) {
+          pendingBuys.push(order);
+          return;
+        }
+        let remaining = Math.max(0, Number(order.amountDue) || 0);
+        const cashPayment = Math.min(Math.max(0, player.cash), remaining);
+        player.cash = Number((player.cash - cashPayment).toFixed(2));
+        remaining = Number((remaining - cashPayment).toFixed(2));
+
+        const assetIdx = Number(order.assetIdx);
+        const price = Number(gameState.prices[assetIdx]) || 0;
+        while (remaining > 0.01 && price > 0 && player.shares[assetIdx] > 0) {
+          const shareCost = price;
+          player.shares[assetIdx] -= 1;
+          const oldQuantity = player.shares[assetIdx] + 1;
+          const basis = Number(player.costBasis[assetIdx]) || 0;
+          const removedBasis = Number((basis / oldQuantity).toFixed(2));
+          player.costBasis[assetIdx] = Math.max(0, Number((basis - removedBasis).toFixed(2)));
+          const recovered = Math.min(shareCost, remaining);
+          player.cash = Number((player.cash + shareCost - recovered).toFixed(2));
+          remaining = Number((remaining - recovered).toFixed(2));
+        }
+        if (Number(order.feeAmount) > 0) {
+          const feeRecipient = gameState.players[order.feeOwnerId];
+          if (feeRecipient && !feeRecipient.eliminated) feeRecipient.cash = Number((feeRecipient.cash + Number(order.feeAmount)).toFixed(2));
+        }
+        if (remaining > 0.01) addDebtCard(player, remaining, 'shorting');
+        addLog(`📏 ${player.name} settled a Shorting purchase at the start of Turn ${turnNumber}${remaining > 0.01 ? ` and received a ${formatMoney(remaining)} Debt Card` : ''}.`, remaining > 0.01 ? 'warning' : 'info');
+      });
+      player.deferredBuys = pendingBuys;
+    }
+
+    function resolveCorporateCollusion(player) {
+      if (!player || !gameState || !Array.isArray(gameState.collusionContracts)) return;
+      const contracts = gameState.collusionContracts.filter(contract => contract.casterId === player.id && contract.turn === gameState.turn);
+      gameState.collusionContracts = gameState.collusionContracts.filter(contract => !contracts.includes(contract));
+      const orders = Array.isArray(player.currentTurnTradeOrders) ? [...player.currentTurnTradeOrders] : [];
+
+      contracts.forEach(contract => {
+        const target = gameState.players.find(candidate => candidate.id === contract.targetId && !candidate.eliminated);
+        if (!target) return;
+        orders.forEach(order => {
+          const assetIdx = Number(order.assetIdx);
+          const qty = Math.max(0, Math.floor(Number(order.qty) || 0));
+          const price = Number(gameState.prices[assetIdx]) || 0;
+          if (!qty || price <= 0) return;
+
+          if (order.type === 'buy') {
+            const baseCost = Number((qty * price).toFixed(2));
+            const feeOwnerId = Array.isArray(gameState.stockFeeOwners) ? gameState.stockFeeOwners[assetIdx] : null;
+            const feeAmount = feeOwnerId === null || feeOwnerId === undefined ? 0 : Number((baseCost * 0.01).toFixed(2));
+            const totalCost = Number((baseCost + feeAmount).toFixed(2));
+            const cashPaid = Math.min(Math.max(0, target.cash), totalCost);
+            target.cash = Number((target.cash - cashPaid).toFixed(2));
+            target.shares[assetIdx] += qty;
+            target.costBasis[assetIdx] = Number((target.costBasis[assetIdx] + baseCost).toFixed(2));
+            if (totalCost > cashPaid) addDebtCard(target, totalCost - cashPaid, 'corporate collusion');
+            if (feeAmount > 0 && gameState.players[feeOwnerId] && !gameState.players[feeOwnerId].eliminated) {
+              gameState.players[feeOwnerId].cash = Number((gameState.players[feeOwnerId].cash + feeAmount).toFixed(2));
+            }
+            addLog(`🏢 Corporate Collusion forced ${target.name} to buy ${qty} ${ASSETS[assetIdx].name} shares${totalCost > cashPaid ? ` and borrow ${formatMoney(totalCost - cashPaid)}` : ''}.`, 'warning');
+          } else if (order.type === 'sell' && target.shares[assetIdx] >= qty) {
+            const gross = Number((qty * price).toFixed(2));
+            const feeOwnerId = Array.isArray(gameState.stockFeeOwners) ? gameState.stockFeeOwners[assetIdx] : null;
+            const feeAmount = feeOwnerId === null || feeOwnerId === undefined ? 0 : Number((gross * 0.01).toFixed(2));
+            const proceeds = Number((gross - feeAmount).toFixed(2));
+            const oldQuantity = target.shares[assetIdx];
+            const basis = Number(target.costBasis[assetIdx]) || 0;
+            const soldBasis = Number((basis / oldQuantity * qty).toFixed(2));
+            target.shares[assetIdx] -= qty;
+            target.costBasis[assetIdx] = target.shares[assetIdx] === 0 ? 0 : Math.max(0, Number((basis - soldBasis).toFixed(2)));
+            target.cash = Number((target.cash + proceeds).toFixed(2));
+            target.currentTurnStockGains = Number(((target.currentTurnStockGains || 0) + proceeds - soldBasis).toFixed(2));
+            if (feeAmount > 0 && gameState.players[feeOwnerId] && !gameState.players[feeOwnerId].eliminated) {
+              gameState.players[feeOwnerId].cash = Number((gameState.players[feeOwnerId].cash + feeAmount).toFixed(2));
+            }
+            addLog(`🏢 Corporate Collusion forced ${target.name} to sell ${qty} ${ASSETS[assetIdx].name} shares.`, 'warning');
+          }
+        });
+      });
     }
 
     function getRivalsTurnExpense(turnNum) {
@@ -2783,6 +3938,9 @@
       const t = gameState.turn;
       const isRivals = gameState.gameMode === 'rivals';
       gameState.activeDrawCard = null;
+      gameState.players.forEach(player => {
+        player.currentTurnTradeOrders = [];
+      });
 
       if (isRivals) {
         const expense = getRivalsTurnExpense(t);
@@ -2803,6 +3961,10 @@
         });
         addLog(`💵 Month ${t} (Turn ${t}): Active players receive their monthly allowance and held income card payouts.`, 'info');
       }
+
+      gameState.players.forEach(player => {
+        if (!player.eliminated) settleDeferredTradeOrders(player, t);
+      });
 
       gameState.players.forEach(p => {
         if (!p.eliminated) {
@@ -2889,6 +4051,56 @@
         splashEvents.push('Every active player received +$1,000 Stimulus cash!');
       }
 
+      if (drawn.jointLoanRule) {
+        const activePlayers = gameState.players.filter(player => !player.eliminated);
+        if (activePlayers.length >= 2) {
+          const firstIndex = Math.floor(Math.random() * activePlayers.length);
+          const first = activePlayers[firstIndex];
+          const remainingPlayers = activePlayers.filter(player => player.id !== first.id);
+          const second = remainingPlayers[Math.floor(Math.random() * remainingPlayers.length)];
+          [first, second].forEach(player => {
+            player.cash = Number((player.cash + 1000).toFixed(2));
+            addDebtCard(player, 1000, 'bank joint loan');
+            recordTurnRecapEntry(player, 'extraIncome', 'Bank Joint Loan: +$1,000 cash and a $1,000 Debt Card.');
+          });
+          splashEvents.push(`The Bank paired ${first.name} and ${second.name}; each received $1,000 cash and $1,000 debt.`);
+        }
+      }
+
+      if (drawn.handRefreshRule) {
+        gameState.players.filter(player => !player.eliminated).forEach(player => {
+          discardEntireHandToDeck(player);
+          replenishPlayerHandToThree(player, t);
+          recordTurnRecapEntry(player, 'cardsAgainst', 'The Bank forced you to discard and redraw your entire hand.');
+        });
+        splashEvents.push('Every active player discarded and redrew their hand.');
+      }
+
+      if (drawn.bankruptcyRule) {
+        const activePlayers = gameState.players.filter(player => !player.eliminated);
+        if (activePlayers.length > 0) {
+          const target = activePlayers[Math.floor(Math.random() * activePlayers.length)];
+          declarePlayerBankruptcy(target, null, false);
+          splashEvents.push(`${target.name} was selected by the Bank to declare bankruptcy.`);
+        }
+      }
+
+      if (drawn.shortingRule || drawn.longingRule) {
+        const affected = gameState.players.filter(player => !player.eliminated);
+        affected.forEach(player => {
+          if (drawn.shortingRule) player.shortingTurn = t;
+          if (drawn.longingRule) player.longingTurn = t;
+        });
+        splashEvents.push(drawn.shortingRule
+          ? 'All active players may defer stock-buy payments until next turn.'
+          : 'All active players defer stock-sale proceeds until next turn.');
+      }
+
+      if (drawn.lawsuitRule) {
+        startLawsuit(gameState.players.filter(player => !player.eliminated), true, 'bank');
+        splashEvents.push('The Bank opened a lawsuit involving every active player.');
+      }
+
       showEventSplash(`Banker Draw • Turn ${t}`, drawn.icon, drawn.name, drawn.desc, splashEvents);
 
       if (isFirstTurn) {
@@ -2961,21 +4173,26 @@
         : 0;
     }
 
+    function getPlayerHandLimit(player) {
+      const drawBonus = Array.isArray(player && player.hand)
+        ? player.hand.reduce((total, card) => total + Math.max(0, Number(card && card.extraDrawCards) || 0), 0)
+        : 0;
+      return 3 + drawBonus;
+    }
+
     function replenishPlayerHandToThree(player, turnNumber = null) {
       if (!player || !gameState) return;
       const effectiveTurn = turnNumber !== null ? turnNumber : gameState.turn;
       if (!Array.isArray(gameState.drawDeck)) gameState.drawDeck = [];
       if (!Array.isArray(player.hand)) player.hand = [];
 
-      const hasSurgery = player.hand.some(c => c && c.investmentCardType === 'experimental_surgery');
-      const targetHandSize = hasSurgery ? 5 : 3;
       let handCardCount = countPlayerHandCards(player);
-      if (handCardCount >= targetHandSize) {
+      if (handCardCount >= getPlayerHandLimit(player)) {
         player.hand = player.hand.filter(card => card && !card.isPlaceholder);
         return;
       }
 
-      while (handCardCount < targetHandSize) {
+      while (handCardCount < getPlayerHandLimit(player)) {
         const nextCard = drawNextPlayerDeckCard(effectiveTurn);
         if (!nextCard) break;
         const drawnCard = {
@@ -3012,10 +4229,166 @@
       showToast(`${cardName} Paid`, `-${formattedAmount} deducted from your cash (self only).`, 'warning');
     }
 
+    function discardEntireHandToDeck(player) {
+      if (!player || !Array.isArray(player.hand) || !gameState) return;
+      const oldHand = player.hand.splice(0);
+      oldHand.forEach(card => {
+        if (!card || card.isPlaceholder || card.isGeneratedOnly) return;
+        animateHandCardDissolve(card.uid);
+        const template = playercarddeck.find(candidate => candidate && candidate.id === card.id);
+        const returned = template ? { ...template } : { ...card };
+        returned.uid = `dd_reset_${gameState.turn}_${player.id}_${Math.random().toString(36).slice(2, 8)}`;
+        delete returned.drawnTurn;
+        gameState.drawDeck.unshift(returned);
+      });
+      player.hand = [];
+    }
+
+    function refreshPlayerHand(player, sourceCardUid = null, shouldRender = true) {
+      if (!player || !Array.isArray(player.hand)) return;
+      if (sourceCardUid) {
+        const sourceIdx = player.hand.findIndex(card => card && card.uid === sourceCardUid);
+        if (sourceIdx !== -1) removeHandCardWithAnimation(player, sourceIdx);
+      }
+      discardEntireHandToDeck(player);
+      replenishPlayerHandToThree(player, gameState.turn);
+      addLog(`🃏 ${player.name} discarded their hand and drew a fresh hand.`, 'info');
+      if (shouldRender) renderAll();
+    }
+
+    function declarePlayerBankruptcy(player, sourceCardUid, shouldRender = true) {
+      if (!player || !gameState) return;
+      discardEntireHandToDeck(player);
+      player.cash = Number((1000 * gameState.turn).toFixed(2));
+      player.shares = [0, 0, 0, 0];
+      player.costBasis = [0, 0, 0, 0];
+      player.gameIncomeModifier = 0;
+      player.deferredBuys = [];
+      player.deferredSales = [];
+      player.shortingTurn = -1;
+      player.longingTurn = -1;
+      player.currentTurnIncome = 0;
+      player.lastTurnIncome = 0;
+      player.currentTurnStockGains = 0;
+      player.lastTurnStockGains = 0;
+      player.lastTurnRoiGain = 0;
+      player.brokerageSaleEarningsThisTurn = 0;
+      player.lastTurnBrokerageSaleEarnings = 0;
+      player.unpaidTaxBalance = 0;
+      player.hasTaxFeePass = false;
+      player.pendingDoofusNextTurn = false;
+      if (gameState.lawsuit) removePlayerFromLawsuit(player);
+      if (sourceCardUid) {
+        const sourceIdx = player.hand.findIndex(card => card && card.uid === sourceCardUid);
+        if (sourceIdx !== -1) removeHandCardWithAnimation(player, sourceIdx);
+      }
+      replenishPlayerHandToThree(player, gameState.turn);
+      addLog(`🏦 ${player.name} declared bankruptcy, reset their portfolio, and received ${formatMoney(player.cash)}.`, 'warning');
+      if (shouldRender) renderAll();
+    }
+
+    function openMoneyTreeWagerModal(player, card) {
+      const monthlyIncome = Math.max(1, getMonthlyAllowanceForTurn(gameState.turn, player));
+      const maxWager = Math.max(0, Math.floor(player.cash));
+      const wagers = [...new Set([
+        ...[0.25, 0.5, 1].map(fraction => Math.min(maxWager, Math.floor(monthlyIncome * fraction))),
+        maxWager
+      ].filter(amount => amount > 0))];
+      if (wagers.length === 0) {
+        showToast('No Wager Available', 'You need positive cash to wager on the Money Tree.', 'warning');
+        return;
+      }
+      const options = wagers.map(amount => {
+        const odds = getMoneyTreeDoubleOdds(amount, player);
+        return {
+          label: `${amount === maxWager ? 'All In' : `Wager ${formatMoney(amount)}`} • ${(odds * 100).toFixed(0)}% double chance`,
+          onClick: () => {
+            closeCardActionModal();
+            resolveMoneyTreeWager(player, card, amount);
+          }
+        };
+      });
+      openCardTargetModal(
+        '🌳 Money Tree • Double or Nothing',
+        `Monthly income is ${formatMoney(monthlyIncome)}. A successful wager returns 2× its stake and doubles this card’s income bonus.`,
+        options
+      );
+    }
+
+    function resolveMoneyTreeWager(player, card, wager, shouldRender = true) {
+      const amount = Math.min(Math.max(0, Number(wager) || 0), Math.max(0, player.cash));
+      if (amount <= 0) return;
+      const odds = getMoneyTreeDoubleOdds(amount, player);
+      player.cash = Number((player.cash - amount).toFixed(2));
+      if (Math.random() < odds) {
+        player.cash = Number((player.cash + amount * 2).toFixed(2));
+        card.moneyTreeIncome = Number(((Number(card.moneyTreeIncome) || 100) * 2).toFixed(2));
+        card.desc = `Adds +${formatMoney(card.moneyTreeIncome)} monthly income while held. Use to wager and try to double it again.`;
+        recordTurnRecapEntry(player, 'extraIncome', `Money Tree wager won: +${formatMoney(amount)} net; income bonus doubled to ${formatMoney(card.moneyTreeIncome)}/month.`);
+        addLog(`🌳 ${player.name} won a Money Tree wager (${(odds * 100).toFixed(0)}% odds); the tree now adds ${formatMoney(card.moneyTreeIncome)}/month.`, 'success');
+      } else {
+        addLog(`🌳 ${player.name} lost a Money Tree wager of ${formatMoney(amount)} (${(odds * 100).toFixed(0)}% win chance).`, 'warning');
+      }
+      if (shouldRender) renderAll();
+    }
+
     function hasTaxOrFeeImmunity(player) {
       if (!player) return false;
       if (player.hasTaxFeePass) return true;
       return Array.isArray(player.hand) && player.hand.some(c => c && (c.oneTimeTaxFeeImmunity || c.reusableTaxFeeImmunity || c.pvpCardType === 'tax_refund'));
+    }
+
+    function animateHandCardDissolve(uid) {
+      if (!uid || !document.body || typeof document.querySelectorAll !== 'function') return;
+      const cardEl = Array.from(document.querySelectorAll('.hand-card'))
+        .find(card => card.dataset.handCardUid === String(uid));
+      if (!cardEl || cardEl.dataset.dusting === 'true') return;
+
+      const rect = cardEl.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+
+      const clone = cardEl.cloneNode(true);
+      clone.removeAttribute('tabindex');
+      clone.removeAttribute('role');
+      clone.removeAttribute('onclick');
+      clone.classList.add('hand-card-dust-clone');
+      clone.style.left = `${rect.left}px`;
+      clone.style.top = `${rect.top}px`;
+      clone.style.width = `${rect.width}px`;
+      clone.style.height = `${rect.height}px`;
+      clone.style.maxWidth = 'none';
+      clone.querySelector('.hand-card-overlay')?.remove();
+      clone.querySelectorAll('button').forEach(button => button.remove());
+
+      const dustLayer = document.createElement('div');
+      dustLayer.className = 'hand-card-dust-layer';
+      for (let particleIndex = 0; particleIndex < 28; particleIndex++) {
+        const particle = document.createElement('span');
+        particle.className = 'hand-card-dust';
+        particle.style.setProperty('--dust-left', `${Math.random() * 100}%`);
+        particle.style.setProperty('--dust-top', `${Math.random() * 100}%`);
+        particle.style.setProperty('--dust-size', `${3 + Math.random() * 5}px`);
+        particle.style.setProperty('--dust-x', `${(Math.random() - 0.5) * 150}px`);
+        particle.style.setProperty('--dust-y', `${-30 - Math.random() * 130}px`);
+        particle.style.setProperty('--dust-delay', `${Math.random() * 180}ms`);
+        dustLayer.appendChild(particle);
+      }
+      clone.appendChild(dustLayer);
+      document.body.appendChild(clone);
+      const startAnimation = () => clone.classList.add('is-dusting');
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(startAnimation);
+      else startAnimation();
+      setTimeout(() => clone.remove(), 900);
+    }
+
+    function removeHandCardWithAnimation(player, index) {
+      if (!player || !Array.isArray(player.hand) || index < 0 || index >= player.hand.length) return null;
+      const card = player.hand[index];
+      const activePlayer = gameState && gameState.players[gameState.activePlayerIndex];
+      if (card && !card.isPlaceholder && !player.isAI && activePlayer === player) {
+        animateHandCardDissolve(card.uid);
+      }
+      return player.hand.splice(index, 1)[0];
     }
 
     function consumeTaxOrFeeImmunity(player) {
@@ -3023,7 +4396,7 @@
       if (Array.isArray(player.hand)) {
         const refundIdx = player.hand.findIndex(c => c && (c.oneTimeTaxFeeImmunity || c.reusableTaxFeeImmunity || c.pvpCardType === 'tax_refund'));
         if (refundIdx !== -1) {
-          const [usedCard] = player.hand.splice(refundIdx, 1);
+          const usedCard = removeHandCardWithAnimation(player, refundIdx);
           if (gameState && Array.isArray(gameState.drawDeck)) {
             gameState.drawDeck.unshift({ ...usedCard, uid: 'dd_refund_used_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6) });
           }
@@ -3037,31 +4410,56 @@
       return false;
     }
 
-    function resolveReactiveResponse(defender, attacker, onAllowEffect, onReverseEffect) {
+    function resolveReactiveResponse(defender, attacker, effectName, effectDescription, onAllowEffect, onReverseEffect, onTakeWithMe, onDeflect, originalTarget = defender, bystander = false) {
       if (!defender || !attacker || defender.id === attacker.id || !Array.isArray(defender.hand)) {
         onAllowEffect();
         return;
       }
-      const noIdx = defender.hand.findIndex(c => c && c.pvpCardType === 'no_skip');
-      const noUIdx = defender.hand.findIndex(c => c && c.pvpCardType === 'no_u');
-      if (noIdx === -1 && noUIdx === -1) {
+      const noIdx = bystander ? -1 : defender.hand.findIndex(c => c && c.pvpCardType === 'no_skip');
+      const noUIdx = bystander ? -1 : defender.hand.findIndex(c => c && c.pvpCardType === 'no_u');
+      const takeIdx = defender.hand.findIndex(c => c && c.pvpCardType === 'take_with_me');
+      const deflectIdx = defender.hand.findIndex(c => c && c.pvpCardType === 'deflection');
+      const deflectionTargets = gameState.players.filter(player =>
+        !player.eliminated &&
+        player.id !== attacker.id &&
+        player.id !== defender.id &&
+        (!originalTarget || player.id !== originalTarget.id)
+      );
+      if (noIdx === -1 && noUIdx === -1 && (takeIdx === -1 || typeof onTakeWithMe !== 'function') && (deflectIdx === -1 || typeof onDeflect !== 'function')) {
         onAllowEffect();
         return;
       }
       if (defender.isAI) {
         if (noUIdx !== -1 && typeof onReverseEffect === 'function') {
-          defender.hand.splice(noUIdx, 1);
-          addLog(`🔁 ${defender.name} played No-U! for one-time immunity and reversed the effect back onto ${attacker.name}!`, 'warning');
+          removeHandCardWithAnimation(defender, noUIdx);
+          addLog(`🔁 ${defender.name} played No-U! and reversed ${effectName} back onto ${attacker.name}!`, 'warning');
           onReverseEffect();
           return;
         }
         if (noIdx !== -1) {
-          defender.hand.splice(noIdx, 1);
-          defender.oneTimeImmunityCount = (defender.oneTimeImmunityCount || 0) + 1;
-          addLog(`🚫 ${defender.name} played No! for one-time immunity against ${attacker.name}.`, 'info');
-          onAllowEffect();
+          removeHandCardWithAnimation(defender, noIdx);
+          addLog(`🚫 ${defender.name} played No! to block ${effectName} from ${attacker.name}.`, 'info');
           return;
         }
+        if (takeIdx !== -1 && typeof onTakeWithMe === 'function' && Math.random() < 0.3) {
+          removeHandCardWithAnimation(defender, takeIdx);
+          addLog(`🪂 ${defender.name} played I'm Taking You With Me; the effect hit them and ${attacker.name}.`, 'warning');
+          onTakeWithMe(defender);
+          return;
+        }
+        if (deflectIdx !== -1 && typeof onDeflect === 'function' && Math.random() < 0.3) {
+          removeHandCardWithAnimation(defender, deflectIdx);
+          const redirectedPlayer = deflectionTargets.length > 0
+            ? deflectionTargets[Math.floor(Math.random() * deflectionTargets.length)]
+            : null;
+          addLog(redirectedPlayer
+            ? `🏏 ${defender.name} played Deflection and redirected ${effectName} to ${redirectedPlayer.name}.`
+            : `🏏 ${defender.name} played Deflection and canceled ${effectName}; no uninvolved target was available.`, 'warning');
+          onDeflect(redirectedPlayer);
+          return;
+        }
+        onAllowEffect();
+        return;
       }
 
       const opts = [];
@@ -3070,8 +4468,7 @@
           label: '🚫 Play "No!" (One-Time Immunity)',
           onClick: () => {
             closeCardActionModal();
-            defender.hand.splice(noIdx, 1);
-            defender.oneTimeImmunityCount = (defender.oneTimeImmunityCount || 0) + 1;
+            removeHandCardWithAnimation(defender, noIdx);
             addLog(`🚫 ${defender.name} responded with No! for one-time immunity.`, 'info');
             showToast('Immunity Granted', `${defender.name} gained one-time immunity.`, 'info');
             renderAll();
@@ -3080,18 +4477,59 @@
       }
       if (noUIdx !== -1 && typeof onReverseEffect === 'function') {
         opts.push({
-          label: `🔁 Play "No-U!" (Immunity & Play Against ${attacker.name})`,
+          label: `🔁 Play "No-U!" (Reverse ${effectName} against ${attacker.name})`,
           onClick: () => {
             closeCardActionModal();
-            defender.hand.splice(noUIdx, 1);
-            addLog(`🔁 ${defender.name} responded with No-U! and turned the effect against ${attacker.name}!`, 'warning');
+            removeHandCardWithAnimation(defender, noUIdx);
+            addLog(`🔁 ${defender.name} responded with No-U! and reversed ${effectName} against ${attacker.name}!`, 'warning');
             onReverseEffect();
             renderAll();
           }
         });
       }
+      if (takeIdx !== -1 && typeof onTakeWithMe === 'function') {
+        opts.push({
+          label: `🪂 Play "I'm Taking You With Me" (Apply to you and ${attacker.name})`,
+          onClick: () => {
+            closeCardActionModal();
+            removeHandCardWithAnimation(defender, takeIdx);
+            addLog(`🪂 ${defender.name} played I'm Taking You With Me; the effect hit them and ${attacker.name}.`, 'warning');
+            onTakeWithMe(defender);
+            renderAll();
+          }
+        });
+      }
+      if (deflectIdx !== -1 && typeof onDeflect === 'function') {
+        opts.push({
+          label: deflectionTargets.length > 0 ? '🏏 Play Deflection (Choose a third player)' : '🏏 Play Deflection (Cancel effect)',
+          onClick: () => {
+            if (deflectionTargets.length === 0) {
+              closeCardActionModal();
+              removeHandCardWithAnimation(defender, deflectIdx);
+              addLog(`🏏 ${defender.name} played Deflection; no uninvolved player was available, so ${effectName} was canceled.`, 'info');
+              onDeflect(null);
+              renderAll();
+              return;
+            }
+            openCardTargetModal(
+              '🏏 Deflection • Choose a Third Player',
+              `Redirect ${effectName} away from ${originalTarget ? originalTarget.name : 'its original target'}.`,
+              deflectionTargets.map(player => ({
+                label: `${player.isAI ? '🤖' : '🎯'} Target ${player.name}`,
+                onClick: () => {
+                  closeCardActionModal();
+                  removeHandCardWithAnimation(defender, deflectIdx);
+                  addLog(`🏏 ${defender.name} redirected ${effectName} to ${player.name}!`, 'warning');
+                  onDeflect(player);
+                  renderAll();
+                }
+              }))
+            );
+          }
+        });
+      }
       opts.push({
-        label: 'Allow Effect',
+        label: `Allow ${effectName}`,
         onClick: () => {
           closeCardActionModal();
           onAllowEffect();
@@ -3099,8 +4537,8 @@
       });
 
       openCardTargetModal(
-        `⚡ Respond to ${attacker.name}`,
-        `${defender.name}, choose how to respond to ${attacker.name}'s card effect.`,
+        `⚡ ${attacker.name} played ${effectName}`,
+        `${effectDescription} Choose a response card to block, reverse, share, or redirect the effect, or allow it.`,
         opts
       );
     }
@@ -3112,6 +4550,61 @@
 
       const applySingleEffect = (actor, victim, onDone) => {
         if (!actor || !victim) {
+          if (onDone) onDone();
+          return;
+        }
+        if (pvpType === 'joint_loan') {
+          if (actor.id === victim.id) {
+            if (onDone) onDone();
+            return;
+          }
+          [actor, victim].forEach(player => {
+            player.cash = Number((player.cash + 1000).toFixed(2));
+            addDebtCard(player, 1000, 'joint loan');
+            recordTurnRecapEntry(player, 'extraIncome', 'Joint Loan: +$1,000 cash and a $1,000 Debt Card.');
+          });
+          addLog(`🤝 ${actor.name} and ${victim.name} entered a Joint Loan; both received $1,000 cash and $1,000 debt.`, 'event');
+          if (onDone) onDone();
+          return;
+        }
+        if (pvpType === 'shorting' || pvpType === 'longing') {
+          applyDeferredTradeEffect(actor, victim, pvpType);
+          if (onDone) onDone();
+          return;
+        }
+        if (pvpType === 'lawsuit') {
+          startLawsuit([actor, victim], false, actor.name);
+          if (onDone) onDone();
+          return;
+        }
+        if (pvpType === 'identity_theft') {
+          if (actor.id === victim.id) {
+            if (onDone) onDone();
+            return;
+          }
+          discardEntireHandToDeck(actor);
+          actor.cash = Number(victim.cash) || 0;
+          actor.shares = Array.isArray(victim.shares) ? [...victim.shares] : [0, 0, 0, 0];
+          actor.costBasis = Array.isArray(victim.costBasis) ? [...victim.costBasis] : [0, 0, 0, 0];
+          actor.gameIncomeModifier = Number(victim.gameIncomeModifier) || 0;
+          actor.hand = JSON.parse(JSON.stringify(victim.hand || [])).map((card, index) => ({
+            ...card,
+            uid: `identity_${gameState.turn}_${actor.id}_${index}_${Math.random().toString(36).slice(2, 7)}`
+          }));
+          actor.lastTurnIncome = Number(victim.lastTurnIncome) || 0;
+          actor.currentTurnIncome = Number(victim.currentTurnIncome) || 0;
+          recordTurnRecapEntry(actor, 'cardsAgainst', `Identity Theft copied ${victim.name}'s portfolio, income, and hand.`);
+          addLog(`🎭 ${actor.name} stole ${victim.name}'s identity and copied their cash, stocks, income, and hand.`, 'warning');
+          if (onDone) onDone();
+          return;
+        }
+        if (pvpType === 'corporate_collusion') {
+          if (actor.id !== victim.id) {
+            gameState.collusionContracts = Array.isArray(gameState.collusionContracts) ? gameState.collusionContracts : [];
+            gameState.collusionContracts.push({ casterId: actor.id, targetId: victim.id, turn: gameState.turn });
+            addLog(`🏢 ${actor.name} activated Corporate Collusion against ${victim.name}; this turn's trades will be mirrored.`, 'warning');
+            recordTurnRecapEntry(victim, 'cardsAgainst', `${actor.name} activated Corporate Collusion; their trades will be copied at turn end.`);
+          }
           if (onDone) onDone();
           return;
         }
@@ -3165,18 +4658,18 @@
         }
 
         if (pvpType === 'income_tax') {
-          if (hasTaxOrFeeImmunity(victim)) {
-            consumeTaxOrFeeImmunity(victim);
-            recordTurnRecapEntry(victim, 'cardsAgainst', `${actor.name} played Income Tax against you (blocked by Tax Refund).`);
-            addLog(`🪪 ${victim.name}'s Tax Refund automatically blocked Income Tax (1-time use consumed)!`, 'info');
-            if (onDone) onDone();
-            return;
-          }
           const baseIncome = Math.max(0, Number(victim.lastTurnIncome) || 0);
           const owed = Number((baseIncome * 0.5).toFixed(2));
           if (owed <= 0) {
             recordTurnRecapEntry(victim, 'cardsAgainst', `${actor.name} played Income Tax against you ($0 owed).`);
             addLog(`🧥 ${actor.name} played Income Tax on ${victim.name}, but ${victim.name} had $0 prior-turn income.`, 'info');
+            if (onDone) onDone();
+            return;
+          }
+          if (hasTaxOrFeeImmunity(victim)) {
+            consumeTaxOrFeeImmunity(victim);
+            recordTurnRecapEntry(victim, 'cardsAgainst', `${actor.name} played Income Tax against you (blocked by Tax Refund).`);
+            addLog(`🪪 ${victim.name}'s Tax Refund automatically blocked Income Tax (1-time use consumed)!`, 'info');
             if (onDone) onDone();
             return;
           }
@@ -3191,13 +4684,6 @@
         }
 
         if (pvpType === 'sales_tax') {
-          if (hasTaxOrFeeImmunity(victim)) {
-            consumeTaxOrFeeImmunity(victim);
-            recordTurnRecapEntry(victim, 'cardsAgainst', `${actor.name} played Sales Tax against you (blocked by Tax Refund).`);
-            addLog(`🪪 ${victim.name}'s Tax Refund automatically blocked Sales Tax (1-time use consumed)!`, 'info');
-            if (onDone) onDone();
-            return;
-          }
           const latestTurnProfit = (Array.isArray(victim.turnProfitHistory) && victim.turnProfitHistory.length > 0)
             ? Number(victim.turnProfitHistory[victim.turnProfitHistory.length - 1]) || 0
             : 0;
@@ -3222,6 +4708,13 @@
             if (onDone) onDone();
             return;
           }
+          if (hasTaxOrFeeImmunity(victim)) {
+            consumeTaxOrFeeImmunity(victim);
+            recordTurnRecapEntry(victim, 'cardsAgainst', `${actor.name} played Sales Tax against you (blocked by Tax Refund).`);
+            addLog(`🪪 ${victim.name}'s Tax Refund automatically blocked Sales Tax (1-time use consumed)!`, 'info');
+            if (onDone) onDone();
+            return;
+          }
           const paidNow = Math.min(Math.max(0, victim.cash), owed);
           const remainingBalance = Number((owed - paidNow).toFixed(2));
           victim.cash = Number((victim.cash - paidNow).toFixed(2));
@@ -3243,12 +4736,57 @@
 
       const runWithOptionalDefense = (actor, victim) => {
         if (actor.id !== victim.id) {
-          resolveReactiveResponse(
-            victim,
-            actor,
-            () => applySingleEffect(actor, victim, () => renderAll()),
-            () => applySingleEffect(victim, actor, () => renderAll())
+          const responseCard = playercarddeck.find(card => card && card.pvpCardType === pvpType);
+          const effectName = responseCard ? responseCard.name : 'card effect';
+          const effectDescription = responseCard
+            ? responseCard.desc
+            : 'The targeted card effect will apply to you.';
+          const applyOriginalEffect = () => applySingleEffect(actor, victim, () => renderAll());
+          const applyReverseEffect = () => applySingleEffect(victim, actor, () => renderAll());
+          const applyToBoth = responder => {
+            const sharedTarget = responder || victim;
+            if (pvpType === 'joint_loan') {
+              applySingleEffect(actor, sharedTarget, () => renderAll());
+              return;
+            }
+            applySingleEffect(actor, sharedTarget, () =>
+              applySingleEffect(sharedTarget, actor, () => renderAll())
+            );
+          };
+          const applyDeflection = redirectedPlayer => {
+            if (redirectedPlayer) applySingleEffect(actor, redirectedPlayer, () => renderAll());
+          };
+          const targetHasResponse = Array.isArray(victim.hand) && victim.hand.some(card =>
+            card && ['no_skip', 'no_u', 'take_with_me', 'deflection'].includes(card.pvpCardType)
           );
+          const bystander = gameState.players.find(player =>
+            !player.eliminated &&
+            player.id !== actor.id &&
+            player.id !== victim.id &&
+            Array.isArray(player.hand) &&
+            player.hand.some(card => card && ['take_with_me', 'deflection'].includes(card.pvpCardType))
+          );
+
+          if (targetHasResponse) {
+            resolveReactiveResponse(victim, actor, effectName, effectDescription, applyOriginalEffect, applyReverseEffect, applyToBoth, applyDeflection, victim);
+          } else if (bystander) {
+            const promptBystander = () => resolveReactiveResponse(
+              bystander,
+              actor,
+              effectName,
+              effectDescription,
+              applyOriginalEffect,
+              applyReverseEffect,
+              applyToBoth,
+              applyDeflection,
+              victim,
+              true
+            );
+            if (!bystander.isAI) openPassModal(bystander.name, promptBystander);
+            else promptBystander();
+          } else {
+            applyOriginalEffect();
+          }
         } else {
           applySingleEffect(actor, victim, () => renderAll());
         }
@@ -3261,7 +4799,8 @@
       }
 
       const otherCandidates = candidates.filter(cand => cand.id !== caster.id);
-      const targetPool = (pvpType === 'iou' || pvpType === 'stick_up')
+      const requiresOpponent = ['iou', 'stick_up', 'joint_loan', 'lawsuit', 'identity_theft', 'corporate_collusion'].includes(pvpType);
+      const targetPool = requiresOpponent
         ? otherCandidates
         : (otherCandidates.length > 0 ? otherCandidates : candidates);
 
@@ -3299,6 +4838,68 @@
       if (idx === -1) return;
       const card = player.hand[idx];
 
+      if (card.pvpCardType === 'lawsuit' && gameState.lawsuit) {
+        showToast('Lawsuit Active', 'A lawsuit is already in progress.', 'warning');
+        return;
+      }
+
+      if (card.investmentCardType === 'debt') {
+        const debtAmount = Math.max(0, Number(card.debtAmount) || 0);
+        const payment = Math.min(Math.max(0, player.cash), debtAmount);
+        if (payment <= 0) {
+          showToast('Debt Remains', `You need cash to repay this ${formatMoney(debtAmount)} Debt Card.`, 'warning');
+          return;
+        }
+        player.cash = Number((player.cash - payment).toFixed(2));
+        card.debtAmount = Number((debtAmount - payment).toFixed(2));
+        if (card.debtAmount <= 0.01) {
+          removeHandCardWithAnimation(player, idx);
+          addLog(`💳 ${player.name} repaid a ${formatMoney(payment)} Debt Card.`, 'success');
+        } else {
+          card.desc = `Outstanding debt: ${formatMoney(card.debtAmount)}. Use this card to repay from cash. Zero interest.`;
+          addLog(`💳 ${player.name} paid ${formatMoney(payment)} toward a Debt Card; ${formatMoney(card.debtAmount)} remains.`, 'info');
+        }
+        renderAll();
+        return;
+      }
+
+      if (card.investmentCardType === 'money_tree') {
+        if (!(Number(card.moneyTreeIncome) > 0)) {
+          card.moneyTreeIncome = 100;
+          card.desc = 'Adds +$100 monthly income while held. Use again to wager cash for a chance to double this income bonus.';
+          addLog(`🌳 ${player.name} planted a Money Tree (+$100 monthly income).`, 'success');
+        }
+        openMoneyTreeWagerModal(player, card);
+        renderAll();
+        return;
+      }
+
+      if (card.pvpCardType === 'brand_new_me') {
+        refreshPlayerHand(player, uid);
+        return;
+      }
+
+      if (card.pvpCardType === 'i_declare_bankruptcy') {
+        declarePlayerBankruptcy(player, uid);
+        return;
+      }
+
+      if (card.pvpCardType === 'shorting' || card.pvpCardType === 'longing') {
+        const effectLabel = card.pvpCardType === 'shorting' ? 'Shorting' : 'Longing';
+        const options = gameState.players.filter(target => !target.eliminated).map(target => ({
+          label: `${target.id === player.id ? '👤 Self' : (target.isAI ? '🤖' : '🎯')} ${target.name}`,
+          onClick: () => {
+            closeCardActionModal();
+            const currentIdx = player.hand.findIndex(held => held && held.uid === uid);
+            if (currentIdx !== -1) removeHandCardWithAnimation(player, currentIdx);
+            applyDeferredTradeEffect(player, target, card.pvpCardType);
+            renderAll();
+          }
+        }));
+        openCardTargetModal(`${card.icon} ${effectLabel}`, `Choose who ${effectLabel} applies to this turn.`, options);
+        return;
+      }
+
       if (card.investmentCardType === 'nest_egg') {
         const maxInvest = Math.max(0, Math.floor(player.cash));
         const amount = Math.min(maxInvest, 500);
@@ -3315,11 +4916,19 @@
       }
 
       if (card.investmentCardType === 'upstart_business') {
+        if (
+          card.upstartStarted ||
+          Number(card.upstartInvestmentPerTurn) > 0 ||
+          Number(card.upstartTurnsRemaining) > 0 ||
+          Number(card.upstartIncomeGain) > 0
+        ) return;
+
         const perTurn = Math.max(50, Math.min(Math.floor(Math.max(0, player.cash) / 3), 500));
         if (perTurn <= 0) {
           showToast('Low Cash', 'Need cash to fund Upstart Business over 3 turns.', 'warning');
           return;
         }
+        card.upstartStarted = true;
         card.upstartInvestmentPerTurn = perTurn;
         card.upstartTurnsRemaining = 3;
         card.upstartIncomeGain = Number((perTurn * 0.25).toFixed(2));
@@ -3359,7 +4968,7 @@
 
       if (card.repairCardRule || (Number(card.cashPenaltyAmount) || 0) > 0) {
         const penaltyAmount = Number(card.cashPenaltyAmount) || 150;
-        player.hand.splice(idx, 1);
+        removeHandCardWithAnimation(player, idx);
         applyRepairCard(player, penaltyAmount, card.name || 'Repair');
         renderAll();
         return;
@@ -3367,7 +4976,7 @@
 
       if (card.tipMoneyRule || card.id === 'tip_money' || (Number(card.cashBonusAmount) || 0) > 0) {
         const bonusAmount = Number(card.cashBonusAmount) || 50;
-        player.hand.splice(idx, 1);
+        removeHandCardWithAnimation(player, idx);
         applyTipMoneyCard(player, player, bonusAmount, card.name || 'Tip Money');
         if (bonusAmount > 0) {
           playKaChingSound();
@@ -3376,12 +4985,10 @@
         return;
       }
 
-      if (card.pvpCardType === 'tax_refund' || card.reusableTaxFeeImmunity) {
-        player.hand.splice(idx, 1);
-        player.hasTaxFeePass = true;
-        addLog(`🪪 ${player.name} activated Tax Refund: reusable immunity to fees and taxes!`, 'success');
+      if (card.pvpCardType === 'tax_refund' || card.oneTimeTaxFeeImmunity || card.reusableTaxFeeImmunity) {
+        showToast('Automatic Protection', 'Keep Tax Refund in your hand; it blocks the next tax or fee automatically.', 'info');
+        return;
       }
-      if (card.pvpCardType === 'tax_refund' || card.oneTimeTaxFeeImmunity || card.reusableTaxFeeImmunity) return;
 
       if (card.pvpCardType === 'brokerage_fee') {
         const stockOpts = ASSETS.map((asset, aIdx) => ({
@@ -3389,7 +4996,7 @@
           onClick: () => {
             closeCardActionModal();
             const curIdx = player.hand.findIndex(c => c.uid === uid);
-            if (curIdx !== -1) player.hand.splice(curIdx, 1);
+            if (curIdx !== -1) removeHandCardWithAnimation(player, curIdx);
             gameState.stockFeeOwners = Array.isArray(gameState.stockFeeOwners) ? gameState.stockFeeOwners : [null, null, null, null];
             gameState.stockFeeOwners[aIdx] = player.id;
             addLog(`🏦 ${player.name} placed a 1% Brokerage Fee on ${asset.name} for the rest of the game!`, 'warning');
@@ -3404,11 +5011,8 @@
         return;
       }
 
-      if (card.pvpCardType === 'no_skip' || card.pvpCardType === 'no_u') {
-        player.oneTimeImmunityCount = (player.oneTimeImmunityCount || 0) + 1;
-        player.hand.splice(idx, 1);
-        addLog(`🛡️ ${player.name} readied ${card.name} for one-time immunity.`, 'info');
-        renderAll();
+      if (['no_skip', 'no_u', 'take_with_me', 'deflection'].includes(card.pvpCardType)) {
+        showToast('Response Card', `Keep ${card.name} in your hand to respond when an opponent targets you.`, 'info');
         return;
       }
 
@@ -3419,7 +5023,7 @@
           onClick: () => {
             closeCardActionModal();
             const curIdx = player.hand.findIndex(c => c && c.uid === uid);
-            if (curIdx !== -1) player.hand.splice(curIdx, 1);
+            if (curIdx !== -1) removeHandCardWithAnimation(player, curIdx);
             gameState.turnStockCardPulses = Array.isArray(gameState.turnStockCardPulses) ? gameState.turnStockCardPulses : [];
             gameState.turnStockCardPulses.push({
               turn: gameState.turn,
@@ -3441,11 +5045,11 @@
         return;
       }
 
-      if (['iou', 'stick_up', 'doofus_harry', 'income_tax', 'sales_tax'].includes(card.pvpCardType)) {
+      if (['iou', 'stick_up', 'doofus_harry', 'income_tax', 'sales_tax', 'joint_loan', 'lawsuit', 'identity_theft', 'corporate_collusion'].includes(card.pvpCardType)) {
         const playedCardRef = card;
         executeTargetedPvpEffect(player, null, card.pvpCardType, () => {
           const curIdx = player.hand.findIndex(c => c === playedCardRef || (c && c.uid && c.uid === uid));
-          if (curIdx !== -1) player.hand.splice(curIdx, 1);
+          if (curIdx !== -1) removeHandCardWithAnimation(player, curIdx);
         });
         return;
       }
@@ -3470,7 +5074,7 @@
               onClick: () => {
                 closeCardActionModal();
                 const playedIdx = player.hand.findIndex(c => c && c.uid === uid);
-                if (playedIdx !== -1) player.hand.splice(playedIdx, 1);
+                if (playedIdx !== -1) removeHandCardWithAnimation(player, playedIdx);
                 const passedIdx = player.hand.findIndex(c => c && c.uid === heldCard.uid);
                 if (passedIdx === -1) return;
                 const [passedCard] = player.hand.splice(passedIdx, 1);
@@ -3504,9 +5108,80 @@
         return;
       }
 
-      player.hand.splice(idx, 1);
+      removeHandCardWithAnimation(player, idx);
       addLog(`🃏 ${player.name} used ${card.name}.`, 'info');
       renderAll();
+    }
+
+    function applyDeferredTradeEffect(actor, target, type) {
+      if (!actor || !target || !gameState) return;
+      if (type === 'shorting') {
+        target.shortingTurn = gameState.turn;
+        addLog(`📏 ${actor.name} played Shorting on ${target.name}; this turn's buys are due next turn.`, 'warning');
+        recordTurnRecapEntry(target, 'cardsAgainst', `${actor.name} used Shorting on you; this turn's buys are due next turn.`);
+      } else {
+        target.longingTurn = gameState.turn;
+        addLog(`📏 ${actor.name} played Longing on ${target.name}; this turn's sale proceeds arrive next turn.`, 'info');
+        recordTurnRecapEntry(target, 'cardsAgainst', `${actor.name} used Longing on you; this turn's sale proceeds arrive next turn.`);
+      }
+    }
+
+    function startLawsuit(participants, startsThisTurn = false, source = 'player') {
+      if (!gameState) return false;
+      if (gameState.lawsuit && gameState.lawsuit.participants.length > 1) {
+        showToast('Lawsuit Active', 'A lawsuit is already in progress.', 'warning');
+        return false;
+      }
+      const participantIds = [...new Set(participants.map(player => player && player.id))]
+        .filter(id => id !== undefined && gameState.players.some(player => player.id === id && !player.eliminated));
+      if (participantIds.length < 2) return false;
+      gameState.lawsuit = {
+        participants: participantIds,
+        pot: 0,
+        startedTurn: gameState.turn + (startsThisTurn ? 0 : 1),
+        chargedTurns: {},
+        decisions: {}
+      };
+      addLog(`⚖️ ${source === 'bank' ? 'The Bank' : participants[0].name} opened a lawsuit involving ${participantIds.length} players.`, 'event');
+      return true;
+    }
+
+    function settleLawsuitContribution(player, turnNumber) {
+      const lawsuit = gameState && gameState.lawsuit;
+      if (!lawsuit || !player || turnNumber < lawsuit.startedTurn || !lawsuit.participants.includes(player.id)) return;
+      if (lawsuit.chargedTurns[player.id] === turnNumber) return;
+      lawsuit.chargedTurns[player.id] = turnNumber;
+      player.cash = Number((player.cash - 300).toFixed(2));
+      lawsuit.pot = Number((lawsuit.pot + 300).toFixed(2));
+      recordTurnRecapEntry(player, 'cardsAgainst', `Lawsuit contribution: -$300; pot is now ${formatMoney(lawsuit.pot)}.`);
+      addLog(`⚖️ ${player.name} contributed $300 to the lawsuit pot (${formatMoney(lawsuit.pot)} total).`, 'warning');
+    }
+
+    function foldPlayerFromLawsuit(player, reason = 'opted out') {
+      const lawsuit = gameState && gameState.lawsuit;
+      if (!lawsuit || !player || !lawsuit.participants.includes(player.id)) return;
+      lawsuit.participants = lawsuit.participants.filter(playerId => playerId !== player.id);
+      addLog(`⚖️ ${player.name} ${reason === 'opted out' ? 'opted out of' : 'left'} the lawsuit.`, 'info');
+      const lastToOptOut = reason === 'opted out' && lawsuit.participants.length === 0;
+      const soleRemainingAfterElimination = reason !== 'opted out' && lawsuit.participants.length === 1;
+      if (lastToOptOut || soleRemainingAfterElimination) {
+        const winner = lastToOptOut
+          ? player
+          : gameState.players.find(candidate => candidate.id === lawsuit.participants[0]);
+        if (winner) {
+          winner.cash = Number((winner.cash + lawsuit.pot).toFixed(2));
+          winner.currentTurnIncome = Number(((winner.currentTurnIncome || 0) + lawsuit.pot).toFixed(2));
+          recordTurnRecapEntry(winner, 'pvpProfits', `Lawsuit winnings: +${formatMoney(lawsuit.pot)}`);
+          addLog(`⚖️ ${winner.name} ${lastToOptOut ? 'was the last to opt out and won' : 'won'} the lawsuit pot of ${formatMoney(lawsuit.pot)}!`, 'success');
+        }
+        gameState.lawsuit = null;
+      } else if (lastToOptOut || lawsuit.participants.length === 0) {
+        gameState.lawsuit = null;
+      }
+    }
+
+    function removePlayerFromLawsuit(player) {
+      if (gameState && gameState.lawsuit && player) foldPlayerFromLawsuit(player, 'was removed from');
     }
 
     function isCardDiscardable(card) {
@@ -3523,11 +5198,11 @@
       );
     }
 
-    function discardCardFromHand(player, uid, shouldRender = true) {
+    function discardCardFromHand(player, uid, shouldRender = true, force = false) {
       if (!gameState || !player || !Array.isArray(player.hand)) return false;
       const idx = player.hand.findIndex(c => c.uid === uid);
-      if (idx === -1 || !isCardDiscardable(player.hand[idx])) return false;
-      const [removed] = player.hand.splice(idx, 1);
+      if (idx === -1 || (!force && !isCardDiscardable(player.hand[idx]))) return false;
+      const removed = removeHandCardWithAnimation(player, idx);
       playTrashBagSound();
       if (removed.investmentCardType === 'nest_egg') {
         const payout = Number(removed.nestPrincipal) || 0;
@@ -3558,12 +5233,73 @@
         removed.desc = baseBondTpl && baseBondTpl.desc
           ? baseBondTpl.desc
           : `Starts at ${formatMoney(baseBondValue)} and accrues +${formatMoney(accrual)}/turn while held. Discard to cash out.`;
+      } else if (removed.investmentCardType === 'upstart_business') {
+        removed.upstartStarted = false;
+        removed.upstartInvestmentPerTurn = 0;
+        removed.upstartTurnsRemaining = 0;
+        removed.upstartIncomeGain = 0;
+        const baseUpstartTpl = playercarddeck.find(tpl => tpl && tpl.id === removed.id);
+        removed.desc = baseUpstartTpl ? baseUpstartTpl.desc : removed.desc;
+      } else if (removed.investmentCardType === 'money_tree') {
+        removed.moneyTreeIncome = 0;
+        const baseMoneyTreeTpl = playercarddeck.find(tpl => tpl && tpl.id === removed.id);
+        removed.desc = baseMoneyTreeTpl ? baseMoneyTreeTpl.desc : removed.desc;
       }
       if (!Array.isArray(gameState.drawDeck)) gameState.drawDeck = [];
-      gameState.drawDeck.unshift({ ...removed, uid: 'dd_disc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6) });
+      if (!removed.isGeneratedOnly) {
+        gameState.drawDeck.unshift({ ...removed, uid: 'dd_disc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6) });
+      }
       addLog(`🗑️ ${player.name} discarded "${removed.name}".`, 'info');
       if (shouldRender) renderAll();
       return true;
+    }
+
+    function applyDivineIntervention(player) {
+      if (!player || !gameState) return;
+      const heldCards = (Array.isArray(player.hand) ? player.hand : []).filter(card => card && !card.isPlaceholder);
+      heldCards.forEach(card => discardCardFromHand(player, card.uid, false, true));
+      player.hand = [];
+      addLog(`✨ DIVINE INTERVENTION: ${player.name} discarded their entire hand and redrew to the hand limit.`, 'event');
+      showToast('Divine Intervention', 'Your hand could not be reduced with legal discards. It was discarded and redrawn to the hand limit.', 'warning');
+      replenishPlayerHandToThree(player, gameState.turn);
+    }
+
+    function beginMandatoryCardDraw(player) {
+      if (!player || !gameState || player.lastMandatoryDrawTurn === gameState.turn) return;
+      player.lastMandatoryDrawTurn = gameState.turn;
+      if (!Array.isArray(player.hand)) player.hand = [];
+
+      const nextCard = drawNextPlayerDeckCard(gameState.turn);
+      if (!nextCard) return;
+      const drawnCard = {
+        ...nextCard,
+        uid: nextCard.uid || `dd_${gameState.turn}_${player.id}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        drawnTurn: gameState.turn
+      };
+      const emptySlotIdx = player.hand.findIndex(card => card && card.isPlaceholder);
+      if (emptySlotIdx === -1) player.hand.push(drawnCard);
+      else player.hand[emptySlotIdx] = drawnCard;
+      addLog(`🃏 ${player.name} drew ${drawnCard.name} for the mandatory card draw.`, 'info');
+
+      const excessCount = countPlayerHandCards(player) - getPlayerHandLimit(player);
+      if (excessCount <= 0) return;
+
+      const discardableCards = player.hand.filter(isCardDiscardable);
+      if (discardableCards.length < excessCount) {
+        applyDivineIntervention(player);
+        return;
+      }
+
+      if (player.isAI) {
+        while (countPlayerHandCards(player) > getPlayerHandLimit(player)) {
+          const eligibleCards = player.hand.filter(isCardDiscardable);
+          const card = eligibleCards[Math.floor(Math.random() * eligibleCards.length)];
+          if (!card || !discardCardFromHand(player, card.uid, false)) {
+            applyDivineIntervention(player);
+            return;
+          }
+        }
+      }
     }
 
     function discardDrawnCardFromHand(uid) {
@@ -3598,6 +5334,7 @@
       if (gameState.turnPhase === 'turn_recap') {
         clearTurnRecapData(current);
         gameState.turnPhase = 'card_draw';
+        beginMandatoryCardDraw(current);
         renderAll();
         return;
       }
@@ -3610,6 +5347,11 @@
       }
 
       if (gameState.turnPhase === 'card_draw') {
+        const cardsOverLimit = countPlayerHandCards(current) - getPlayerHandLimit(current);
+        if (cardsOverLimit > 0) {
+          renderAll();
+          return;
+        }
         gameState.turnPhase = 'trading_desk';
         renderAll();
         return;
@@ -3630,13 +5372,6 @@
         return;
       }
 
-      if (current.cash < 0) {
-        playBuzzerSound();
-        addLog(`⚠️ ${current.name} has negative cash (${formatMoney(current.cash)}) and must sell shares before locking trades.`, 'warning');
-        renderAll();
-        return;
-      }
-
       if (gameState.gameMode === 'rivals') {
         if (hasExceededNetWorthWithNegativeCash(current)) {
           current.eliminated = true;
@@ -3649,6 +5384,14 @@
         }
       }
 
+      if (current.cash < 0) {
+        playBuzzerSound();
+        addLog(`⚠️ ${current.name} has negative cash (${formatMoney(current.cash)}) and must sell shares before locking trades.`, 'warning');
+        renderAll();
+        return;
+      }
+
+      resolveCorporateCollusion(current);
       const prevIndex = gameState.activePlayerIndex;
       replenishPlayerHandToThree(current, gameState.turn);
       gameState.activePlayerIndex++;
@@ -3671,6 +5414,16 @@
 
       if (gameState.gameMode === 'rivals') {
         const survivors = gameState.players.filter(p => !p.eliminated);
+        const humanPlayers = gameState.players.filter(p => !p.isAI);
+        const humanSurvivors = survivors.filter(p => !p.isAI);
+        if (humanPlayers.length > 0 && humanSurvivors.length === 0) {
+          const winner = [...(survivors.length > 0 ? survivors : gameState.players)]
+            .sort((a, b) => calculateNetWorth(b) - calculateNetWorth(a))[0];
+          if (winner) {
+            triggerGameOver(winner, `All human players were eliminated on Turn ${currentTurn}.`);
+            return;
+          }
+        }
         if (survivors.length <= 1) {
           const winner = survivors[0] || [...gameState.players].sort((a, b) => calculateNetWorth(b) - calculateNetWorth(a))[0];
           if (winner) {
@@ -3687,12 +5440,67 @@
           continue;
         }
         if (candidate.isAI) {
+          if (
+            gameState.lawsuit &&
+            gameState.lawsuit.participants.includes(candidate.id) &&
+            gameState.lawsuit.decisions[candidate.id] !== currentTurn
+          ) {
+            gameState.lawsuit.decisions[candidate.id] = currentTurn;
+            if (candidate.cash < 600 || Math.random() < 0.18) {
+              foldPlayerFromLawsuit(candidate);
+            } else {
+              settleLawsuitContribution(candidate, currentTurn);
+            }
+            if (gameState.gameMode === 'rivals') checkAndEliminateInsolventRivals();
+            if (candidate.eliminated) {
+              gameState.activePlayerIndex++;
+              return advanceToNextHumanOrResolve(currentTurn);
+            }
+          }
           executeAITurn(candidate);
+          resolveCorporateCollusion(candidate);
           clearTurnRecapData(candidate);
           gameState.activePlayerIndex++;
           continue;
         }
+        if (
+          gameState.lawsuit &&
+          gameState.lawsuit.participants.includes(candidate.id) &&
+          gameState.lawsuit.decisions[candidate.id] !== currentTurn
+        ) {
+          gameState.lawsuit.decisions[candidate.id] = currentTurn;
+          openCardTargetModal(
+            '⚖️ Lawsuit • Stay or Opt Out',
+            `The lawsuit pot is ${formatMoney(gameState.lawsuit.pot)}. Staying costs $300 each month; the last player to opt out wins the pot.`,
+            [
+              {
+                label: 'Stay in the Lawsuit',
+                onClick: () => {
+                  closeCardActionModal();
+                  settleLawsuitContribution(candidate, currentTurn);
+                  if (gameState.gameMode === 'rivals') checkAndEliminateInsolventRivals();
+                  if (candidate.eliminated) {
+                    gameState.activePlayerIndex++;
+                    advanceToNextHumanOrResolve(currentTurn);
+                    return;
+                  }
+                  renderAll();
+                }
+              },
+              {
+                label: 'Opt Out',
+                onClick: () => {
+                  closeCardActionModal();
+                  foldPlayerFromLawsuit(candidate);
+                  renderAll();
+                }
+              }
+            ]
+          );
+          return;
+        }
         gameState.turnPhase = gameState.turnPhase || getInitialTurnPhaseForTurn(currentTurn);
+        if (gameState.turnPhase === 'card_draw') beginMandatoryCardDraw(candidate);
         renderAll();
         return;
       }
@@ -3707,24 +5515,37 @@
       const player = gameState.players[gameState.activePlayerIndex];
       if (!player || player.isAI) return;
       const price = gameState.prices[assetIdx];
+      const isShorting = Number(player.shortingTurn) === gameState.turn;
       const feeOwnerId = Array.isArray(gameState.stockFeeOwners) ? gameState.stockFeeOwners[assetIdx] : null;
       const hasFee = feeOwnerId !== null && feeOwnerId !== undefined;
       const unitCostWithFee = hasFee ? price * 1.01 : price;
-      const maxAffordable = Math.floor(player.cash / unitCostWithFee);
+      const maxAffordable = isShorting
+        ? Math.floor(1000000 / Math.max(0.01, unitCostWithFee))
+        : Math.floor(player.cash / unitCostWithFee);
       const actualQty = qty === 'MAX' ? maxAffordable : Math.min(qty, maxAffordable);
       if (actualQty <= 0) return;
 
       const baseCost = Number((actualQty * price).toFixed(2));
       let feeAmount = hasFee ? Number((baseCost * 0.01).toFixed(2)) : 0;
-      if (feeAmount > 0 && hasTaxOrFeeImmunity(player)) {
+      if (!isShorting && feeAmount > 0 && hasTaxOrFeeImmunity(player)) {
         consumeTaxOrFeeImmunity(player);
         feeAmount = 0;
         addLog(`🪪 ${player.name}'s Tax Refund automatically waived the 1% Brokerage Fee (1-time use consumed)!`, 'info');
       }
       const totalCost = Number((baseCost + feeAmount).toFixed(2));
-      player.cash = Number((player.cash - totalCost).toFixed(2));
       player.shares[assetIdx] += actualQty;
       player.costBasis[assetIdx] = Number((player.costBasis[assetIdx] + baseCost).toFixed(2));
+      recordPlayerTradeOrder(player, 'buy', assetIdx, actualQty);
+
+      if (isShorting) {
+        player.deferredBuys = Array.isArray(player.deferredBuys) ? player.deferredBuys : [];
+        player.deferredBuys.push({ assetIdx, qty: actualQty, amountDue: totalCost, feeAmount, feeOwnerId, dueTurn: gameState.turn + 1 });
+        addLog(`📏 ${player.name} shorted ${actualQty} ${ASSETS[assetIdx].name} shares for ${formatMoney(totalCost)}, due next turn.`, 'warning');
+        renderAll();
+        return;
+      }
+
+      player.cash = Number((player.cash - totalCost).toFixed(2));
 
       if (feeAmount > 0 && feeOwnerId !== null && feeOwnerId !== undefined) {
         const feeRecipient = gameState.players[feeOwnerId];
@@ -3746,6 +5567,7 @@
     function sellShares(assetIdx, qty) {
       const player = gameState.players[gameState.activePlayerIndex];
       if (!player || player.isAI) return;
+      const isLonging = Number(player.longingTurn) === gameState.turn;
       const owned = player.shares[assetIdx];
       const actualQty = qty === 'ALL' ? owned : Math.min(qty, owned);
       if (actualQty <= 0) return;
@@ -3755,7 +5577,7 @@
       const feeOwnerId = Array.isArray(gameState.stockFeeOwners) ? gameState.stockFeeOwners[assetIdx] : null;
       const hasFee = feeOwnerId !== null && feeOwnerId !== undefined;
       let feeAmount = hasFee ? Number((grossProceeds * 0.01).toFixed(2)) : 0;
-      if (feeAmount > 0 && hasTaxOrFeeImmunity(player)) {
+      if (!isLonging && feeAmount > 0 && hasTaxOrFeeImmunity(player)) {
         consumeTaxOrFeeImmunity(player);
         feeAmount = 0;
         addLog(`🪪 ${player.name}'s Tax Refund automatically waived the 1% Brokerage Fee (1-time use consumed)!`, 'info');
@@ -3765,16 +5587,23 @@
       const avgCost = owned > 0 ? player.costBasis[assetIdx] / owned : 0;
       const soldBasis = Number((avgCost * actualQty).toFixed(2));
       const realizedGain = Number((proceeds - soldBasis).toFixed(2));
-      if (realizedGain > 0) {
+      if (!isLonging && realizedGain > 0) {
         player.currentTurnStockGains = Number(((player.currentTurnStockGains || 0) + realizedGain).toFixed(2));
       }
 
       player.shares[assetIdx] -= actualQty;
-      player.cash = Number((player.cash + proceeds).toFixed(2));
       player.costBasis[assetIdx] = player.shares[assetIdx] === 0 ? 0 : Math.max(0, Number((player.costBasis[assetIdx] - soldBasis).toFixed(2)));
-      settleUnpaidTaxBalanceIfPossible(player);
+      recordPlayerTradeOrder(player, 'sell', assetIdx, actualQty);
+      if (isLonging) {
+        player.deferredSales = Array.isArray(player.deferredSales) ? player.deferredSales : [];
+        player.deferredSales.push({ assetIdx, qty: actualQty, amountDue: proceeds, realizedGain, feeAmount, feeOwnerId, dueTurn: gameState.turn + 1 });
+        addLog(`📏 ${player.name} longed the sale of ${actualQty} ${ASSETS[assetIdx].name} shares; ${formatMoney(proceeds)} arrives next turn.`, 'info');
+      } else {
+        player.cash = Number((player.cash + proceeds).toFixed(2));
+        settleUnpaidTaxBalanceIfPossible(player);
+      }
 
-      if (feeAmount > 0 && feeOwnerId !== null && feeOwnerId !== undefined) {
+      if (!isLonging && feeAmount > 0 && feeOwnerId !== null && feeOwnerId !== undefined) {
         const feeRecipient = gameState.players[feeOwnerId];
         if (feeRecipient && !feeRecipient.eliminated) {
           feeRecipient.cash = Number((feeRecipient.cash + feeAmount).toFixed(2));
@@ -3795,6 +5624,7 @@
     function executeAITurn(ai) {
       if (!ai || !gameState) return;
       ai.hand = Array.isArray(ai.hand) ? ai.hand : [];
+      beginMandatoryCardDraw(ai);
 
       const possibleTargets = gameState.players.filter(p => !p.eliminated && p.id !== ai.id);
       const cardsToPlay = [...ai.hand];
@@ -3802,6 +5632,39 @@
         if (!card) return;
         const idx = ai.hand.findIndex(c => c && c.uid === card.uid);
         if (idx === -1) return;
+
+        if (card.investmentCardType === 'debt') {
+          const payment = Math.min(Math.max(0, ai.cash), Math.max(0, Number(card.debtAmount) || 0));
+          if (payment > 0) {
+            ai.cash = Number((ai.cash - payment).toFixed(2));
+            card.debtAmount = Number(((Number(card.debtAmount) || 0) - payment).toFixed(2));
+            if (card.debtAmount <= 0.01) ai.hand.splice(idx, 1);
+            addLog(`💳 ${ai.name} repaid ${formatMoney(payment)} toward a Debt Card.`, 'info');
+          }
+          return;
+        }
+
+        if (card.investmentCardType === 'money_tree') {
+          if (!(Number(card.moneyTreeIncome) > 0)) {
+            card.moneyTreeIncome = 100;
+            card.desc = 'Adds +$100 monthly income while held. Use again to wager cash for a chance to double this income bonus.';
+            addLog(`🌳 ${ai.name} planted a Money Tree (+$100 monthly income).`, 'success');
+          } else if (ai.cash > 0 && Math.random() < 0.18) {
+            const wager = Math.min(Math.max(0, Math.floor(ai.cash)), Math.max(1, Math.floor(getMonthlyAllowanceForTurn(gameState.turn, ai) * 0.25)));
+            resolveMoneyTreeWager(ai, card, wager, false);
+          }
+          return;
+        }
+
+        if (card.pvpCardType === 'brand_new_me') {
+          refreshPlayerHand(ai, card.uid, false);
+          return;
+        }
+
+        if (card.pvpCardType === 'i_declare_bankruptcy') {
+          declarePlayerBankruptcy(ai, card.uid, false);
+          return;
+        }
 
         if (typeof card.gameIncomeDelta === 'number' && card.gameIncomeDelta !== 0) return;
 
@@ -3826,7 +5689,7 @@
           return;
         }
 
-        if (['iou', 'stick_up', 'doofus_harry', 'income_tax', 'sales_tax'].includes(card.pvpCardType) && possibleTargets.length > 0) {
+        if (['iou', 'stick_up', 'doofus_harry', 'income_tax', 'sales_tax', 'joint_loan', 'lawsuit', 'identity_theft', 'corporate_collusion', 'shorting', 'longing'].includes(card.pvpCardType) && possibleTargets.length > 0) {
           const chosenTarget = possibleTargets[Math.floor(Math.random() * possibleTargets.length)];
           executeTargetedPvpEffect(ai, chosenTarget, card.pvpCardType, () => {
             const curIdx = ai.hand.findIndex(c => c && c.uid === card.uid);
@@ -3873,9 +5736,16 @@
         const qty = Math.floor(budget / price);
         if (qty > 0 && ai.cash >= qty * price) {
           const cost = Number((qty * price).toFixed(2));
-          ai.cash = Number((ai.cash - cost).toFixed(2));
+          const isShorting = Number(ai.shortingTurn) === gameState.turn;
+          if (isShorting) {
+            ai.deferredBuys = Array.isArray(ai.deferredBuys) ? ai.deferredBuys : [];
+            ai.deferredBuys.push({ assetIdx: i, qty, amountDue: cost, feeAmount: 0, dueTurn: gameState.turn + 1 });
+          } else {
+            ai.cash = Number((ai.cash - cost).toFixed(2));
+          }
           ai.shares[i] += qty;
           ai.costBasis[i] = Number((ai.costBasis[i] + cost).toFixed(2));
+          recordPlayerTradeOrder(ai, 'buy', i, qty);
         }
       }
     }
@@ -4316,7 +6186,10 @@
     function triggerGameOver(winner, reason) {
       gameState.gameOver = true;
       const modal = document.getElementById('victoryModal');
-      document.getElementById('victoryWinnerName').textContent = `${winner.name} Wins!`;
+      const humanPlayers = gameState.players.filter(p => !p.isAI);
+      const humanSurvivors = humanPlayers.filter(p => !p.eliminated);
+      const playerLost = gameState.gameMode === 'rivals' && humanPlayers.length > 0 && humanSurvivors.length === 0;
+      document.getElementById('victoryWinnerName').textContent = playerLost ? 'You Lose' : `${winner.name} Wins!`;
       document.getElementById('victoryReasonBadge').textContent = reason;
       document.getElementById('victorySubtext').textContent = `Final Net Worth: ${formatMoney(calculateNetWorth(winner))} on Turn ${gameState.turn}`;
 
@@ -4508,6 +6381,193 @@
     /* ----------------------------------------------------------------------- */
     /* 6.12 UI RENDERING, CANVAS CHARTS & SETUP ROSTER CONTROLS                */
     /* ----------------------------------------------------------------------- */
+    function escapeHtmlText(value) {
+      return String(value ?? '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[character]);
+    }
+
+    function renderCardReferences(value) {
+      const text = String(value ?? '');
+      if (!CARD_PREVIEW_NAMES_PATTERN) return escapeHtmlText(text);
+
+      const matcher = new RegExp(`(^|[^A-Za-z0-9])(${CARD_PREVIEW_NAMES_PATTERN})(?=$|[^A-Za-z0-9])`, 'gi');
+      let html = '';
+      let cursor = 0;
+      let match;
+      while ((match = matcher.exec(text)) !== null) {
+        const nameStart = match.index + match[1].length;
+        const card = CARD_PREVIEW_BY_NAME.get(match[2].toLowerCase());
+        html += escapeHtmlText(text.slice(cursor, nameStart));
+        html += card
+          ? `<button type="button" class="card-preview-trigger" data-card-preview-id="${escapeHtmlText(card.id)}" aria-label="View ${escapeHtmlText(card.name)} card details">${escapeHtmlText(match[2])}</button>`
+          : escapeHtmlText(match[2]);
+        cursor = nameStart + match[2].length;
+      }
+      return html + escapeHtmlText(text.slice(cursor));
+    }
+
+    let activeCardPreviewTrigger = null;
+    let cardPreviewHideTimer = null;
+
+    function positionCardPreview(trigger, popover) {
+      const triggerRect = trigger.getBoundingClientRect();
+      const popoverRect = popover.getBoundingClientRect();
+      const gap = 10;
+      let left = triggerRect.right + gap;
+      if (left + popoverRect.width > window.innerWidth - 8) {
+        left = triggerRect.left - popoverRect.width - gap;
+      }
+      left = clamp(left, 8, Math.max(8, window.innerWidth - popoverRect.width - 8));
+      const top = clamp(
+        triggerRect.top + (triggerRect.height - popoverRect.height) / 2,
+        8,
+        Math.max(8, window.innerHeight - popoverRect.height - 8)
+      );
+      popover.style.left = `${left}px`;
+      popover.style.top = `${top}px`;
+    }
+
+    function showCardPreview(trigger) {
+      const card = CARD_PREVIEW_BY_ID.get(trigger.dataset.cardPreviewId);
+      const popover = document.getElementById('cardPreviewPopover');
+      if (!card || !popover) return;
+      clearTimeout(cardPreviewHideTimer);
+      activeCardPreviewTrigger = trigger;
+      trigger.setAttribute('aria-describedby', 'cardPreviewPopover');
+
+      const fallbackArt = `<div class="card-preview-fallback">${escapeHtmlText(card.icon || '🃏')}</div>`;
+      const art = card.imageUrl
+        ? `<img src="${escapeHtmlText(card.imageUrl)}" alt="" onerror="this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden')" />${fallbackArt.replace('card-preview-fallback"', 'card-preview-fallback hidden"')}`
+        : fallbackArt;
+      popover.innerHTML = `
+        <div class="card-preview-art">${art}</div>
+        <div class="card-preview-copy">
+          <h4>${escapeHtmlText(card.name)}</h4>
+          <p>${escapeHtmlText(card.desc)}</p>
+        </div>
+      `;
+      popover.classList.add('is-open');
+      popover.setAttribute('aria-hidden', 'false');
+      popover.style.width = `${Math.min(320, Math.max(180, window.innerWidth - 16))}px`;
+      positionCardPreview(trigger, popover);
+    }
+
+    function hideCardPreview() {
+      clearTimeout(cardPreviewHideTimer);
+      const popover = document.getElementById('cardPreviewPopover');
+      if (activeCardPreviewTrigger) activeCardPreviewTrigger.removeAttribute('aria-describedby');
+      activeCardPreviewTrigger = null;
+      if (!popover) return;
+      popover.classList.remove('is-open');
+      popover.setAttribute('aria-hidden', 'true');
+    }
+
+    function scheduleCardPreviewHide() {
+      clearTimeout(cardPreviewHideTimer);
+      cardPreviewHideTimer = setTimeout(hideCardPreview, 140);
+    }
+
+    function installCardPreviewEvents() {
+      document.addEventListener('pointerover', event => {
+        const trigger = event.target.closest && event.target.closest('.card-preview-trigger');
+        if (trigger) {
+          showCardPreview(trigger);
+          return;
+        }
+        const popover = document.getElementById('cardPreviewPopover');
+        if (popover && popover.contains(event.target)) clearTimeout(cardPreviewHideTimer);
+      });
+
+      document.addEventListener('pointerout', event => {
+        const trigger = event.target.closest && event.target.closest('.card-preview-trigger');
+        const popover = document.getElementById('cardPreviewPopover');
+        const leavingPopover = popover && popover.contains(event.target);
+        if (!trigger && !leavingPopover) return;
+        const nextTarget = event.relatedTarget;
+        if (nextTarget && ((trigger && trigger.contains(nextTarget)) || (popover && popover.contains(nextTarget)))) return;
+        scheduleCardPreviewHide();
+      });
+
+      document.addEventListener('focusin', event => {
+        const trigger = event.target.closest && event.target.closest('.card-preview-trigger');
+        if (trigger) showCardPreview(trigger);
+      });
+
+      document.addEventListener('focusout', event => {
+        const trigger = event.target.closest && event.target.closest('.card-preview-trigger');
+        if (!trigger) return;
+        const nextTarget = event.relatedTarget;
+        if (nextTarget && nextTarget.closest && nextTarget.closest('.card-preview-trigger')) return;
+        scheduleCardPreviewHide();
+      });
+
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && activeCardPreviewTrigger) hideCardPreview();
+      });
+
+      window.addEventListener('resize', () => {
+        if (activeCardPreviewTrigger) {
+          const popover = document.getElementById('cardPreviewPopover');
+          if (popover) positionCardPreview(activeCardPreviewTrigger, popover);
+        }
+      });
+      window.addEventListener('scroll', hideCardPreview, true);
+    }
+
+    function getHandCardBounds(container) {
+      if (!container) return new Map();
+      return new Map(Array.from(container.querySelectorAll('.hand-card[data-hand-card-uid]')).map(card => {
+        const rect = card.getBoundingClientRect();
+        return [card.dataset.handCardUid, {
+          left: rect.left,
+          top: rect.top,
+          width: rect.width,
+          height: rect.height
+        }];
+      }));
+    }
+
+    function animateHandCardLayout(container, previousBounds) {
+      if (!container || !previousBounds || previousBounds.size === 0) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      container.querySelectorAll('.hand-card[data-hand-card-uid]').forEach(card => {
+        const previous = previousBounds.get(card.dataset.handCardUid);
+        if (!previous || typeof card.animate !== 'function') return;
+        const next = card.getBoundingClientRect();
+        if (next.width <= 0 || next.height <= 0) return;
+
+        const deltaX = previous.left - next.left;
+        const deltaY = previous.top - next.top;
+        const scaleX = previous.width / next.width;
+        const scaleY = previous.height / next.height;
+        if (Math.abs(deltaX) < 0.5 && Math.abs(deltaY) < 0.5 && Math.abs(scaleX - 1) < 0.01 && Math.abs(scaleY - 1) < 0.01) return;
+
+        const fanTransform = card.style.transform || 'none';
+        card.animate([
+          { transform: `translate(${deltaX}px, ${deltaY}px) scale(${scaleX}, ${scaleY}) ${fanTransform}`, transformOrigin: '50% 100%' },
+          { transform: fanTransform, transformOrigin: '50% 100%' }
+        ], {
+          duration: 420,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+        });
+      });
+    }
+
+    function toggleHandCardReveal(event) {
+      if (!window.matchMedia || !window.matchMedia('(hover: none)').matches) return;
+      if (event.target.closest('.hand-card-overlay')) return;
+
+      const card = event.currentTarget;
+      const isRevealed = card.classList.toggle('is-revealed');
+      if (!isRevealed && card.contains(document.activeElement)) card.blur();
+    }
+
     function renderAll() {
       if (!gameState) return;
       const activeP = gameState.players[gameState.activePlayerIndex] || gameState.players[0];
@@ -4653,6 +6713,40 @@
       if (drawSection) drawSection.classList.toggle('hidden', currentPhase !== 'card_draw');
       if (deskSection) deskSection.classList.toggle('hidden', currentPhase !== 'trading_desk');
 
+      const phaseKey = `${turn}:${activeP.id}:${currentPhase}`;
+      if (lastPhaseTransition?.gameState !== gameState || lastPhaseTransition?.key !== phaseKey) {
+        const activePhaseSection = currentPhase === 'turn_recap'
+          ? recapSection
+          : (currentPhase === 'card_draw' ? drawSection : deskSection);
+        if (activePhaseSection && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+          activePhaseSection.classList.remove('phase-panel-enter');
+          void activePhaseSection.offsetWidth;
+          activePhaseSection.classList.add('phase-panel-enter');
+          activePhaseSection.addEventListener('animationend', () => {
+            activePhaseSection.classList.remove('phase-panel-enter');
+          }, { once: true });
+        }
+        lastPhaseTransition = { gameState, key: phaseKey };
+      }
+
+      const cardsOverLimit = Math.max(0, countPlayerHandCards(activeP) - getPlayerHandLimit(activeP));
+      const cardDrawStatus = document.getElementById('cardDrawPhaseStatus');
+      if (cardDrawStatus) {
+        cardDrawStatus.textContent = cardsOverLimit > 0
+          ? `Discard ${cardsOverLimit} card${cardsOverLimit === 1 ? '' : 's'} to reach your ${getPlayerHandLimit(activeP)}-card hand limit before buying.`
+          : 'Mandatory draw complete. Your hand is within the limit.';
+      }
+      const continueFromDrawButton = document.getElementById('btnContinueFromCardDraw');
+      if (continueFromDrawButton) {
+        continueFromDrawButton.disabled = cardsOverLimit > 0;
+        continueFromDrawButton.textContent = cardsOverLimit > 0
+          ? `Discard ${cardsOverLimit} Card${cardsOverLimit === 1 ? '' : 's'} to Continue`
+          : 'Continue to Buy Phase';
+        continueFromDrawButton.className = cardsOverLimit > 0
+          ? 'w-full py-4 px-5 rounded-xl bg-slate-700 text-slate-400 font-extrabold text-sm shadow-lg transition cursor-not-allowed'
+          : 'w-full py-4 px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition transform active:scale-98';
+      }
+
       if (currentPhase === 'turn_recap') {
         const recapBadge = document.getElementById('turnRecapTurnBadge');
         const recapBody = document.getElementById('turnRecapBody');
@@ -4663,7 +6757,7 @@
             if (!items || items.length === 0) {
               return `<div class="text-xs text-slate-500 italic">${emptyText}</div>`;
             }
-            return `<ul class="space-y-1.5 text-xs ${accentClass}">${items.map(entry => `<li class="p-2 rounded-lg bg-slate-900/90 border border-slate-800 leading-snug">• ${entry}</li>`).join('')}</ul>`;
+            return `<ul class="space-y-1.5 text-xs ${accentClass}">${items.map(entry => `<li class="p-2 rounded-lg bg-slate-900/90 border border-slate-800 leading-snug">• ${renderCardReferences(entry)}</li>`).join('')}</ul>`;
           };
 
           recapBody.innerHTML = `
@@ -4692,9 +6786,37 @@
       }
 
       const hand = Array.isArray(activeP.hand) ? activeP.hand : [];
+      const isOverHandLimit = countPlayerHandCards(activeP) > getPlayerHandLimit(activeP);
       const drawPhasePreview = document.getElementById('cardDrawPhaseHandPreview');
+      const availableHandWidth = Math.max(1, (drawPhasePreview?.clientWidth || 720) - 48);
+      const availableHandHeight = Math.max(1, (drawPhasePreview?.clientHeight || 500) - 44);
+      const fanOverlap = hand.length > 1 ? 0.48 : 0;
+      const fanMaxAngle = hand.length > 1 ? Math.min(14, (hand.length - 1) * 3.5) : 0;
+      const fanAngleRadians = fanMaxAngle * Math.PI / 180;
+      const cardHeightRatio = 668 / 515;
+      const rotatedCardWidthFactor = Math.cos(fanAngleRadians) + 2 * cardHeightRatio * Math.sin(fanAngleRadians);
+      const rotatedCardHeightFactor = cardHeightRatio * Math.cos(fanAngleRadians) + Math.sin(fanAngleRadians);
+      const totalFanWidthFactor = hand.length > 0
+        ? rotatedCardWidthFactor + (hand.length - 1) * (1 - fanOverlap)
+        : 1;
+      const handCardWidth = Math.min(
+        384,
+        availableHandWidth / totalFanWidthFactor,
+        availableHandHeight / rotatedCardHeightFactor
+      );
+      const handCardOverlap = handCardWidth * fanOverlap;
+      if (drawPhasePreview) {
+        drawPhasePreview.style.paddingBottom = `${(12 + handCardWidth * Math.sin(fanAngleRadians) / 2).toFixed(1)}px`;
+      }
+      const getFanStyle = (index) => {
+        const center = (hand.length - 1) / 2;
+        const angle = center > 0 ? ((index - center) / center) * fanMaxAngle : 0;
+        const zIndex = hand.length - index;
+        const width = handCardWidth.toFixed(1);
+        return `width:${width}px;flex:0 0 ${width}px;margin-left:${index === 0 ? 0 : -handCardOverlap}px;transform:rotate(${angle.toFixed(2)}deg);transform-origin:50% 100%;z-index:${zIndex};`;
+      };
 
-      const renderHandCardHtml = (card, allowPlay) => {
+      const renderHandCardHtml = (card, allowPlay, fanStyle) => {
         if (card && card.isPlaceholder) {
           const stolenBy = String(card.stolenBy || 'another player').replace(/[&<>"']/g, character => ({
             '&': '&amp;',
@@ -4704,7 +6826,7 @@
             "'": '&#39;'
           })[character]);
           return `
-            <div class="w-full max-w-[515px] max-h-full aspect-[515/668] mx-auto m-0 p-3 rounded-xl bg-slate-950/70 border-2 border-dashed border-rose-500/50 flex flex-col items-center justify-center gap-2 text-center select-none">
+            <div class="hand-card hand-card-placeholder relative aspect-[515/668] m-0 p-3 rounded-xl bg-slate-950/70 border-2 border-dashed border-rose-500/50 flex flex-col items-center justify-center gap-2 text-center select-none" style="${fanStyle}" data-hand-card-uid="${escapeHtmlText(card.uid || '')}">
               <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Empty Card Slot</span>
               <span class="text-xs font-extrabold uppercase tracking-wide text-rose-400">Stolen By</span>
               <span class="text-sm font-extrabold text-white break-words">${stolenBy}</span>
@@ -4718,9 +6840,9 @@
           ? `https://drive.google.com/file/d/${driveMatch[1]}/preview`
           : (normalizedPreviewUrl.includes('/preview') ? normalizedPreviewUrl : '');
         return `
-        <div class="w-full max-w-[515px] max-h-full aspect-[515/668] mx-auto m-0 p-1.5 rounded-xl bg-slate-950/95 border border-amber-500/30 flex flex-col justify-between gap-1.5 overflow-hidden select-none">
+        <div class="hand-card relative aspect-[515/668] m-0 rounded-xl bg-slate-950/95 overflow-hidden select-none" style="${fanStyle}" data-hand-card-uid="${escapeHtmlText(card.uid || '')}" tabindex="0" role="group" aria-label="${(card.name || 'Draw Card').replace(/"/g, '&quot;')}" onclick="toggleHandCardReveal(event)">
           <!-- Custom Card Artwork Space (Locked against zoom & pop-out) -->
-          <div class="relative flex-1 min-h-0 w-full m-0 rounded-lg bg-slate-900/90 border border-slate-800/90 overflow-hidden flex items-center justify-center pointer-events-none select-none" oncontextmenu="return false;" ondblclick="return false;" onwheel="return false;">
+          <div class="hand-card-artwork absolute inset-1.5 rounded-lg bg-slate-900/90 border border-slate-800/90 overflow-hidden flex items-center justify-center pointer-events-none select-none" oncontextmenu="return false;" ondblclick="return false;" onwheel="return false;">
             ${embedIframeSrc
               ? `<iframe src="${embedIframeSrc.replace(/"/g, '&quot;')}" title="${(card.name || 'Draw Card').replace(/"/g, '&quot;')}" tabindex="-1" sandbox="allow-scripts allow-same-origin" class="w-full h-full border-0 pointer-events-none select-none"></iframe>`
               : (customImageUrl
@@ -4735,17 +6857,24 @@
             ${card.isPlaceholder ? '<span class="absolute top-1.5 right-1.5 text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-slate-950/90 border border-slate-700 text-slate-400">Placeholder</span>' : ''}
           </div>
 
-          <!-- Card Name, Description & Action Controls -->
-          <div class="shrink-0 w-full m-0 p-0 flex flex-col gap-1.5">
+          <div class="hand-card-overlay absolute inset-1.5 z-20 rounded-lg bg-gradient-to-t from-slate-950/95 via-slate-950/55 to-slate-950/10 backdrop-blur-[1px] p-3 flex flex-col justify-end gap-2 text-left overflow-y-auto">
             <div class="space-y-0.5">
               <div class="flex items-center gap-1.5 min-w-0">
                 <span class="text-sm leading-none shrink-0">${card.icon || '🃏'}</span>
                 <span class="text-xs font-extrabold text-white truncate">${card.name || 'Draw Card'}</span>
               </div>
-              ${card.desc ? `<p class="text-[11px] text-slate-300 leading-snug line-clamp-2">${card.desc}</p>` : ''}
+              ${card.desc ? `<p class="text-[11px] text-slate-300 leading-snug">${card.desc}</p>` : ''}
             </div>
             ${allowPlay && !activeP.isAI
               ? (() => {
+                  if (isOverHandLimit) {
+                    return `<div class="pt-2 border-t border-slate-800/80 shrink-0">
+                      ${isCardDiscardable(card)
+                        ? `<button type="button" onclick="discardDrawnCardFromHand('${card.uid}')" class="w-full py-1.5 px-2 rounded-lg bg-rose-700 hover:bg-rose-600 border border-rose-500/50 text-white font-bold text-[11px] transition">Discard to Hand Limit</button>`
+                        : '<div class="text-[10px] font-mono text-slate-500">Cannot discard this card. Divine Intervention applies if legal discards cannot meet the limit.</div>'
+                      }
+                    </div>`;
+                  }
                   const hasPassiveIncome = typeof card.gameIncomeDelta === 'number' && card.gameIncomeDelta !== 0;
                   const isPassiveCard = hasPassiveIncome || card.investmentCardType === 'gambling_addiction';
                   if (isPassiveCard) {
@@ -4763,10 +6892,27 @@
                       <button type="button" onclick="discardDrawnCardFromHand('${card.uid}')" class="w-full py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-rose-950/80 border border-slate-700 hover:border-rose-500/50 text-slate-200 hover:text-rose-300 font-bold text-[11px] transition">Discard to Cash Out</button>
                     </div>`;
                   }
-                  const isAutoOnly = Boolean(card.oneTimeTaxFeeImmunity || card.pvpCardType === 'tax_refund');
-                  const isUndiscardable = !isCardDiscardable(card);
-                  if (isAutoOnly) {
+                  if (card.investmentCardType === 'upstart_business' && card.upstartStarted) {
+                    const turnsRemaining = Math.max(0, Number(card.upstartTurnsRemaining) || 0);
+                    const businessStatus = turnsRemaining > 0
+                      ? `Funding in progress • ${turnsRemaining} turn${turnsRemaining === 1 ? '' : 's'} remaining`
+                      : `Established • +${formatMoney(Number(card.upstartIncomeGain) || 0)} income while held`;
                     return `<div class="pt-2 border-t border-slate-800/80 grid grid-cols-1 gap-1.5 shrink-0">
+                      <div class="text-[10px] font-mono text-emerald-300">${businessStatus}</div>
+                      <button type="button" onclick="discardDrawnCardFromHand('${card.uid}')" class="w-full py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-rose-950/80 border border-slate-700 hover:border-rose-500/50 text-slate-200 hover:text-rose-300 font-bold text-[11px] transition">Discard Business</button>
+                    </div>`;
+                  }
+                  const isResponseCard = Boolean(
+                    card.oneTimeTaxFeeImmunity ||
+                    ['tax_refund', 'no_skip', 'no_u', 'take_with_me', 'deflection'].includes(card.pvpCardType)
+                  );
+                  const isUndiscardable = !isCardDiscardable(card);
+                  if (isResponseCard) {
+                    const responseHint = ['no_skip', 'no_u', 'take_with_me', 'deflection'].includes(card.pvpCardType)
+                      ? 'Keep in hand to respond when an opponent targets you.'
+                      : 'Automatically blocks the next tax or fee while held.';
+                    return `<div class="pt-2 border-t border-slate-800/80 grid grid-cols-1 gap-1.5 shrink-0">
+                      <div class="text-[10px] font-mono text-amber-300/90">${responseHint}</div>
                       <button type="button" onclick="discardDrawnCardFromHand('${card.uid}')" class="w-full py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-rose-950/80 border border-slate-700 hover:border-rose-500/50 text-slate-200 hover:text-rose-300 font-bold text-[11px] transition">Discard</button>
                     </div>`;
                   }
@@ -4785,10 +6931,14 @@
       };
 
       const handHtml = hand.length > 0
-        ? hand.map(c => renderHandCardHtml(c, true)).join('')
+        ? hand.map((card, index) => renderHandCardHtml(card, true, getFanStyle(index))).join('')
         : `<div class="col-span-full text-xs text-slate-400 py-2">No cards in hand.</div>`;
 
-      if (drawPhasePreview) drawPhasePreview.innerHTML = currentPhase === 'card_draw' ? handHtml : '';
+      if (drawPhasePreview) {
+        const previousHandCardBounds = getHandCardBounds(drawPhasePreview);
+        drawPhasePreview.innerHTML = currentPhase === 'card_draw' ? handHtml : '';
+        animateHandCardLayout(drawPhasePreview, previousHandCardBounds);
+      }
 
       const deskGrid = document.getElementById('tradingDeskGrid');
       if (deskGrid) {
@@ -4924,7 +7074,7 @@
         wireBody.innerHTML = gameState.logs.map(log => `
           <div class="flex items-start gap-1 text-[10px] leading-tight py-0.5 border-b border-slate-800/50">
             <span class="font-mono text-slate-500 shrink-0">[${log.time}]</span>
-            <span class="text-slate-300">${log.text}</span>
+            <span class="text-slate-300">${renderCardReferences(log.text)}</span>
           </div>
         `).join('');
       }
@@ -5206,6 +7356,7 @@
 
     function updateSlotName(idx, val) {
       setupState.slots[idx].name = val;
+      setupState.slots[idx].customName = true;
     }
 
     function updateSlotPersona(idx, personaId) {
@@ -5213,6 +7364,7 @@
       const found = AI_PERSONAS.find(p => p.id === personaId);
       if (found) {
         setupState.slots[idx].name = found.name;
+        setupState.slots[idx].customName = false;
         renderSetupPlayers();
       }
     }
@@ -5266,7 +7418,7 @@
     }
 
     function showToast(title, message, type = 'info') {
-      const settingsTitles = new Set(['ROI Display', 'Sound Effects', 'Music']);
+      const settingsTitles = new Set(['ROI Display', 'Sound Effects', 'Music', 'Divine Intervention']);
       if (!settingsTitles.has(title)) return;
 
       const container = document.getElementById('toastContainer');
@@ -5318,6 +7470,8 @@
     });
 
     window.onload = function () {
+      installCardPreviewEvents();
+      renderStoryCardMarquee();
       populateVolatilityModalTable();
       setGameMode('standard');
       setPlayerCount(4);
@@ -5325,5 +7479,7 @@
       document.getElementById('mainMenuScreen').classList.remove('hidden');
     };
   </script>
+</body>
+</html>  </script>
 </body>
 </html>
