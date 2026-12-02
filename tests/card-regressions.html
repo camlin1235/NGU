@@ -29,6 +29,88 @@
             return gameState.players;
           };
 
+          for (const revealIndex of [null, 0, 1, 2]) {
+            const [owner, nextOwner] = setup();
+            const template = playercarddeck.find(card => card.id === 'nest_egg');
+            owner.cash = 2000;
+            owner.hand = [{ ...template, uid: 'nest-egg' }];
+            gameState.drawDeck = [];
+            playDrawnCardFromHand('nest-egg');
+            assert(owner.cash === 1500 && owner.hand[0].nestPrincipal === 500, 'Nest Egg investment');
+            Math.random = () => revealIndex === null ? 0 : (revealIndex + 0.1) / NEST_EGG_REVEALS.length;
+            const turns = revealIndex === null ? 2 : 5;
+            for (let turn = 1; turn <= turns; turn++) applyHeldIncomeCardsAtTurnStart(owner, turn);
+            const payout = owner.hand[0].nestPrincipal;
+            if (revealIndex !== null) {
+              assert(owner.hand[0].nestEggType === NEST_EGG_REVEALS[revealIndex].id, 'Nest Egg reveals');
+            }
+            assert(discardCardFromHand(owner, 'nest-egg', false), 'Nest Egg can be cashed out');
+            assert(owner.cash === 1500 + payout, 'Original owner receives the Nest Egg payout once');
+
+            const recycled = drawNextPlayerDeckCard(gameState.turn);
+            for (const field of ['name', 'icon', 'imageUrl', 'artworkDesc', 'desc', 'nestPrincipal', 'nestTurnsHeld', 'nestLocked', 'nestEggType']) {
+              assert(recycled[field] === template[field], `Recycled Nest Egg resets ${field}`);
+            }
+            nextOwner.hand = [recycled];
+            const cashBeforeDiscard = nextOwner.cash;
+            assert(discardCardFromHand(nextOwner, recycled.uid, false), 'Recycled Nest Egg can be discarded');
+            assert(nextOwner.cash === cashBeforeDiscard, 'Unfunded recycled Nest Egg pays nothing');
+
+            gameState.activePlayerIndex = 1;
+            nextOwner.hand = [drawNextPlayerDeckCard(gameState.turn)];
+            nextOwner.cash = 1000;
+            playDrawnCardFromHand(nextOwner.hand[0].uid);
+            applyHeldIncomeCardsAtTurnStart(nextOwner, 1);
+            assert(nextOwner.cash === 500 && nextOwner.hand[0].nestPrincipal === 525 &&
+              nextOwner.hand[0].nestTurnsHeld === 1 && !nextOwner.hand[0].nestLocked,
+              'Recycled Nest Egg accepts a fresh investment and accrues normally');
+          }
+
+          let [offeringPlayer] = setup();
+          gameState.prices = [100, 100, 100, 100];
+          gameState.priceHistory = ASSETS.map(() => [90, 100]);
+          gameState.candleHistory = ASSETS.map(() => [
+            { open: 90, high: 100, low: 90, close: 100 },
+            { open: 95, high: 105, low: 94, close: 100 }
+          ]);
+          offeringPlayer.shares = [10, 10, 0, 0];
+          offeringPlayer.costBasis = [1000, 1000, 0, 0];
+          const offering = playercarddeck.find(card => card.id === 'great_nepobaby_offering');
+          offeringPlayer.hand = [{ ...offering, uid: 'offering-1' }];
+          Math.random = () => 0.1;
+          resolveNepobabyOffering(offeringPlayer, offeringPlayer.hand[0], 0, 10, false);
+          assert(gameState.priceHistory.every(history => history.length === 2), 'Offering does not add a chart point');
+          assert(gameState.priceHistory[0][1] === 110 && gameState.priceHistory[1][1] === 100, 'Offering updates only affected latest prices');
+          assert(gameState.candleHistory[0].length === 2 && gameState.candleHistory[0][1].open === 95 &&
+            gameState.candleHistory[0][1].high === 110 && gameState.candleHistory[0][1].low === 94 &&
+            gameState.candleHistory[0][1].close === 110, 'Offering updates the current candle');
+          chartMode = 'prices';
+          const context = document.getElementById('marketChartCanvas').getContext('2d');
+          const originalArc = context.arc;
+          const endpoints = [];
+          context.arc = function (x, y, radius, ...rest) {
+            if (radius === 4.5) endpoints.push(x);
+            return originalArc.call(this, x, y, radius, ...rest);
+          };
+          renderChart();
+          context.arc = originalArc;
+          assert(endpoints.length === 4 && endpoints.every(x => x === endpoints[0]), 'Chart endpoints remain aligned');
+          offeringPlayer.hand = [{ ...offering, uid: 'offering-2' }];
+          Math.random = () => 0.9;
+          resolveNepobabyOffering(offeringPlayer, offeringPlayer.hand[0], 1, 10, false);
+          assert(gameState.priceHistory.every(history => history.length === 2), 'Repeated offerings do not add chart points');
+          assert(gameState.priceHistory.every(history => history[0] === 90) &&
+            gameState.candleHistory.every(history => history.length === 2 && history[0].close === 100),
+            'Offerings preserve earlier history');
+          assert(gameState.priceHistory[0][1] === 99 && gameState.priceHistory[1][1] === 100 &&
+            gameState.priceHistory[2][1] === 90, 'Displeased outcome updates the other current prices');
+          assert(gameState.candleHistory[0][1].high === 110 && gameState.candleHistory[0][1].low === 94 &&
+            gameState.candleHistory[0][1].close === 99 && gameState.candleHistory[2][1].low === 90,
+            'Repeated offerings preserve candle extremes');
+          assert(gameState.candleHistory[1][1].open === 95 && gameState.candleHistory[1][1].high === 105 &&
+            gameState.candleHistory[1][1].low === 94 && gameState.candleHistory[1][1].close === 100,
+            'Unaffected candle remains unchanged');
+
           let [player, opponent] = setup();
           player.name = 'Alice';
           opponent.name = 'Bob';
@@ -210,7 +292,7 @@
           Math.random = () => (neutral + 0.1) / DRAW_CARDS.length;
           startMonth();
           assert(player.hand[0].bondValue === 200, 'Interest accrues during Day Off in Business Rivals');
-          return 'PASS: Incognito Mode and A Day Off';
+          return 'PASS: Nest Egg, Nepobaby, Incognito Mode and A Day Off';
         };
         document.getElementById('result').textContent =
           document.getElementById('game').contentWindow.eval(`(${run.toString()})()`);

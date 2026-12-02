@@ -4978,13 +4978,13 @@
         const oldPrice = gameState.prices[index];
         const newPrice = Math.max(0.01, Number((oldPrice * (1 + (satisfactory ? rate : -rate))).toFixed(2)));
         gameState.prices[index] = newPrice;
-        gameState.priceHistory[index].push(newPrice);
-        gameState.candleHistory[index].push({
-          open: oldPrice,
-          high: Math.max(oldPrice, newPrice),
-          low: Math.min(oldPrice, newPrice),
-          close: newPrice
-        });
+        const history = gameState.priceHistory[index];
+        history[history.length - 1] = newPrice;
+        const candles = gameState.candleHistory[index];
+        const candle = candles[candles.length - 1];
+        candle.high = Math.max(candle.high, newPrice);
+        candle.low = Math.min(candle.low, newPrice);
+        candle.close = newPrice;
         changes.push(`${asset.name}: ${formatMoney(oldPrice)} → ${formatMoney(newPrice)}`);
       });
       addLog(`🗿 ${player.name} sacrificed ${quantity} ${ASSETS[assetIdx].name} shares: ${result.name}. ${changes.join('; ')}.`, 'event');
@@ -5482,7 +5482,11 @@
       }
       if (!Array.isArray(gameState.drawDeck)) gameState.drawDeck = [];
       if (!removed.isGeneratedOnly) {
-        gameState.drawDeck.unshift({ ...removed, uid: 'dd_disc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6) });
+        const returned = removed.investmentCardType === 'nest_egg'
+          ? playercarddeck.find(card => card.id === 'nest_egg')
+          : removed;
+        if (!returned) throw new Error('Nest Egg card template not found');
+        gameState.drawDeck.unshift({ ...returned, uid: 'dd_disc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6) });
       }
       addLog(`🗑️ ${player.name} discarded "${removed.name}".`, 'info');
       if (shouldRender) renderAll();
