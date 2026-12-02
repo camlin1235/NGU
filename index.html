@@ -1375,14 +1375,14 @@
       <div class="story-card-rail overlay-card-rail overlay-card-rail-left"><div class="story-card-rail-track"></div></div>
       <div class="story-card-rail story-card-rail-right overlay-card-rail overlay-card-rail-right"><div class="story-card-rail-track"></div></div>
     </div>
-    <div class="relative z-10 w-full max-w-md bg-slate-900 border border-amber-500/40 rounded-2xl shadow-2xl overflow-hidden">
+    <div class="relative z-10 w-full max-w-md max-h-[calc(100dvh-1.5rem)] flex flex-col bg-slate-900 border border-amber-500/40 rounded-2xl shadow-2xl overflow-hidden">
       <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-950">
         <h3 class="text-base font-bold text-white flex items-center gap-2">
           <span>🏅 Credits</span>
         </h3>
         <button type="button" onclick="toggleCreditsModal(false)" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">Close</button>
       </div>
-      <div class="p-5 space-y-3 text-xs text-slate-300">
+      <div class="p-5 space-y-3 text-xs text-slate-300 overflow-y-auto">
         <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
           <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Game Title</div>
           <div class="font-serif text-base font-extrabold text-white mt-0.5">Numbers Go Up</div>
@@ -1392,6 +1392,15 @@
           <div class="flex justify-between"><span class="text-slate-400">Design &amp; Systems</span><span class="font-semibold text-white">Volatility &amp; Trading Floor Studio</span></div>
           <div class="flex justify-between"><span class="text-slate-400">Audio Engine</span><span class="font-semibold text-emerald-400">Tone.js Procedural Synth</span></div>
           <div class="flex justify-between"><span class="text-slate-400">Typography</span><span class="font-semibold text-sky-400">Plus Jakarta Sans &amp; JetBrains Mono</span></div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Contributors</div>
+          <div><span class="font-semibold text-white">Robert Heinzinger</span><div class="text-slate-400">Design, programming, playtesting</div></div>
+          <div><span class="font-semibold text-white">Toni Hernandez</span><div class="text-slate-400">Story writing, playtesting</div></div>
+          <div><span class="font-semibold text-white">Chanelle Green</span><div class="text-slate-400">Art and sound, playtesting</div></div>
+          <div><span class="font-semibold text-white">Nayeli Vierra</span><div class="text-slate-400">Scribe, production assistance, playtesting</div></div>
+          <div><span class="font-semibold text-white">Cameron Burris</span><div class="text-slate-400">Programming, design, balance, playtesting</div></div>
+          <div><span class="font-semibold text-white">Andrej Gaspari</span><div class="text-slate-400">Special thanks for allowing us to create this game for junior seminar</div></div>
         </div>
       </div>
     </div>
