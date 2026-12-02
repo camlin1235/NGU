@@ -1375,32 +1375,55 @@
       <div class="story-card-rail overlay-card-rail overlay-card-rail-left"><div class="story-card-rail-track"></div></div>
       <div class="story-card-rail story-card-rail-right overlay-card-rail overlay-card-rail-right"><div class="story-card-rail-track"></div></div>
     </div>
-    <div class="relative z-10 w-full max-w-md max-h-[calc(100dvh-1.5rem)] flex flex-col bg-slate-900 border border-amber-500/40 rounded-2xl shadow-2xl overflow-hidden">
-      <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-950">
-        <h3 class="text-base font-bold text-white flex items-center gap-2">
-          <span>🏅 Credits</span>
-        </h3>
-        <button type="button" onclick="toggleCreditsModal(false)" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">Close</button>
+    <div class="relative z-10 w-full max-w-2xl max-h-[calc(100dvh-1.5rem)] flex flex-col bg-slate-950 border border-amber-400/40 rounded-2xl shadow-2xl overflow-hidden">
+      <div class="shrink-0 p-4 sm:px-6 border-b border-amber-500/20 flex items-center justify-between gap-4 bg-gradient-to-r from-emerald-950 to-slate-950">
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-400">Numbers Go Up</div>
+          <h3 class="font-serif text-xl font-bold text-white">Meet the team</h3>
+        </div>
+        <button type="button" onclick="toggleCreditsModal(false)" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold">Close</button>
       </div>
-      <div class="p-5 space-y-3 text-xs text-slate-300 overflow-y-auto">
-        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Game Title</div>
-          <div class="font-serif text-base font-extrabold text-white mt-0.5">Numbers Go Up</div>
-          <div class="text-[11px] text-slate-400">A Web Game on Market Volatility &amp; Investment Strategy</div>
+      <div class="min-h-0 p-4 sm:p-6 space-y-5 text-slate-300 overflow-y-auto">
+        <div class="rounded-xl border border-amber-400/30 bg-gradient-to-br from-amber-500/15 via-emerald-900/30 to-slate-900 p-4 sm:p-5">
+          <div class="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-300">Made together</div>
+          <h4 class="mt-1 font-serif text-xl sm:text-2xl font-bold text-white">Behind every great game is a great team.</h4>
+          <p class="mt-2 text-sm leading-relaxed text-slate-300">Every idea, line of code, and playtest helped bring Numbers Go Up to life. Thank you to everyone who made it possible.</p>
         </div>
-        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-          <div class="flex justify-between"><span class="text-slate-400">Design &amp; Systems</span><span class="font-semibold text-white">Volatility &amp; Trading Floor Studio</span></div>
-          <div class="flex justify-between"><span class="text-slate-400">Audio Engine</span><span class="font-semibold text-emerald-400">Tone.js Procedural Synth</span></div>
-          <div class="flex justify-between"><span class="text-slate-400">Typography</span><span class="font-semibold text-sky-400">Plus Jakarta Sans &amp; JetBrains Mono</span></div>
-        </div>
-        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Contributors</div>
-          <div><span class="font-semibold text-white">Robert Heinzinger</span><div class="text-slate-400">Design, programming, playtesting</div></div>
-          <div><span class="font-semibold text-white">Toni Hernandez</span><div class="text-slate-400">Story writing, playtesting</div></div>
-          <div><span class="font-semibold text-white">Chanelle Green</span><div class="text-slate-400">Art and sound, playtesting</div></div>
-          <div><span class="font-semibold text-white">Nayeli Vierra</span><div class="text-slate-400">Scribe, production assistance, playtesting</div></div>
-          <div><span class="font-semibold text-white">Cameron Burris</span><div class="text-slate-400">Programming, design, balance, playtesting</div></div>
-          <div><span class="font-semibold text-white">Andrej Gaspari</span><div class="text-slate-400">Special thanks for allowing us to create this game for junior seminar</div></div>
+        <section aria-labelledby="credits-team-heading">
+          <h4 id="credits-team-heading" class="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-amber-400">The people behind the game</h4>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <li class="flex items-start gap-3 rounded-xl border border-emerald-500/20 bg-slate-900 p-4">
+              <span aria-hidden="true" class="h-12 w-12 shrink-0 rounded-lg border border-emerald-500/30 bg-slate-950 bg-no-repeat" style="background-image:url('assets/images/corporate-collusion.png'); background-size:250% auto; background-position:15% 58%"></span>
+              <div><div class="font-serif text-base font-bold text-white">Robert Heinzinger</div><div class="mt-1 text-xs leading-relaxed text-slate-300">Helped shape the game through design, programming, and hands-on playtesting.</div></div>
+            </li>
+            <li class="flex items-start gap-3 rounded-xl border border-emerald-500/20 bg-slate-900 p-4">
+              <span aria-hidden="true" class="h-12 w-12 shrink-0 rounded-lg border border-emerald-500/30 bg-slate-950 bg-no-repeat" style="background-image:url('assets/images/corporate-collusion.png'); background-size:250% auto; background-position:78% 55%"></span>
+              <div><div class="font-serif text-base font-bold text-white">Toni Hernandez</div><div class="mt-1 text-xs leading-relaxed text-slate-300">Brought the game's story to life through writing and contributed to playtesting.</div></div>
+            </li>
+            <li class="flex items-start gap-3 rounded-xl border border-emerald-500/20 bg-slate-900 p-4">
+              <span aria-hidden="true" class="h-12 w-12 shrink-0 rounded-lg border border-emerald-500/30 bg-slate-950 bg-no-repeat" style="background-image:url('assets/images/hand-me-downs.png'); background-size:250% auto; background-position:55% 48%"></span>
+              <div><div class="font-serif text-base font-bold text-white">Chanelle Green</div><div class="mt-1 text-xs leading-relaxed text-slate-300">Helped give the game its look and sound through art, audio, and playtesting.</div></div>
+            </li>
+            <li class="flex items-start gap-3 rounded-xl border border-emerald-500/20 bg-slate-900 p-4">
+              <span aria-hidden="true" class="h-12 w-12 shrink-0 rounded-lg border border-emerald-500/30 bg-slate-950 bg-no-repeat" style="background-image:url('assets/images/brokerage-fee.png'); background-size:250% auto; background-position:45% 48%"></span>
+              <div><div class="font-serif text-base font-bold text-white">Nayeli Vierra</div><div class="mt-1 text-xs leading-relaxed text-slate-300">Supported the team as scribe and production assistant, and contributed to playtesting.</div></div>
+            </li>
+            <li class="flex items-start gap-3 rounded-xl border border-emerald-500/20 bg-slate-900 p-4">
+              <span aria-hidden="true" class="h-12 w-12 shrink-0 rounded-lg border border-emerald-500/30 bg-slate-950 bg-no-repeat" style="background-image:url('assets/images/a-brand-new-me.png'); background-size:250% auto; background-position:48% 49%"></span>
+              <div><div class="font-serif text-base font-bold text-white">Cameron Burris</div><div class="mt-1 text-xs leading-relaxed text-slate-300">Helped build and refine the game through programming, design, balancing, and playtesting.</div></div>
+            </li>
+            <li class="sm:col-span-2 flex items-start gap-3 rounded-xl border border-amber-400/30 bg-amber-500/5 p-4">
+              <span aria-hidden="true" class="h-12 w-12 shrink-0 rounded-lg border border-amber-400/30 bg-slate-950 bg-no-repeat" style="background-image:url('assets/images/walking-to-work.png'); background-size:250% auto; background-position:60% 40%"></span>
+              <div><div class="font-serif text-base font-bold text-white">Andrej Gaspari</div><div class="mt-1 text-xs leading-relaxed text-slate-300">Special thanks for giving us the opportunity to create this game for junior seminar.</div></div>
+            </li>
+          </ul>
+        </section>
+        <div class="border-t border-slate-800 pt-4 text-xs leading-relaxed text-slate-400 space-y-1">
+          <p>A Web Game on Market Volatility &amp; Investment Strategy</p>
+          <p>Contributor illustrations feature characters from the game.</p>
+          <p>Design &amp; Systems: Volatility &amp; Trading Floor Studio</p>
+          <p>Audio Engine: Tone.js Procedural Synth</p>
+          <p>Typography: Plus Jakarta Sans &amp; JetBrains Mono</p>
         </div>
       </div>
     </div>
