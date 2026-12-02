@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Card regression tests</title></head>
+<body>
+  <pre id="result">Running...</pre>
+  <iframe id="game" src="../index.html" hidden></iframe>
+  <script>
+    document.getElementById('game').onload = () => {
+      try {
+        const run = function () {
+          const assert = (condition, message) => { if (!condition) throw new Error(message); };
+          const startMonth = beginTurnStartPhase;
+          const advance = advanceToNextHumanOrResolve;
+          const draw = drawNextPlayerDeckCard;
+          const pass = openPassModal;
+          const random = Math.random;
+          beginTurnStartPhase = () => {};
+          toggleBackgroundMusic = () => {};
+          setupState.playerCount = 2;
+          setupState.slots[0].isAI = false;
+          setupState.slots[1].isAI = false;
+          const setup = () => {
+            advanceToNextHumanOrResolve = advance;
+            drawNextPlayerDeckCard = () => ({ ...playercarddeck[0] });
+            openPassModal = pass;
+            Math.random = random;
+            launchNewGame();
+            drawNextPlayerDeckCard = draw;
+            return gameState.players;
+          };
+
+          let [player, opponent] = setup();
+          player.name = 'Alice';
+          opponent.name = 'Bob';
+          player.hand = [{ ...playercarddeck.find(card => card.id === 'incognito_mode'), uid: 'incognito' }];
+          playDrawnCardFromHand('incognito');
+          assert(player.incognitoTurn === 1, 'Incognito activation');
+          gameState.turnPhase = 'trading_desk';
+          gameState.drawDeck = Array.from({ length: 10 }, () => ({ ...playercarddeck[0] }));
+          finishCurrentPlayerTurn();
+          assert(document.getElementById('passDeviceModal').textContent.includes('Bob'), 'Initial handoff');
+          dismissPassModal();
+          assert(document.getElementById('passDeviceModal').textContent.includes('Alice'), 'Private handoff');
+          dismissPassModal();
+          const logsBeforeTrade = gameState.logs.length;
+          document.querySelector('#incognitoTradingModal [data-trade="buy"][data-index="0"][data-qty="1"]').click();
+          assert(player.secretShares[0] === 1 && player.shares[0] === 1, 'Private purchase');
+          assert(player.currentTurnTradeOrders.length === 0 && gameState.logs.length === logsBeforeTrade, 'Private trade not recorded publicly');
+          document.getElementById('incognitoDone').click();
+          assert(document.getElementById('passDeviceModal').textContent.includes('Bob'), 'Return handoff');
+          dismissPassModal();
+          assert(!document.getElementById('incognitoTradingModal'), 'Private desk closes');
+
+          [player, opponent] = setup();
+          gameState.prices = [100, 100, 100, 100];
+          player.hand = [];
+          player.cash = 1000;
+          gameState.activePlayerIndex = 0;
+          buyShares(0, 1);
+          player.incognitoTurn = 1;
+          gameState.activePlayerIndex = 1;
+          buyShares(0, 2, player);
+          gameState.prices[0] = 150;
+          const oldCash = player.cash;
+          executeTargetedPvpEffect(opponent, player, 'sales_tax');
+          assert(player.cash === oldCash - 25, 'Tax excludes private holdings');
+          sellShares(0, 1, player);
+          assert(player.currentTurnStockGains === 0 && player.secretShares[0] === 1, 'Private sale exempt');
+          assert(player.costBasis[0] === 200 && player.secretCostBasis[0] === 100, 'Private cost basis');
+          gameState.activePlayerIndex = 0;
+          sellShares(0, 1);
+          assert(player.currentTurnStockGains === 50 && player.secretShares[0] === 1, 'Ordinary sale remains taxable');
+
+          [player] = setup();
+          gameState.activePlayerIndex = 1;
+          gameState.prices = [100, 100, 100, 100];
+          gameState.stockFeeOwners[0] = player.id;
+          player.incognitoTurn = 1;
+          buyShares(0, 1, player);
+          sellShares(0, 1, player);
+          assert(player.currentTurnIncome === 0, 'Private self-paid brokerage fees are not taxable income');
+
+          [player] = setup();
+          gameState.activePlayerIndex = 1;
+          gameState.prices = [100, 100, 100, 100];
+          player.shares = [2, 0, 0, 0];
+          player.costBasis = [100, 0, 0, 0];
+          player.incognitoTurn = 1;
+          player.longingTurn = 1;
+          const logsBeforeDeferred = gameState.logs.length;
+          sellShares(0, 1, player);
+          assert(player.deferredSales[0].secret && player.currentTurnStockGains === 0, 'Private deferred sale');
+          settleDeferredTradeOrders(player, 2);
+          assert(player.currentTurnStockGains === 0 && gameState.logs.length === logsBeforeDeferred, 'Private settlement stays exempt and private');
+
+          [player] = setup();
+          gameState.prices = [100, 100, 100, 100];
+          player.shares = [3, 0, 0, 0];
+          player.costBasis = [300, 0, 0, 0];
+          player.secretShares = [2, 0, 0, 0];
+          player.secretCostBasis = [200, 0, 0, 0];
+          drawFromOptionDeck = () => 20;
+          playFourDiceRollAnimation = () => {};
+          resolveMarketTurn();
+          assert(player.turnProfitHistory[0] === 13.5, 'Scorecard shows actual wealth');
+          assert(player.lastTaxableTurnProfit === 4.5 && player.lastTurnRoiGain === 4.5, 'Private appreciation excluded from taxes');
+
+          [player, opponent] = setup();
+          gameState.turn = 2;
+          gameState.turnPhase = 'turn_recap';
+          player.lastCompletedTurn = 1;
+          player.lastMandatoryDrawTurn = null;
+          player.hand = [{ uid: 'keep', name: 'Keep' }];
+          drawNextPlayerDeckCard = () => ({ ...playercarddeck.find(card => card.id === 'a_day_off') });
+          openPassModal = () => {};
+          advancePlayerTurnPhase();
+          assert(player.dayOffSkipTurn === 2 && player.dayOffProtected && gameState.activePlayerIndex === 1, 'Day Off skips immediately');
+          assert(player.hand.length === 1, 'Day Off is not held');
+          player.lastTurnIncome = 1000;
+          const cashBeforeAttack = player.cash;
+          executeTargetedPvpEffect(opponent, player, 'income_tax');
+          assert(player.cash === cashBeforeAttack, 'Day Off blocks targeted effects');
+          gameState.turn = 3;
+          gameState.activePlayerIndex = 0;
+          gameState.turnPhase = 'turn_recap';
+          advanceToNextHumanOrResolve();
+          assert(!player.dayOffProtected, 'Day Off expires at next turn');
+          executeTargetedPvpEffect(opponent, player, 'income_tax');
+          assert(player.cash === cashBeforeAttack - 500, 'Card effects resume after Day Off');
+          player.lastCompletedTurn = 3;
+          playDayOffOnDraw(player, playercarddeck.find(card => card.id === 'a_day_off'));
+          assert(player.dayOffSkipTurn === 4, 'Off-turn draw skips next turn');
+
+          [player] = setup();
+          player.lastCompletedTurn = 1;
+          player.hand = [{ uid: 'one', name: 'One' }, { uid: 'two', name: 'Two' }];
+          gameState.drawDeck = [
+            { ...playercarddeck[0] },
+            { ...playercarddeck.find(card => card.id === 'a_day_off') }
+          ];
+          replenishPlayerHandToThree(player);
+          assert(player.dayOffSkipTurn === 2 && player.dayOffProtected, 'Replenishment immediately plays Day Off');
+          assert(countPlayerHandCards(player) === 3, 'Replenishment continues after Day Off');
+
+          [player] = setup();
+          gameState.turn = 2;
+          gameState.turnPhase = 'card_draw';
+          player.lastCompletedTurn = 1;
+          player.hand = [{ ...playercarddeck.find(card => card.id === 'brand_new_me'), uid: 'refresh' }];
+          let drawn = 0;
+          drawNextPlayerDeckCard = () => {
+            const id = drawn++ === 0 ? 'a_day_off' : 'tip_money';
+            return { ...playercarddeck.find(card => card.id === id) };
+          };
+          openPassModal = () => {};
+          playDrawnCardFromHand('refresh');
+          assert(gameState.activePlayerIndex === 1 && player.dayOffProtected, 'Day Off during hand refresh ends the turn');
+
+          setupState.slots[0].isAI = true;
+          [player] = setup();
+          drawn = 0;
+          drawNextPlayerDeckCard = () => {
+            const id = drawn++ === 0 ? 'a_day_off' : 'tip_money';
+            return { ...playercarddeck.find(card => card.id === id) };
+          };
+          advanceToNextHumanOrResolve();
+          assert(gameState.activePlayerIndex === 1 && player.dayOffProtected, 'AI immediately skips after drawing Day Off');
+          assert(player.shares.every(quantity => quantity === 0), 'AI cannot trade on a skipped turn');
+          setupState.slots[0].isAI = false;
+
+          [player, opponent] = setup();
+          gameState.turn = 2;
+          player.dayOffProtected = true;
+          player.dayOffSkipTurn = 2;
+          player.cash = 0;
+          opponent.cash = 0;
+          player.hand = [{ uid: 'bond', name: 'Bond', investmentCardType: 'bond', bondValue: 100, bondAccrualPerTurn: 100 }];
+          opponent.hand = [];
+          showEventSplash = () => {};
+          advanceToNextHumanOrResolve = () => {};
+          const stimulus = DRAW_CARDS.findIndex(card => card.stimulusRule);
+          Math.random = () => (stimulus + 0.1) / DRAW_CARDS.length;
+          startMonth();
+          assert(player.cash === 1000 && opponent.cash === 2000, 'Day Off blocks Bank effects, not allowance');
+          assert(player.hand[0].bondValue === 200, 'Interest still accrues');
+
+          [player] = setup();
+          gameState.turn = 2;
+          player.dayOffProtected = true;
+          player.dayOffSkipTurn = 2;
+          player.shares[2] = 1;
+          const previousPrice = gameState.prices[2];
+          advanceToNextHumanOrResolve = () => {};
+          const boost = DRAW_CARDS.findIndex(card => card.techBoost);
+          Math.random = () => (boost + 0.1) / DRAW_CARDS.length;
+          startMonth();
+          assert(gameState.prices[2] > previousPrice && calculateStockValue(player) > previousPrice, 'Day Off does not block shared market prices');
+
+          [player, opponent] = setup();
+          gameState.gameMode = 'rivals';
+          gameState.turn = 2;
+          player.cash = 100000;
+          opponent.cash = 100000;
+          player.dayOffProtected = true;
+          player.dayOffSkipTurn = 2;
+          player.hand = [{ uid: 'bond', name: 'Bond', investmentCardType: 'bond', bondValue: 100, bondAccrualPerTurn: 100 }];
+          opponent.hand = [];
+          advanceToNextHumanOrResolve = () => {};
+          const neutral = DRAW_CARDS.findIndex(card => card.id === 'financial_news_day');
+          Math.random = () => (neutral + 0.1) / DRAW_CARDS.length;
+          startMonth();
+          assert(player.hand[0].bondValue === 200, 'Interest accrues during Day Off in Business Rivals');
+          return 'PASS: Incognito Mode and A Day Off';
+        };
+        document.getElementById('result').textContent =
+          document.getElementById('game').contentWindow.eval(`(${run.toString()})()`);
+      } catch (error) {
+        document.getElementById('result').textContent = `FAIL: ${error.stack}`;
+      }
+    };
+  </script>
+</body>
+</html>

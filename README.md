@@ -15,6 +15,12 @@
 
 On later turns, review the turn recap before the card and trading phases. In Pass & Play, hand the device to the next player when prompted.
 
+**Sick Day** prevents trading and the base allowance in the player's next month, but other card effects still apply. **An Offering To The Great Nepobaby** sacrifices any positive number of owned shares: a coin flip raises that stock or lowers every other stock by 1% per share, with prices floored at $0.01.
+
+**A Day Off** is played immediately when drawn. It skips the current turn, or the next turn if drawn after the player has finished, and blocks direct card effects until the start of the following turn. Allowances, recurring accruals and shared market prices still apply.
+
+**Incognito Mode** lasts for the current month. At each remaining opponent's turn, pass the device to the incognito player for private trading, then pass it back. Trade details are omitted from public records; balances remain visible. Profits from private sales and gains on privately purchased shares are excluded from taxes, including after the card expires. Ordinary sales use public shares first; private sales use private shares first. Brokerage fees and deferred trades still apply.
+
 ## Run locally
 
 Serve the project directory with a local web server, for example:
@@ -24,3 +30,5 @@ python3 -m http.server 8000
 ```
 
 Then open [http://localhost:8000](http://localhost:8000). Card artwork is stored locally in [`assets/images/`](assets/images/). The game loads its styling, fonts, and audio library from external CDNs, so those features require an internet connection.
+
+To run the card regression checks, open [http://localhost:8000/tests/card-regressions.html](http://localhost:8000/tests/card-regressions.html).
