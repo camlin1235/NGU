@@ -62,6 +62,84 @@
       background-size: 20px 20px;
     }
 
+    /* Menu / setup styling */
+    .menu-panel {
+      position: relative;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.12), transparent 60%),
+        linear-gradient(180deg, rgba(10, 24, 18, 0.97), rgba(6, 14, 11, 0.98));
+      border: 1px solid rgba(180, 140, 50, 0.45);
+      box-shadow: 0 0 0 4px rgba(7, 17, 13, 0.9), 0 0 0 5px rgba(180, 140, 50, 0.25), 0 25px 60px -15px rgba(0, 0, 0, 0.8), 0 0 50px rgba(16, 185, 129, 0.08);
+    }
+    .menu-title {
+      background: linear-gradient(180deg, #fde68a 0%, #f59e0b 55%, #b45309 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.6)) drop-shadow(0 0 18px rgba(245, 158, 11, 0.25));
+    }
+    .menu-title-rule {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.7), transparent);
+    }
+    .menu-btn {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, filter 0.18s ease;
+    }
+    .menu-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 22px -8px rgba(0, 0, 0, 0.7), 0 0 16px rgba(245, 158, 11, 0.2); }
+    .menu-btn-primary::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.35) 50%, transparent 65%);
+      transform: translateX(-120%);
+      transition: transform 0.6s ease;
+    }
+    .menu-btn-primary:hover::after { transform: translateX(120%); }
+    .mode-tile {
+      position: relative;
+      padding: clamp(1rem, 2.5vw, 1.5rem);
+      border-radius: 1rem;
+      border: 2px solid rgba(51, 65, 85, 0.8);
+      background: linear-gradient(160deg, rgba(15, 30, 24, 0.9), rgba(8, 16, 13, 0.95));
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .mode-tile:hover { transform: translateY(-3px); border-color: rgba(245, 158, 11, 0.55); box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.7), 0 0 14px rgba(245, 158, 11, 0.15); }
+    .mode-tile.sel-emerald { border-color: #10b981; background: linear-gradient(160deg, rgba(16, 185, 129, 0.18), rgba(8, 16, 13, 0.95)); box-shadow: 0 0 22px rgba(16, 185, 129, 0.25); }
+    .mode-tile.sel-amber { border-color: #f59e0b; background: linear-gradient(160deg, rgba(245, 158, 11, 0.16), rgba(8, 16, 13, 0.95)); box-shadow: 0 0 22px rgba(245, 158, 11, 0.25); }
+    .mode-tile.sel-rose { border-color: #f43f5e; background: linear-gradient(160deg, rgba(244, 63, 94, 0.16), rgba(8, 16, 13, 0.95)); box-shadow: 0 0 22px rgba(244, 63, 94, 0.25); }
+    .mode-tile-icon {
+      width: 2.75rem; height: 2.75rem;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      border-radius: 0.75rem;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(180, 140, 50, 0.4);
+      margin-bottom: 0.6rem;
+    }
+    .seat-card {
+      position: relative;
+      border-radius: 0.85rem;
+      border: 1px solid rgba(51, 65, 85, 0.8);
+      border-top: 3px solid var(--seat-color, #f59e0b);
+      background: linear-gradient(170deg, rgba(15, 30, 24, 0.95), rgba(6, 12, 10, 0.98));
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .seat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.7), 0 0 12px var(--seat-glow, rgba(245, 158, 11, 0.15)); }
+    .seat-avatar {
+      width: 1.75rem; height: 1.75rem;
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 9999px;
+      font-size: 0.9rem;
+      background: rgba(0, 0, 0, 0.4);
+      border: 2px solid var(--seat-color, #f59e0b);
+    }
+
     /* Custom Scrollbar */
     ::-webkit-scrollbar {
       width: 5px;
@@ -391,7 +469,7 @@
       #gameStoryContent footer button { padding: 0.3rem 0.55rem; }
     }
     body[data-card-scroll-context="menu"] {
-        --card-scroll-content-width: 46rem;
+      --card-scroll-content-width: 46rem;
       --card-scroll-content-center: 11.5rem;
     }
     body[data-card-scroll-context="setup"] {
@@ -654,7 +732,7 @@
   <!-- 2. SCREEN 1: MAIN MENU SCREEN                                           -->
   <!-- ======================================================================= -->
   <div id="mainMenuScreen" class="relative z-10 min-h-dvh w-full max-w-[100vw] flex items-center justify-center p-[clamp(0.75rem,3vw,2.5rem)] overflow-x-hidden">
-    <div class="w-full max-w-[min(94vw,46rem)] max-h-[calc(100dvh-clamp(1.5rem,6vw,5rem))] overflow-y-auto bg-slate-900/95 border border-emerald-800/60 rounded-2xl shadow-2xl backdrop-blur-md flex flex-col">
+    <div class="w-full max-w-[min(94vw,46rem)] max-h-[calc(100dvh-clamp(1.5rem,6vw,5rem))] overflow-y-auto menu-panel rounded-2xl backdrop-blur-md flex flex-col">
       <div class="h-1.5 w-full shrink-0 bg-gradient-to-r from-emerald-500 via-amber-400 to-emerald-500"></div>
 
       <div class="p-[clamp(1.25rem,4vw,2.5rem)] text-center my-auto">
@@ -664,23 +742,24 @@
           <span>4-Deck Market Engine</span>
         </div>
 
-        <h1 class="font-serif text-[clamp(1.75rem,5vw,3rem)] font-extrabold tracking-tight text-white">
+        <h1 class="menu-title font-serif text-[clamp(2.25rem,7vw,4rem)] font-extrabold tracking-tight leading-none">
           Numbers Go Up
         </h1>
+        <div class="menu-title-rule w-48 mx-auto mt-3"></div>
         <p class="text-slate-400 text-[clamp(0.75rem,1.7vw,0.925rem)] mt-2 max-w-[min(100%,34rem)] mx-auto">
           A Web Game on Market Volatility &amp; Investment Strategy. Race to <span class="text-amber-400 font-mono font-bold">$100,000</span> or survive <span class="text-rose-400 font-mono font-bold">Business Rivals</span>.
         </p>
 
         <div class="mt-[clamp(1.25rem,3.5vw,2rem)] flex flex-col gap-3 w-full max-w-[min(100%,24rem)] mx-auto">
-          <button type="button" onclick="openGameModeSetup()" class="w-full py-[clamp(0.75rem,2vw,1rem)] px-6 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-[clamp(0.8rem,1.8vw,0.95rem)] tracking-wide shadow-lg shadow-amber-500/20 transition transform active:scale-98 flex items-center justify-center gap-2">
+          <button type="button" onclick="openGameModeSetup()" class="menu-btn menu-btn-primary w-full py-[clamp(0.75rem,2vw,1rem)] px-6 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-[clamp(0.8rem,1.8vw,0.95rem)] tracking-wide shadow-lg shadow-amber-500/20 transition transform active:scale-98 flex items-center justify-center gap-2">
             <span>🎮 Select Game Mode</span>
           </button>
 
-          <button type="button" onclick="toggleSettingsModal(true)" class="w-full py-[clamp(0.65rem,1.8vw,0.875rem)] px-6 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-bold text-[clamp(0.8rem,1.8vw,0.95rem)] transition flex items-center justify-center gap-2">
+          <button type="button" onclick="toggleSettingsModal(true)" class="menu-btn w-full py-[clamp(0.65rem,1.8vw,0.875rem)] px-6 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-100 font-bold text-[clamp(0.8rem,1.8vw,0.95rem)] transition flex items-center justify-center gap-2">
             <span>⚙️ Settings</span>
           </button>
 
-          <button type="button" onclick="toggleCreditsModal(true)" class="w-full py-[clamp(0.65rem,1.8vw,0.875rem)] px-6 rounded-xl bg-slate-950/90 hover:bg-slate-800/90 border border-emerald-900/60 text-slate-300 font-bold text-[clamp(0.8rem,1.8vw,0.95rem)] transition flex items-center justify-center gap-2">
+          <button type="button" onclick="toggleCreditsModal(true)" class="menu-btn w-full py-[clamp(0.65rem,1.8vw,0.875rem)] px-6 rounded-xl bg-slate-950/90 hover:bg-slate-800/90 border border-emerald-900/60 text-slate-300 font-bold text-[clamp(0.8rem,1.8vw,0.95rem)] transition flex items-center justify-center gap-2">
             <span>🏅 Credits</span>
           </button>
         </div>
@@ -700,7 +779,7 @@
   <!-- 3. SCREEN 2: MULTI-STEP GAME SETUP WIZARD                               -->
   <!-- ======================================================================= -->
   <div id="setupScreen" class="hidden relative z-10 min-h-dvh w-full max-w-[100vw] flex items-center justify-center p-[clamp(0.5rem,2.5vw,2rem)] overflow-x-hidden">
-    <div class="w-full max-w-[min(95vw,64rem)] max-h-[calc(100dvh-clamp(1rem,5vw,4rem))] bg-slate-900/95 border border-emerald-800/60 rounded-2xl shadow-2xl overflow-hidden backdrop-blur-md flex flex-col">
+    <div class="w-full max-w-[min(95vw,64rem)] max-h-[calc(100dvh-clamp(1rem,5vw,4rem))] menu-panel rounded-2xl overflow-hidden backdrop-blur-md flex flex-col">
       <div class="h-1.5 w-full shrink-0 bg-gradient-to-r from-emerald-500 via-amber-400 to-emerald-500"></div>
 
       <div class="p-[clamp(1rem,3vw,2rem)] overflow-y-auto flex-1 flex flex-col justify-between">
@@ -723,22 +802,24 @@
         <div id="setupStepGameMode" class="space-y-[clamp(0.85rem,2.5vw,1.5rem)] my-auto w-full">
           <div class="text-center max-w-[min(100%,38rem)] mx-auto">
             <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400">Step 1 of 3</span>
-            <h2 class="font-serif text-[clamp(1.35rem,3.5vw,1.875rem)] font-extrabold text-white mt-1">Select Game Mode</h2>
+            <h2 class="menu-title font-serif text-[clamp(1.5rem,4vw,2.25rem)] font-extrabold mt-1">Select Game Mode</h2>
             <p class="text-[clamp(0.75rem,1.6vw,0.875rem)] text-slate-400 mt-1">Choose how victory and cash flow work on the trading floor.</p>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-[clamp(0.75rem,2vw,1.25rem)] w-full max-w-[min(100%,52rem)] mx-auto">
-            <button type="button" id="btnGameStandard" onclick="chooseGameMode('standard')" class="p-[clamp(1rem,2.5vw,1.5rem)] rounded-2xl border-2 border-emerald-500 bg-emerald-500/10 text-left transition transform hover:-translate-y-0.5 flex flex-col justify-between">
-              <div class="font-extrabold text-white text-[clamp(0.95rem,2vw,1.15rem)] flex items-center gap-2">
-                <span>📈 Bull &amp; Bear $100K</span>
+            <button type="button" id="btnGameStandard" onclick="chooseGameMode('standard')" class="mode-tile sel-emerald">
+              <div class="mode-tile-icon">📈</div>
+              <div class="font-extrabold text-white text-[clamp(0.95rem,2vw,1.15rem)] font-serif tracking-wide">
+                <span>Bull &amp; Bear $100K</span>
               </div>
               <div class="text-[clamp(0.72rem,1.5vw,0.82rem)] text-slate-300 mt-1.5 leading-relaxed">
                 Start at <span class="text-white font-mono font-bold">$1,000</span> cash with <span class="text-emerald-400 font-mono font-bold">+$1,000/mo</span> allowance. Each turn simulates one month of trading. First to <span class="text-amber-400 font-mono font-bold">$100,000</span> net worth wins (or highest at Month 24).
               </div>
             </button>
-            <button type="button" id="btnGameRivals" onclick="chooseGameMode('rivals')" class="p-[clamp(1rem,2.5vw,1.5rem)] rounded-2xl border-2 border-slate-800 bg-slate-800/50 hover:border-slate-700 text-left transition transform hover:-translate-y-0.5 flex flex-col justify-between">
-              <div class="font-extrabold text-white text-[clamp(0.95rem,2vw,1.15rem)] flex items-center gap-2">
-                <span>⚔️ Business Rivals</span>
+            <button type="button" id="btnGameRivals" onclick="chooseGameMode('rivals')" class="mode-tile">
+              <div class="mode-tile-icon">⚔️</div>
+              <div class="font-extrabold text-white text-[clamp(0.95rem,2vw,1.15rem)] font-serif tracking-wide">
+                <span>Business Rivals</span>
               </div>
               <div class="text-[clamp(0.72rem,1.5vw,0.82rem)] text-slate-300 mt-1.5 leading-relaxed">
                 Start with <span class="text-white font-mono font-bold">$100,000</span> cash and pay escalating turn expenses. Last rival standing with positive net worth wins!
@@ -751,22 +832,24 @@
         <div id="setupStepRosterMode" class="hidden space-y-[clamp(0.85rem,2.5vw,1.5rem)] my-auto w-full">
           <div class="text-center max-w-[min(100%,38rem)] mx-auto">
             <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400">Step 2 of 3</span>
-            <h2 class="font-serif text-[clamp(1.35rem,3.5vw,1.875rem)] font-extrabold text-white mt-1">Select Roster Mode</h2>
+            <h2 class="menu-title font-serif text-[clamp(1.5rem,4vw,2.25rem)] font-extrabold mt-1">Select Roster Mode</h2>
             <p class="text-[clamp(0.75rem,1.6vw,0.875rem)] text-slate-400 mt-1">Play solo against AI Wall Street traders or pass &amp; play with human friends.</p>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-[clamp(0.75rem,2vw,1.25rem)] w-full max-w-[min(100%,52rem)] mx-auto">
-            <button type="button" id="btnModeAI" onclick="chooseRosterMode('ai')" class="p-[clamp(1rem,2.5vw,1.5rem)] rounded-2xl border-2 border-amber-500 bg-amber-500/10 text-left transition transform hover:-translate-y-0.5 flex flex-col justify-between">
-              <div class="font-extrabold text-white text-[clamp(0.95rem,2vw,1.15rem)] flex items-center gap-2">
-                <span>🤖 Solo vs. AI</span>
+            <button type="button" id="btnModeAI" onclick="chooseRosterMode('ai')" class="mode-tile sel-amber">
+              <div class="mode-tile-icon">🤖</div>
+              <div class="font-extrabold text-white text-[clamp(0.95rem,2vw,1.15rem)] font-serif tracking-wide">
+                <span>Solo vs. AI</span>
               </div>
               <div class="text-[clamp(0.72rem,1.5vw,0.82rem)] text-slate-300 mt-1.5 leading-relaxed">
                 Compete against AI traders with distinct investment strategies (Conservative, Growth, Crypto, Quant, and more).
               </div>
             </button>
-            <button type="button" id="btnModeLocal" onclick="chooseRosterMode('local')" class="p-[clamp(1rem,2.5vw,1.5rem)] rounded-2xl border-2 border-slate-800 bg-slate-800/50 hover:border-slate-700 text-left transition transform hover:-translate-y-0.5 flex flex-col justify-between">
-              <div class="font-extrabold text-white text-[clamp(0.95rem,2vw,1.15rem)] flex items-center gap-2">
-                <span>🎲 Pass &amp; Play</span>
+            <button type="button" id="btnModeLocal" onclick="chooseRosterMode('local')" class="mode-tile">
+              <div class="mode-tile-icon">🎲</div>
+              <div class="font-extrabold text-white text-[clamp(0.95rem,2vw,1.15rem)] font-serif tracking-wide">
+                <span>Pass &amp; Play</span>
               </div>
               <div class="text-[clamp(0.72rem,1.5vw,0.82rem)] text-slate-300 mt-1.5 leading-relaxed">
                 Human-only local multiplayer on a single device with privacy pass screens between turns.
@@ -780,7 +863,7 @@
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>
               <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400">Step 3 of 3</span>
-              <h2 class="font-serif text-[clamp(1.2rem,2.8vw,1.6rem)] font-extrabold text-white">Players &amp; Trader Names</h2>
+              <h2 class="menu-title font-serif text-[clamp(1.4rem,3.2vw,1.9rem)] font-extrabold">Players &amp; Trader Names</h2>
             </div>
             <div id="modeRulesSummaryBox" class="px-3 py-2 rounded-xl bg-slate-950/90 border border-slate-800 text-[11px] text-slate-300 max-w-[min(100%,28rem)]">
               <div class="font-bold text-emerald-400 uppercase tracking-wider text-[10px]">Standard Mode Rules</div>
@@ -838,7 +921,7 @@
           </div>
 
           <div class="pt-1 flex justify-end">
-            <button onclick="startNewGame()" class="w-full sm:w-auto px-7 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-sm tracking-wide shadow-lg shadow-amber-500/20 transition transform active:scale-98 flex items-center justify-center gap-2">
+            <button onclick="startNewGame()" class="menu-btn menu-btn-primary w-full sm:w-auto px-7 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-sm tracking-wide shadow-lg shadow-amber-500/20 transition transform active:scale-98 flex items-center justify-center gap-2">
               <span>🔔 Ring Opening Bell &amp; Start Game</span>
             </button>
           </div>
@@ -1393,27 +1476,27 @@
           <h4 id="credits-team-heading" class="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-amber-400">The people behind the game</h4>
           <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <li class="flex items-start gap-3 rounded-xl border border-emerald-500/20 bg-slate-900 p-4">
-              <span aria-hidden="true" class="h-12 w-12 shrink-0 rounded-lg border border-emerald-500/30 bg-slate-950 bg-no-repeat" style="background-image:url('assets/images/corporate-collusion.png'); background-size:250% auto; background-position:15% 58%"></span>
+              <span aria-hidden="true" class="h-12 w-12 shrink-0 rounded-lg border border-emerald-500/30 bg-slate-950 bg-no-repeat" style="background-image:url('assets/images/Corporate_Collusion.PNG?v=2'); background-size:200% auto; background-position:11% 54%"></span>
               <div><div class="font-serif text-base font-bold text-white">Robert Heinzinger</div><div class="mt-1 text-xs leading-relaxed text-slate-300">Helped shape the game through design, programming, and hands-on playtesting.</div></div>
             </li>
             <li class="flex items-start gap-3 rounded-xl border border-emerald-500/20 bg-slate-900 p-4">
-              <span aria-hidden="true" class="h-12 w-12 shrink-0 rounded-lg border border-emerald-500/30 bg-slate-950 bg-no-repeat" style="background-image:url('assets/images/corporate-collusion.png'); background-size:250% auto; background-position:78% 55%"></span>
+              <span aria-hidden="true" class="h-12 w-12 shrink-0 rounded-lg border border-emerald-500/30 bg-slate-950 bg-no-repeat" style="background-image:url('assets/images/Corporate_Collusion.PNG?v=2'); background-size:200% auto; background-position:87% 53%"></span>
               <div><div class="font-serif text-base font-bold text-white">Toni Hernandez</div><div class="mt-1 text-xs leading-relaxed text-slate-300">Brought the game's story to life through writing and contributed to playtesting.</div></div>
             </li>
             <li class="flex items-start gap-3 rounded-xl border border-emerald-500/20 bg-slate-900 p-4">
-              <span aria-hidden="true" class="h-12 w-12 shrink-0 rounded-lg border border-emerald-500/30 bg-slate-950 bg-no-repeat" style="background-image:url('assets/images/hand-me-downs.png'); background-size:250% auto; background-position:55% 48%"></span>
+              <span aria-hidden="true" class="h-12 w-12 shrink-0 rounded-lg border border-emerald-500/30 bg-slate-950 bg-no-repeat" style="background-image:url('assets/images/Hand_Me_Downs.PNG?v=2'); background-size:200% auto; background-position:46% 50%"></span>
               <div><div class="font-serif text-base font-bold text-white">Chanelle Green</div><div class="mt-1 text-xs leading-relaxed text-slate-300">Helped give the game its look and sound through art, audio, and playtesting.</div></div>
             </li>
             <li class="flex items-start gap-3 rounded-xl border border-emerald-500/20 bg-slate-900 p-4">
-              <span aria-hidden="true" class="h-12 w-12 shrink-0 rounded-lg border border-emerald-500/30 bg-slate-950 bg-no-repeat" style="background-image:url('assets/images/brokerage-fee.png'); background-size:250% auto; background-position:45% 48%"></span>
+              <span aria-hidden="true" class="h-12 w-12 shrink-0 rounded-lg border border-emerald-500/30 bg-slate-950 bg-no-repeat" style="background-image:url('assets/images/Brokerage_Fee.PNG?v=2'); background-size:200% auto; background-position:50% 45%"></span>
               <div><div class="font-serif text-base font-bold text-white">Nayeli Vierra</div><div class="mt-1 text-xs leading-relaxed text-slate-300">Supported the team as scribe and production assistant, and contributed to playtesting.</div></div>
             </li>
             <li class="flex items-start gap-3 rounded-xl border border-emerald-500/20 bg-slate-900 p-4">
-              <span aria-hidden="true" class="h-12 w-12 shrink-0 rounded-lg border border-emerald-500/30 bg-slate-950 bg-no-repeat" style="background-image:url('assets/images/a-brand-new-me.png'); background-size:250% auto; background-position:48% 49%"></span>
+              <span aria-hidden="true" class="h-12 w-12 shrink-0 rounded-lg border border-emerald-500/30 bg-slate-950 bg-no-repeat" style="background-image:url('assets/images/A_Brand_New_Me.PNG?v=2'); background-size:200% auto; background-position:50% 62%"></span>
               <div><div class="font-serif text-base font-bold text-white">Cameron Burris</div><div class="mt-1 text-xs leading-relaxed text-slate-300">Helped build and refine the game through programming, design, balancing, and playtesting.</div></div>
             </li>
             <li class="sm:col-span-2 flex items-start gap-3 rounded-xl border border-amber-400/30 bg-amber-500/5 p-4">
-              <span aria-hidden="true" class="h-12 w-12 shrink-0 rounded-lg border border-amber-400/30 bg-slate-950 bg-no-repeat" style="background-image:url('assets/images/walking-to-work.png'); background-size:250% auto; background-position:60% 40%"></span>
+              <span aria-hidden="true" class="h-12 w-12 shrink-0 rounded-lg border border-amber-400/30 bg-slate-950 bg-no-repeat" style="background-image:url('assets/images/Walking_To_Work.PNG?v=2'); background-size:200% auto; background-position:54% 50%"></span>
               <div><div class="font-serif text-base font-bold text-white">Andrej Gaspari</div><div class="mt-1 text-xs leading-relaxed text-slate-300">Special thanks for giving us the opportunity to create this game for junior seminar.</div></div>
             </li>
           </ul>
@@ -1516,7 +1599,12 @@
             <div data-phase-index="3" class="tutorial-phase-pill px-1 py-2 text-center text-[9px] sm:text-[10px] font-bold text-slate-300">4 · Market</div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-[minmax(0,0.9fr)_minmax(0,2.2fr)_minmax(0,1.1fr)] min-h-[300px]">
+          <figure class="mx-auto my-3 w-fit max-w-full overflow-hidden rounded-lg border border-slate-700 bg-black shadow-lg">
+            <img id="tutorialGameScreenshot" src="assets/tutorial/income-recap.jpg" alt="Actual game turn recap showing monthly allowance credited to the player's cash balance." class="block h-auto max-h-[58dvh] max-w-full w-auto object-contain" decoding="async">
+            <figcaption id="tutorialScreenshotCaption" class="border-t border-slate-800 px-3 py-1.5 text-center text-[9px] font-mono text-slate-500">Captured from a live game · 1440 × 900</figcaption>
+          </figure>
+
+          <div class="hidden tutorial-dashboard-mock grid grid-cols-1 md:grid-cols-[minmax(0,0.9fr)_minmax(0,2.2fr)_minmax(0,1.1fr)] min-h-[300px]">
             <aside class="border-b sm:border-b-0 sm:border-r border-slate-800 bg-slate-900/70 p-3">
               <div class="text-[9px] font-bold uppercase tracking-wider text-slate-500">Leaderboard</div>
               <div class="mt-2 space-y-1.5 text-[10px]">
@@ -1552,9 +1640,9 @@
               <div class="tutorial-stage grid-cols-1 gap-3" data-tutorial-step="1">
                 <div class="flex items-center justify-between gap-2"><div><div class="text-[9px] uppercase tracking-widest text-amber-300">Card phase</div><div class="text-sm font-extrabold text-white">Draw, react, or use a card</div></div><span class="rounded border border-amber-500/30 bg-amber-500/10 px-2 py-1 font-mono text-[9px] text-amber-200">HAND 3 / 3</span></div>
                 <div class="grid grid-cols-3 gap-2">
-                  <div class="overflow-hidden rounded-lg border border-amber-400/40 bg-slate-950"><img src="assets/images/tip-money.png" alt="Tip Money card" class="aspect-[515/668] w-full object-cover"><div class="px-1.5 py-1 text-[9px] font-bold text-white">Tip Money · Use</div></div>
-                  <div class="overflow-hidden rounded-lg border border-emerald-400/40 bg-slate-950"><img src="assets/images/bonds.png" alt="Bonds card" class="aspect-[515/668] w-full object-cover"><div class="px-1.5 py-1 text-[9px] font-bold text-white">Bonds · Hold</div></div>
-                  <div class="overflow-hidden rounded-lg border border-sky-400/40 bg-slate-950"><img src="assets/images/no-u.png" alt="No-U response card" class="aspect-[515/668] w-full object-cover"><div class="px-1.5 py-1 text-[9px] font-bold text-white">No-U! · React</div></div>
+                  <div class="overflow-hidden rounded-lg border border-amber-400/40 bg-slate-950"><img src="assets/images/Tip_Money.PNG?v=2" alt="Tip Money card" class="aspect-[515/668] w-full object-cover"><div class="px-1.5 py-1 text-[9px] font-bold text-white">Tip Money · Use</div></div>
+                  <div class="overflow-hidden rounded-lg border border-emerald-400/40 bg-slate-950"><img src="assets/images/Bonds.PNG?v=2" alt="Bonds card" class="aspect-[515/668] w-full object-cover"><div class="px-1.5 py-1 text-[9px] font-bold text-white">Bonds · Hold</div></div>
+                  <div class="overflow-hidden rounded-lg border border-sky-400/40 bg-slate-950"><img src="assets/images/No_U.PNG?v=2" alt="No-U response card" class="aspect-[515/668] w-full object-cover"><div class="px-1.5 py-1 text-[9px] font-bold text-white">No-U! · React</div></div>
                 </div>
               </div>
 
@@ -1636,7 +1724,7 @@
         <button type="button" onclick="exportPriceChangesCSV()" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-emerald-500/40 text-emerald-200 font-extrabold text-xs tracking-wide shadow-lg transition">
           Export Price History CSV
         </button>
-        <button type="button" onclick="resetToSetup()" class="px-7 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-xs tracking-wide shadow-lg transition">
+        <button type="button" onclick="resetToSetup()" class="menu-btn menu-btn-primary px-7 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-xs tracking-wide shadow-lg transition">
           Play Again
         </button>
       </div>
@@ -1746,7 +1834,7 @@
         id: 'tip_money',
         name: 'Tip Money',
         icon: '💵',
-        imageUrl: 'assets/images/tip-money.png',
+        imageUrl: 'assets/images/Tip_Money.PNG?v=2',
         artworkDesc: "It's a dollar on a countertop.",
         desc: '+$50',
         rollMod: 0,
@@ -1758,7 +1846,7 @@
         id: 'prize_money',
         name: 'Prize Money',
         icon: '🏆',
-        imageUrl: 'assets/images/prize-money.png',
+        imageUrl: 'assets/images/Prize_Money.PNG?v=2',
         artworkDesc: 'A trophy with stacks of cash in it.',
         desc: '+$200',
         rollMod: 0,
@@ -1770,7 +1858,7 @@
         id: 'overtime',
         name: 'Overtime',
         icon: '🕰️',
-        imageUrl: 'assets/images/overtime.png',
+        imageUrl: 'assets/images/Overtime.PNG?v=2',
         artworkDesc: 'A clock in a busy office.',
         desc: '+$500',
         rollMod: 0,
@@ -1782,7 +1870,7 @@
         id: 'payday_bonus',
         name: 'Payday Bonus',
         icon: '🧾',
-        imageUrl: 'assets/images/payday-bonus.png',
+        imageUrl: 'assets/images/Payday_Bonus.PNG?v=2',
         artworkDesc: 'Looks like a paycheck with a sticky note at the end with a bunch of 0s extending the check.',
         desc: '+$1,000',
         rollMod: 0,
@@ -1794,7 +1882,7 @@
         id: 'laptop_repair',
         name: 'Laptop Repair',
         icon: '💻',
-        imageUrl: 'assets/images/laptop-repair.png',
+        imageUrl: 'assets/images/Laptop_Repair.PNG?v=2',
         artworkDesc: "It's a laptop with a bluescreen and a rainbow vertical stripe tear from the top.",
         desc: '-$150',
         rollMod: 0,
@@ -1807,7 +1895,7 @@
         id: 'car_repair',
         name: 'Car Repair',
         icon: '🚗',
-        imageUrl: 'assets/images/car-repair.png',
+        imageUrl: 'assets/images/Car_Repair.PNG?v=2',
         artworkDesc: "It's a busted up car with a broken window.",
         desc: '-$300',
         rollMod: 0,
@@ -1820,7 +1908,7 @@
         id: 'house_repair',
         name: 'House Repair',
         icon: '🏚️',
-        imageUrl: 'assets/images/house-repair.png',
+        imageUrl: 'assets/images/House_Repair.PNG?v=2',
         artworkDesc: "It's a shabby house with a broken window.",
         desc: '-$800',
         rollMod: 0,
@@ -1833,7 +1921,7 @@
         id: 'iou',
         name: 'IOU',
         icon: '🤝',
-        imageUrl: 'assets/images/iou.png',
+        imageUrl: 'assets/images/IOU.PNG?v=2',
         artworkDesc: 'A greasy, shady-looking fellow with his hand out.',
         desc: 'Pick another player to give you one of their cards at random.',
         rollMod: 0,
@@ -1844,7 +1932,7 @@
         id: 'stick_up',
         name: 'This Is A StickUp',
         icon: '🌿',
-        imageUrl: 'assets/images/this-is-a-stick-up.png',
+        imageUrl: 'assets/images/This_Is_A_Stickup.PNG?v=2',
         artworkDesc: 'The same greasy, shady-looking fellow with bandana mask and a literal tree stick.',
         desc: 'Take a card from another player.',
         rollMod: 0,
@@ -1855,7 +1943,7 @@
         id: 'sick_day',
         name: 'Sick Day',
         icon: '🤒',
-        imageUrl: 'assets/images/sick-day.png',
+        imageUrl: 'assets/images/Sick_Day.PNG?v=2',
         desc: 'Next month, you cannot trade or receive the base allowance. Card effects still apply.',
         isPlayerDrawOnly: true,
         pvpCardType: 'sick_day'
@@ -1864,7 +1952,7 @@
         id: 'a_day_off',
         name: 'A Day Off',
         icon: '🚪',
-        imageUrl: 'assets/images/a-day-off.png',
+        imageUrl: 'assets/images/A_Day_Off.PNG?v=2',
         desc: 'Play immediately when drawn: skip your turn and ignore direct card effects until your next turn. Interest and shared market prices still change.',
         isPlayerDrawOnly: true,
         pvpCardType: 'a_day_off'
@@ -1873,7 +1961,7 @@
         id: 'incognito_mode',
         name: 'Incognito Mode',
         icon: '🕵️',
-        imageUrl: 'assets/images/incognito-mode.png',
+        imageUrl: 'assets/images/Incognito_Mode.PNG?v=2',
         desc: 'For the rest of this month, trade privately during other players’ turns. Secret trade profits are exempt from taxes.',
         isPlayerDrawOnly: true,
         pvpCardType: 'incognito_mode'
@@ -1882,7 +1970,7 @@
         id: 'great_nepobaby_offering',
         name: 'An Offering To The Great Nepobaby',
         icon: '🗿',
-        imageUrl: 'assets/images/an-offering-to-the-great-nepobaby.png',
+        imageUrl: 'assets/images/Nepobaby_Offering.PNG?v=2',
         desc: 'Sacrifice shares of one stock and flip a coin. The chosen stock rises by 1% per share, or all other stocks fall by 1% per share.',
         isPlayerDrawOnly: true,
         pvpCardType: 'great_nepobaby_offering'
@@ -1891,7 +1979,7 @@
         id: 'offering_satisfactory',
         name: 'Your Offering Was Satisfactory',
         icon: '🗿',
-        imageUrl: 'assets/images/your-offering-was-satisfactory.png',
+        imageUrl: 'assets/images/Satisfied_Nepobaby.PNG?v=2',
         desc: 'The sacrificed stock rises by 1% per share sacrificed.',
         isPlayerDrawOnly: true,
         isGeneratedOnly: true
@@ -1900,7 +1988,7 @@
         id: 'offering_displeases',
         name: 'Your Offering Displeases The Great Nepobaby',
         icon: '⛈️',
-        imageUrl: 'assets/images/your-offering-displeases-the-great-nepobaby.png',
+        imageUrl: 'assets/images/Displeased_Nepobaby.PNG?v=2',
         desc: 'All other stocks fall by 1% per share sacrificed.',
         isPlayerDrawOnly: true,
         isGeneratedOnly: true
@@ -1909,7 +1997,7 @@
         id: 'doofus_harry',
         name: "You're A Doofus Harry",
         icon: '⚡',
-        imageUrl: 'assets/images/youre-a-doofus-harry.png',
+        imageUrl: 'assets/images/You%E2%80%99re_A_Doofus_Harry.PNG?v=2',
         artworkDesc: 'A dork in a robe with a lightning bolt forehead scar wearing a pointy gnome hat with the word doofus on it.',
         desc: 'Pass to another player next turn. Cannot be discarded.',
         rollMod: 0,
@@ -1922,7 +2010,7 @@
         id: 'no_skip',
         name: 'No!',
         icon: '🚫',
-        imageUrl: 'assets/images/no.png',
+        imageUrl: 'assets/images/No.PNG?v=2',
         artworkDesc: "It's just an Uno skip card.",
         desc: 'Respond to a card effect for one-time immunity.',
         rollMod: 0,
@@ -1934,7 +2022,7 @@
         id: 'no_u_reverse',
         name: 'No-U!',
         icon: '🔁',
-        imageUrl: 'assets/images/no-u.png',
+        imageUrl: 'assets/images/No_U.PNG?v=2',
         artworkDesc: "It's just an Uno reverse card.",
         desc: 'Respond to a card effect for one-time immunity and play it back against the other player.',
         rollMod: 0,
@@ -1946,7 +2034,7 @@
         id: 'brokerage_fee',
         name: 'Brokerage Fee',
         icon: '🏦',
-        imageUrl: 'assets/images/brokerage-fee.png',
+        imageUrl: 'assets/images/Brokerage_Fee.PNG?v=2',
         artworkDesc: 'A bank teller with a Fee banner on top.',
         desc: '1% fee on Buy/Sell for selected stock; player receives fee for the rest of the game.',
         rollMod: 0,
@@ -1957,7 +2045,7 @@
         id: 'income_tax',
         name: 'Income Tax',
         icon: '🧥',
-        imageUrl: 'assets/images/income-tax.png',
+        imageUrl: 'assets/images/Income_Tax.PNG?v=2',
         artworkDesc: 'A bouncer with the letters IRS on his jacket.',
         desc: 'Target owes 50% of income gained during the previous turn.',
         rollMod: 0,
@@ -1968,7 +2056,7 @@
         id: 'sales_tax',
         name: 'Sales Tax',
         icon: '🏪',
-        imageUrl: 'assets/images/sales-tax.png',
+        imageUrl: 'assets/images/Sales_Tax.PNG?v=2',
         artworkDesc: "An kiosk with the letters IRS as it's shop name.",
         desc: 'Target owes 50% of ROI gains from last turn; must pay balance before advancing.',
         rollMod: 0,
@@ -1980,7 +2068,7 @@
         id: 'tax_refund',
         name: 'Tax Refund',
         icon: '🪪',
-        imageUrl: 'assets/images/tax-refund.png',
+        imageUrl: 'assets/images/Tax_Refund.PNG?v=2',
         artworkDesc: "It's a Costco membership card, but with the letters IRS instead.",
         desc: 'Automatically blocks a fee or tax once while held in hand.',
         rollMod: 0,
@@ -1992,7 +2080,7 @@
         id: 'new_best_friend',
         name: 'A New Best Friend',
         icon: '🐶',
-        imageUrl: 'assets/images/a-new-best-friend.png',
+        imageUrl: 'assets/images/A_New_Best_Friend.PNG?v=2',
         artworkDesc: "It's a puppy in a box.",
         desc: '-$30 income for the game.',
         rollMod: 0,
@@ -2005,7 +2093,7 @@
         id: 'high_class_diet',
         name: 'A High Class Diet',
         icon: '🍽️',
-        imageUrl: 'assets/images/a-high-class-diet.png',
+        imageUrl: 'assets/images/A_High_Class_Diet.PNG?v=2',
         artworkDesc: 'A diner feast.',
         desc: '-$50 income for the game.',
         rollMod: 0,
@@ -2018,7 +2106,7 @@
         id: 'lousy_diet',
         name: 'A Lousy Diet',
         icon: '🍜',
-        imageUrl: 'assets/images/a-lousy-diet.png',
+        imageUrl: 'assets/images/A_Lousy_Diet.PNG?v=2',
         artworkDesc: 'Cup ramen.',
         desc: '+$20 income for the game.',
         rollMod: 0,
@@ -2031,7 +2119,7 @@
         id: 'hand_me_downs',
         name: 'Hand-Me-Downs',
         icon: '🕺',
-        imageUrl: 'assets/images/hand-me-downs.png',
+        imageUrl: 'assets/images/Hand_Me_Downs.PNG?v=2',
         artworkDesc: 'Someone in a disco outfit.',
         desc: '+$30 income for the game.',
         rollMod: 0,
@@ -2044,7 +2132,7 @@
         id: 'walking_to_work',
         name: 'Walking To Work',
         icon: '🚶',
-        imageUrl: 'assets/images/walking-to-work.png',
+        imageUrl: 'assets/images/Walking_To_Work.PNG?v=2',
         artworkDesc: 'Walking on the sidewalk.',
         desc: '+$20 income for the game.',
         rollMod: 0,
@@ -2057,7 +2145,7 @@
         id: 'nest_egg',
         name: 'Nest Egg',
         icon: '🪺',
-        imageUrl: 'assets/images/nest-egg.png',
+        imageUrl: 'assets/images/Nest_Egg.PNG?v=2',
         artworkDesc: 'An Easter Egg in a nest.',
         desc: 'Invest $ (5%/turn). Invest 500$ one time, wait and see what happens... Discard to cash out.',
         rollMod: 0,
@@ -2072,7 +2160,7 @@
         id: 'bonds_100',
         name: 'Bonds ($100)',
         icon: '📜',
-        imageUrl: 'assets/images/bonds.png',
+        imageUrl: 'assets/images/Bonds.PNG?v=2',
         artworkDesc: "It's a treasury note.",
         desc: 'Starts at $100 and increases by +$100 every turn held. Discard to cash out.',
         rollMod: 0,
@@ -2085,7 +2173,7 @@
         id: 'bonds_0',
         name: 'Bonds ($5)',
         icon: '📜',
-        imageUrl: 'assets/images/bonds.png',
+        imageUrl: 'assets/images/Bonds.PNG?v=2',
         artworkDesc: "It's a treasury note with a $0 face value.",
         desc: 'Starts at $0 and accrues +$50/turn while held. Discard to cash out.',
         rollMod: 0,
@@ -2098,7 +2186,7 @@
         id: 'bonds_50',
         name: 'Bonds ($50)',
         icon: '📜',
-        imageUrl: 'assets/images/bonds.png',
+        imageUrl: 'assets/images/Bonds.PNG?v=2',
         artworkDesc: "It's a treasury note with a $50 face value.",
         desc: 'Starts at $50 and accrues +$50/turn while held. Discard to cash out.',
         rollMod: 0,
@@ -2111,7 +2199,7 @@
         id: 'bonds_150',
         name: 'Bonds ($150)',
         icon: '📜',
-        imageUrl: 'assets/images/bonds.png',
+        imageUrl: 'assets/images/Bonds.PNG?v=2',
         artworkDesc: "It's a treasury note with a $150 face value.",
         desc: 'Starts at $150 and accrues +$150/turn while held. Discard to cash out.',
         rollMod: 0,
@@ -2124,7 +2212,7 @@
         id: 'bonds_200',
         name: 'Bonds ($200)',
         icon: '📜',
-        imageUrl: 'assets/images/bonds.png',
+        imageUrl: 'assets/images/Bonds.PNG?v=2',
         artworkDesc: "It's a treasury note with a $200 face value.",
         desc: 'Starts at $200 and accrues +$200/turn while held. Discard to cash out.',
         rollMod: 0,
@@ -2137,7 +2225,7 @@
         id: 'bonds_350',
         name: 'Bonds ($350)',
         icon: '📜',
-        imageUrl: 'assets/images/bonds.png',
+        imageUrl: 'assets/images/Bonds.PNG?v=2',
         artworkDesc: "It's a treasury note with a $350 face value.",
         desc: 'Starts at $350 and accrues +$350/turn while held. Discard to cash out.',
         rollMod: 0,
@@ -2151,7 +2239,7 @@
         id: 'upstart_business',
         name: 'An Upstart Business',
         icon: '🏪',
-        imageUrl: 'assets/images/an-upstart-business.png',
+        imageUrl: 'assets/images/An_Upstart_Business.PNG?v=2',
         artworkDesc: 'A Grand Opening sign on a store.',
         desc: 'Invest 50% of current cash (max $500) from income for 3 turns; After three turns income increases by initial investment while held. Transfers if taken.',
         rollMod: 0,
@@ -2166,7 +2254,7 @@
         id: 'sunk_cost_fallacy',
         name: 'Sunk Cost Fallacy',
         icon: '🏴‍☠️',
-        imageUrl: 'assets/images/sunk-cost-fallacy.png',
+        imageUrl: 'assets/images/Sunk_Cost_Fallacy.PNG?v=2',
         artworkDesc: "It's an empty treasure chest at the bottom of the sea.",
         desc: '-$100 income while held.',
         rollMod: 0,
@@ -2178,7 +2266,7 @@
         id: 'mortgage_backed_securities',
         name: 'Mortgage Back Securities',
         icon: '📁',
-        imageUrl: 'assets/images/mortgage-back-securities.png',
+        imageUrl: 'assets/images/Mortgage_Back_Securities.PNG?v=2',
         artworkDesc: "It's a folder with an picture of cartoon poop paper clipped to the corner.",
         desc: '-$100 income while held.',
         rollMod: 0,
@@ -2190,7 +2278,7 @@
         id: 'experimental_surgery',
         name: 'Experimental Surgery',
         icon: '🦂',
-        imageUrl: 'assets/images/experimental-surgery.png',
+        imageUrl: 'assets/images/Experimental_Surgery.PNG?v=2',
         artworkDesc: 'A guy holding cards with a third scorpion-tail-like arm coming out of his back holding another two cards.',
         desc: '-$100 income while held; grants +2 to draw limit.',
         rollMod: 0,
@@ -2203,7 +2291,7 @@
         id: 'gambling_addiction',
         name: 'Gambling Addiction',
         icon: '🎰',
-        imageUrl: 'assets/images/gambling-addiction.png',
+        imageUrl: 'assets/images/Gambling_Addiction.PNG?v=2',
         artworkDesc: 'A slot machine.',
         desc: 'Passive: Roll D20 at start of each turn while held (1=-$500, 2-7=-$150, 8-10=-$50, 11-13=+$50, 14-19=+$150, 20=+$500). Cannot be discarded.',
         rollMod: 0,
@@ -2226,7 +2314,7 @@
         id: 'angel_investor_gift',
         name: 'Angel Investor Gift',
         icon: '🎁',
-        imageUrl: 'assets/images/birthday-gift.png',
+        imageUrl: 'assets/images/Birthday_Gift.PNG?v=2',
         artworkDesc: 'A gold-ribboned stock certificate tied with a bow.',
         desc: 'Gift: Choose another player and pass one of your held cards to them.',
         rollMod: 0,
@@ -2249,7 +2337,7 @@
         id: 'lets_go_rally',
         name: "Let's Go!!!",
         icon: '🏙️',
-        imageUrl: 'assets/images/lets-go.png',
+        imageUrl: 'assets/images/Lets_Go.PNG?v=2',
         artworkDesc: 'A skyscraper skyline within a bubble with a zigzagging upwards arrow and people celebrating in the bottom outside the bubble.',
         desc: 'For the Turn, the price of chosen Stock will increase by 1% every time a Card is played.',
         rollMod: 0,
@@ -2261,7 +2349,7 @@
         id: 'its_all_over_panic',
         name: "It's All Over!!!",
         icon: '🔥',
-        imageUrl: 'assets/images/its-all-over.png',
+        imageUrl: 'assets/images/Its_All_Over.PNG?v=2',
         artworkDesc: 'A rain of burning dollars with a zigzagging downwards arrow and people going crazy in the bottom corners.',
         desc: 'For the Turn, the price of chosen Stock will decrease by 1% every time a Card is played.',
         rollMod: 0,
@@ -2273,7 +2361,7 @@
         id: 'debt_card',
         name: 'Debt Card',
         icon: '💳',
-        imageUrl: 'assets/images/debt.png',
+        imageUrl: 'assets/images/Debt.PNG?v=2',
         artworkDesc: 'A balance owed to the bank.',
         desc: 'Repay this zero-interest liability with Use. Outstanding debt reduces net worth.',
         rollMod: 0,
@@ -2287,7 +2375,7 @@
         id: 'joint_loan',
         name: 'Joint Loan',
         icon: '🤝',
-        imageUrl: 'assets/images/joint-loan.png',
+        imageUrl: 'assets/images/Joint_Loan.PNG?v=2',
         artworkDesc: 'Two borrowers signing the same loan contract.',
         desc: 'Choose another player. You and the target each gain $1,000 cash and a $1,000 Debt Card.',
         rollMod: 0,
@@ -2298,7 +2386,7 @@
         id: 'money_tree',
         name: 'Money Tree',
         icon: '🌳',
-        imageUrl: 'assets/images/money-tree.png',
+        imageUrl: 'assets/images/Money_Tree.PNG?v=2',
         artworkDesc: 'A tree with dollar bills for leaves.',
         desc: 'Use to gain +$100 monthly income. Then wager cash to try to double this income; odds are 25% plus half your wager as a share of monthly income.',
         rollMod: 0,
@@ -2310,7 +2398,7 @@
         id: 'lawsuit',
         name: 'Lawsuit',
         icon: '⚖️',
-        imageUrl: 'assets/images/lawsuit.png',
+        imageUrl: 'assets/images/Lawsuit.PNG?v=2',
         artworkDesc: 'A courtroom and a growing settlement pot.',
         desc: 'Choose a player to sue. Each active party pays $300 per month into the pot; opt out on your turn. The last party remaining wins it.',
         rollMod: 0,
@@ -2321,7 +2409,7 @@
         id: 'brand_new_me',
         name: 'A Brand New Me',
         icon: '🕶️',
-        imageUrl: 'assets/images/a-brand-new-me.png',
+        imageUrl: 'assets/images/A_Brand_New_Me.PNG?v=2',
         artworkDesc: 'A smiling person in a disguise.',
         desc: 'Discard your hand and redraw to your hand limit. Self only.',
         rollMod: 0,
@@ -2332,7 +2420,7 @@
         id: 'identity_theft',
         name: 'Identity Theft',
         icon: '🎭',
-        imageUrl: 'assets/images/identity-theft.png',
+        imageUrl: 'assets/images/Identity_Theft.PNG?v=2',
         artworkDesc: 'A stolen identity and a new face.',
         desc: 'Copy the target’s cash, stocks, held cards, and income modifiers. The target keeps their own assets.',
         rollMod: 0,
@@ -2343,7 +2431,7 @@
         id: 'i_declare_bankruptcy',
         name: 'I Declare Bankruptcy',
         icon: '🏦',
-        imageUrl: 'assets/images/i-declare-bankruptcy.png',
+        imageUrl: 'assets/images/I_Declare_Bankruptcy.PNG?v=2',
         artworkDesc: 'A bank split apart.',
         desc: 'Discard your hand, clear your assets and debts, reset recurring income, gain $1,000 × current turn, and draw a fresh hand.',
         rollMod: 0,
@@ -2354,7 +2442,7 @@
         id: 'im_taking_you_with_me',
         name: "I'm Taking You With Me",
         icon: '🪂',
-        imageUrl: 'assets/images/im-taking-you-with-me.png',
+        imageUrl: 'assets/images/I%E2%80%99m_Taking_You_With_Me.PNG?v=2',
         artworkDesc: 'Two people locked together in a fall.',
         desc: 'Reaction: when a player uses a targeted card, make its effect hit you and its user. The original target is replaced.',
         rollMod: 0,
@@ -2366,7 +2454,7 @@
         id: 'deflection',
         name: 'Deflection',
         icon: '🏏',
-        imageUrl: 'assets/images/deflection.png',
+        imageUrl: 'assets/images/Deflection.PNG?v=2',
         artworkDesc: 'A ball redirected toward an unexpected target.',
         desc: 'Reaction: redirect a targeted card to an uninvolved third player. If no legal target exists, its effect is canceled.',
         rollMod: 0,
@@ -2378,7 +2466,7 @@
         id: 'corporate_collusion',
         name: 'Corporate Collusion',
         icon: '🤝',
-        imageUrl: 'assets/images/corporate-collusion.png',
+        imageUrl: 'assets/images/Corporate_Collusion.PNG?v=2',
         artworkDesc: 'Executives linking arms around a deal.',
         desc: 'Choose a target. At the end of your turn, they copy your buys and sells; unfunded buys create Debt Cards.',
         rollMod: 0,
@@ -2389,7 +2477,7 @@
         id: 'shorting',
         name: 'Shorting',
         icon: '📏',
-        imageUrl: 'assets/images/shorting.png',
+        imageUrl: 'assets/images/Shorting.PNG?v=2',
         artworkDesc: 'A too-tall rider barred from a ride.',
         desc: 'Choose a player. Their buys this turn are paid at the start of next turn; unpaid balances are covered with whole shares.',
         rollMod: 0,
@@ -2400,7 +2488,7 @@
         id: 'longing',
         name: 'Longing',
         icon: '📏',
-        imageUrl: 'assets/images/longing.png',
+        imageUrl: 'assets/images/Longing.PNG?v=2',
         artworkDesc: 'A rider tall enough to reach the ride.',
         desc: 'Choose a player. They receive proceeds from this turn’s sells at the start of next turn.',
         rollMod: 0,
@@ -2467,17 +2555,23 @@
       { id: 'bank_longing', name: 'Bank Longing', icon: '📏', desc: 'All active players defer this turn’s stock-sale proceeds until next turn.', rollMod: 0, longingRule: true }
     ];
 
+    const CARD_IMAGE_FILES = {"hand-me-downs": "Hand_Me_Downs.PNG", "stock-rally": "Stock_Rally.PNG", "mortgage-back-securities": "Mortgage_Back_Securities.PNG", "sick-day": "Sick_Day.PNG", "sunk-cost-fallacy": "Sunk_Cost_Fallacy.PNG", "joint-loan": "Joint_Loan.PNG", "a-new-best-friend": "A_New_Best_Friend.PNG", "nepobaby-offering": "Nepobaby_Offering.PNG", "market-crash": "Market_Crash.PNG", "money-tree": "Money_Tree.PNG", "credit-card": "Credit_Card.PNG", "experimental-surgery": "Experimental_Surgery.PNG", "iou": "IOU.PNG", "deflection": "Deflection.PNG", "stock-crash": "Stock_Crash.PNG", "its-all-over": "Its_All_Over.PNG", "gambling-addiction": "Gambling_Addiction.PNG", "no": "No.PNG", "payday-bonus": "Payday_Bonus.PNG", "a-brand-new-me": "A_Brand_New_Me.PNG", "car-repair": "Car_Repair.PNG", "incognito-mode": "Incognito_Mode.PNG", "spoiled-nest-egg": "Spoiled_Nest_Egg.PNG", "a-high-class-diet": "A_High_Class_Diet.PNG", "walking-to-work": "Walking_To_Work.PNG", "laptop-repair": "Laptop_Repair.PNG", "a-day-off": "A_Day_Off.PNG", "youre-a-doofus-harry": "You’re_A_Doofus_Harry.PNG", "business-loan": "Business_Loan.PNG", "sales-tax": "Sales_Tax.PNG", "bonds": "Bonds.PNG", "debt": "Debt.PNG", "lets-go": "Lets_Go.PNG", "resistance-level": "Resistance_Level.PNG", "lawsuit": "Lawsuit.PNG", "nest-egg": "Nest_Egg.PNG", "tip-money": "Tip_Money.PNG", "birthday-gift": "Birthday_Gift.PNG", "corporate-collusion": "Corporate_Collusion.PNG", "this-is-a-stickup": "This_Is_A_Stickup.PNG", "brokerage-fee": "Brokerage_Fee.PNG", "capital-gains-tax": "Capital_Gains_Tax.PNG", "satisfied-nepobaby": "Satisfied_Nepobaby.PNG", "displeased-nepobaby": "Displeased_Nepobaby.PNG", "i-declare-bankruptcy": "I_Declare_Bankruptcy.PNG", "house-repair": "House_Repair.PNG", "golden-nest-egg": "Golden_Nest_Egg.PNG", "overtime": "Overtime.PNG", "a-lousy-diet": "A_Lousy_Diet.PNG", "basic-nest-egg": "Basic_Nest_Egg.PNG", "tax-refund": "Tax_Refund.PNG", "no-u": "No_U.PNG", "identity-theft": "Identity_Theft.PNG", "prize-money": "Prize_Money.PNG", "market-stability": "Market_Stability.PNG", "im-taking-you-with-me": "I’m_Taking_You_With_Me.PNG", "support-level": "Support_Level.PNG", "stock-boom": "Stock_Boom.PNG", "stock-dip": "Stock_Dip.PNG", "an-upstart-business": "An_Upstart_Business.PNG", "market-rally": "Market_Rally.PNG", "income-tax": "Income_Tax.PNG", "this-is-a-stick-up": "This_Is_A_Stickup.PNG", "your-offering-displeases-the-great-nepobaby": "Displeased_Nepobaby.PNG", "your-offering-was-satisfactory": "Satisfied_Nepobaby.PNG", "an-offering-to-the-great-nepobaby": "Nepobaby_Offering.PNG"};
+    function cardImageUrl(slug) {
+      const file = CARD_IMAGE_FILES[slug];
+      return file ? 'assets/images/' + encodeURIComponent(file) + '?v=2' : `assets/images/${slug}.png?v=2`;
+    }
+
     const DRAW_CARD_PREVIEW_IMAGES = {
-      bull_market: 'assets/images/market-rally.png',
-      bear_market: 'assets/images/stock-dip.png',
-      market_crash: 'assets/images/market-crash.png',
-      economic_boom: 'assets/images/stock-boom.png',
-      bank_lawsuit: 'assets/images/lawsuit.png',
-      bank_joint_loan: 'assets/images/joint-loan.png',
-      bank_hand_refresh: 'assets/images/a-brand-new-me.png',
-      bankruptcy_wave: 'assets/images/i-declare-bankruptcy.png',
-      bank_shorting: 'assets/images/shorting.png',
-      bank_longing: 'assets/images/longing.png'
+      bull_market: 'assets/images/Market_Rally.PNG?v=2',
+      bear_market: 'assets/images/Stock_Dip.PNG?v=2',
+      market_crash: 'assets/images/Market_Crash.PNG?v=2',
+      economic_boom: 'assets/images/Stock_Boom.PNG?v=2',
+      bank_lawsuit: 'assets/images/Lawsuit.PNG?v=2',
+      bank_joint_loan: 'assets/images/Joint_Loan.PNG?v=2',
+      bank_hand_refresh: 'assets/images/A_Brand_New_Me.PNG?v=2',
+      bankruptcy_wave: 'assets/images/I_Declare_Bankruptcy.PNG?v=2',
+      bank_shorting: 'assets/images/Shorting.PNG?v=2',
+      bank_longing: 'assets/images/Longing.PNG?v=2'
     };
 
     const CARD_PREVIEW_CARDS = [
@@ -2485,7 +2579,7 @@
       ...NEST_EGG_REVEALS.map(card => ({
         ...card,
         desc: card.desc || card.summary,
-        imageUrl: `assets/images/${card.id.replace(/_([a-z])/g, (_, letter) => `-${letter}`).replace(/_egg$/, '-nest-egg')}.png`
+        imageUrl: cardImageUrl(card.id.replace(/_([a-z])/g, (_, letter) => `-${letter}`).replace(/_egg$/, '-nest-egg'))
       })),
       ...DRAW_CARDS.map(card => ({ ...card, imageUrl: DRAW_CARD_PREVIEW_IMAGES[card.id] || '' }))
     ].filter(card => card && card.name && card.desc);
@@ -2869,8 +2963,8 @@
 
       if (btnAI && btnLocal) {
         if (setupState.mode === 'ai') {
-          btnAI.className = 'p-5 rounded-2xl border-2 border-amber-500 bg-amber-500/10 text-left transition transform hover:-translate-y-0.5';
-          btnLocal.className = 'p-5 rounded-2xl border-2 border-slate-800 bg-slate-800/50 hover:border-slate-700 text-left transition transform hover:-translate-y-0.5';
+          btnAI.className = 'mode-tile sel-amber';
+          btnLocal.className = 'mode-tile';
           setupState.slots[0].isAI = false;
           setupState.slots[0].customName = false;
           if (/^Player\s+\d+$/i.test(setupState.slots[0].name)) {
@@ -2884,8 +2978,8 @@
             setupState.slots[i].name = persona.name;
           }
         } else {
-          btnLocal.className = 'p-5 rounded-2xl border-2 border-amber-500 bg-amber-500/10 text-left transition transform hover:-translate-y-0.5';
-          btnAI.className = 'p-5 rounded-2xl border-2 border-slate-800 bg-slate-800/50 hover:border-slate-700 text-left transition transform hover:-translate-y-0.5';
+          btnLocal.className = 'mode-tile sel-amber';
+          btnAI.className = 'mode-tile';
           for (let i = 0; i < setupState.slots.length; i++) {
             setupState.slots[i].isAI = false;
             setupState.slots[i].customName = false;
@@ -2908,11 +3002,11 @@
 
       if (btnStandard && btnRivals) {
         if (setupState.gameMode === 'rivals') {
-          btnRivals.className = 'p-5 rounded-2xl border-2 border-rose-500 bg-rose-500/10 text-left transition transform hover:-translate-y-0.5 flex flex-col justify-between';
-          btnStandard.className = 'p-5 rounded-2xl border-2 border-slate-800 bg-slate-800/50 hover:border-slate-700 text-left transition transform hover:-translate-y-0.5 flex flex-col justify-between';
+          btnRivals.className = 'mode-tile sel-rose';
+          btnStandard.className = 'mode-tile';
         } else {
-          btnStandard.className = 'p-5 rounded-2xl border-2 border-emerald-500 bg-emerald-500/10 text-left transition transform hover:-translate-y-0.5 flex flex-col justify-between';
-          btnRivals.className = 'p-5 rounded-2xl border-2 border-slate-800 bg-slate-800/50 hover:border-slate-700 text-left transition transform hover:-translate-y-0.5 flex flex-col justify-between';
+          btnStandard.className = 'mode-tile sel-emerald';
+          btnRivals.className = 'mode-tile';
         }
       }
 
@@ -3542,10 +3636,10 @@
       const scene = document.getElementById('tutorialCutscene');
       if (!scene) return;
       const steps = [
-        { caption: 'Allowance arrives. The new month begins.', status: '1 / 4 · Income is added before your turn.', cash: '$2,000', netWorth: '$2,750' },
-        { caption: 'Draw a card, use it, or hold a response card.', status: '2 / 4 · Resolve cards and discard to your hand limit.', cash: '$2,000', netWorth: '$2,750' },
-        { caption: 'Buy or sell whole shares, then lock your trades.', status: '3 / 4 · Cash rolls over; share prices are still in motion.', cash: '$1,950', netWorth: '$2,800' },
-        { caption: 'Four decks move the market. A new month begins.', status: '4 / 4 · Your portfolio is marked to the new prices.', cash: '$1,950', netWorth: '$2,860' }
+        { caption: 'Allowance arrives. The new month begins.', status: '1 / 4 · Income is added before your turn.', image: 'assets/tutorial/income-recap.jpg', imageAlt: 'Actual game turn recap showing monthly allowance credited to the player.' },
+        { caption: 'Draw a card, use it, or hold a response card.', status: '2 / 4 · Resolve cards and discard to your hand limit.', image: 'assets/tutorial/card-phase.jpg', imageAlt: 'Actual game card phase showing the player hand and discard-to-limit prompt.' },
+        { caption: 'Buy or sell whole shares, then lock your trades.', status: '3 / 4 · Cash rolls over; share prices are still in motion.', image: 'assets/tutorial/trading-desk.jpg', imageAlt: 'Actual game trading desk showing four assets, share prices, charts, and trade controls.' },
+        { caption: 'Four decks move the market. A new month begins.', status: '4 / 4 · Your portfolio is marked to the new prices.', image: 'assets/tutorial/market-analytics.jpg', imageAlt: 'Actual game market analytics after turn resolution, showing price movement for all four assets.' }
       ];
       const currentIndex = Math.max(0, Math.min(steps.length - 1, Number(step) || 0));
       const current = steps[currentIndex];
@@ -3553,13 +3647,16 @@
       const caption = document.getElementById('tutorialCutsceneCaption');
       const status = document.getElementById('tutorialCutsceneStatus');
       const counter = document.getElementById('tutorialStepCounter');
-      const cash = document.getElementById('tutorialMockCash');
-      const netWorth = document.getElementById('tutorialMockNetWorth');
+      const screenshot = document.getElementById('tutorialGameScreenshot');
+      const screenshotCaption = document.getElementById('tutorialScreenshotCaption');
       if (caption) caption.textContent = current.caption;
       if (status) status.textContent = current.status;
       if (counter) counter.textContent = `Step ${currentIndex + 1} of ${steps.length}`;
-      if (cash) cash.textContent = current.cash;
-      if (netWorth) netWorth.textContent = current.netWorth;
+      if (screenshot) {
+        screenshot.src = current.image;
+        screenshot.alt = current.imageAlt;
+      }
+      if (screenshotCaption) screenshotCaption.textContent = `Captured from a live game · 1440 × 900 · ${current.caption}`;
       document.querySelectorAll('[data-tutorial-dot]').forEach(dot => {
         const isCurrent = Number(dot.dataset.tutorialDot) === currentIndex;
         dot.classList.toggle('bg-amber-400', isCurrent);
@@ -7816,7 +7913,9 @@
         const slot = setupState.slots[i];
         const color = PLAYER_COLORS[i];
         const card = document.createElement('div');
-        card.className = 'p-2.5 rounded-xl bg-slate-950/90 border border-slate-800 flex flex-col gap-1.5';
+        card.className = 'seat-card p-2.5 flex flex-col gap-1.5';
+        card.style.setProperty('--seat-color', color);
+        card.style.setProperty('--seat-glow', color + '33');
 
         let personaControl = '';
         if (slot.isAI) {
@@ -7828,8 +7927,8 @@
 
         card.innerHTML = `
           <div class="flex items-center justify-between">
-            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-300">
-              <span class="w-2 h-2 rounded-full" style="background:${color}"></span> Seat ${i + 1}
+            <span class="inline-flex items-center gap-2 text-xs font-bold text-slate-300 font-serif tracking-wide">
+              <span class="seat-avatar">${slot.isAI ? '🤖' : '🧑‍💼'}</span> Seat ${i + 1}
             </span>
             ${slot.isAI ? '<span class="text-[9px] uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">AI</span>' : '<span class="text-[9px] uppercase px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400">Human</span>'}
           </div>

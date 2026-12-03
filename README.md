@@ -21,6 +21,8 @@ On later turns, review the turn recap before the card and trading phases. In Pas
 
 **Incognito Mode** lasts for the current month. At each remaining opponent's turn, pass the device to the incognito player for private trading, then pass it back. Trade details are omitted from public records; balances remain visible. Profits from private sales and gains on privately purchased shares are excluded from taxes, including after the card expires. Ordinary sales use public shares first; private sales use private shares first. Brokerage fees and deferred trades still apply.
 
+**Shorting** defers purchases until the next turn. Sale proceeds first repay outstanding Shorting purchases in order, and any remainder becomes cash. With **Longing**, sale proceeds are delayed and repay purchases when they arrive. Any remaining purchase balance is settled with cash and whole shares, then becomes debt.
+
 ## Run locally
 
 Serve the project directory with a local web server, for example:
