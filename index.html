@@ -6,7 +6,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Numbers Go Up - A Web Game on Market Volatility & Investment Strategy</title>
+  <title>Numbers Go Up: Stalk Syndicate</title>
 
   <!-- External Libraries & Typography -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -532,6 +532,59 @@
       min-height: 100%;
     }
 
+    .campaign-board-rail {
+      background:
+        radial-gradient(circle at 50% -40%, rgba(251, 191, 36, 0.22), transparent 48%),
+        linear-gradient(90deg, rgba(17, 38, 30, 0.98), rgba(7, 17, 13, 0.98));
+      box-shadow: inset 0 1px rgba(255, 255, 255, 0.06), 0 8px 28px rgba(0, 0, 0, 0.28);
+    }
+    .campaign-ante-pip {
+      width: 1.6rem;
+      height: 0.42rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(100, 116, 139, 0.6);
+      background: rgba(15, 23, 42, 0.85);
+      box-shadow: inset 0 1px rgba(255, 255, 255, 0.04);
+    }
+    .campaign-ante-pip.is-complete { background: #34d399; border-color: #6ee7b7; }
+    .campaign-ante-pip.is-current {
+      background: #f59e0b;
+      border-color: #fde68a;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.65);
+    }
+    .campaign-phase-step {
+      border: 1px solid rgba(71, 85, 105, 0.7);
+      background: rgba(2, 6, 23, 0.7);
+      color: #64748b;
+    }
+    .campaign-phase-step.is-active {
+      border-color: rgba(251, 191, 36, 0.7);
+      background: rgba(245, 158, 11, 0.12);
+      color: #fde68a;
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.08), 0 0 16px rgba(245, 158, 11, 0.12);
+    }
+    #cardDrawPhaseSection {
+      background:
+        radial-gradient(ellipse at 50% 90%, rgba(16, 185, 129, 0.12), transparent 55%),
+        linear-gradient(180deg, rgba(15, 35, 27, 0.96), rgba(5, 14, 11, 0.98));
+      border-color: rgba(180, 140, 50, 0.4);
+      box-shadow: inset 0 0 45px rgba(0, 0, 0, 0.32), 0 12px 28px rgba(0, 0, 0, 0.3);
+    }
+    #cardDrawPhaseHandPreview .hand-card:hover,
+    #cardDrawPhaseHandPreview .hand-card:focus-within {
+      transform: translateY(-18px) scale(1.025) !important;
+      box-shadow:
+        inset 0 0 0 1px #6d511d,
+        inset 0 0 0 3px rgba(255, 229, 153, 0.9),
+        0 0 0 2px rgba(251, 191, 36, 0.72),
+        0 18px 34px rgba(0, 0, 0, 0.55);
+    }
+    #campaignShopModal > div {
+      background:
+        radial-gradient(circle at 50% -15%, rgba(245, 158, 11, 0.18), transparent 42%),
+        linear-gradient(180deg, rgba(17, 37, 29, 0.99), rgba(6, 14, 11, 0.99));
+    }
+
     .hand-card {
       flex-shrink: 0;
       transform-origin: 50% 100%;
@@ -747,12 +800,12 @@
         </h1>
         <div class="menu-title-rule w-48 mx-auto mt-3"></div>
         <p class="text-slate-400 text-[clamp(0.75rem,1.7vw,0.925rem)] mt-2 max-w-[min(100%,34rem)] mx-auto">
-          A Web Game on Market Volatility &amp; Investment Strategy. Race to <span class="text-amber-400 font-mono font-bold">$100,000</span> or survive <span class="text-rose-400 font-mono font-bold">Business Rivals</span>.
+          A single-player market campaign. Out-invest Stalk Marketeer's goons, tune your volatility modifiers, and survive five antes to reach the final boss.
         </p>
 
         <div class="mt-[clamp(1.25rem,3.5vw,2rem)] flex flex-col gap-3 w-full max-w-[min(100%,24rem)] mx-auto">
           <button type="button" onclick="openGameModeSetup()" class="menu-btn menu-btn-primary w-full py-[clamp(0.75rem,2vw,1rem)] px-6 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-[clamp(0.8rem,1.8vw,0.95rem)] tracking-wide shadow-lg shadow-amber-500/20 transition transform active:scale-98 flex items-center justify-center gap-2">
-            <span>🎮 Select Game Mode</span>
+            <span>🎮 Begin Campaign</span>
           </button>
 
           <button type="button" onclick="toggleSettingsModal(true)" class="menu-btn w-full py-[clamp(0.65rem,1.8vw,0.875rem)] px-6 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-100 font-bold text-[clamp(0.8rem,1.8vw,0.95rem)] transition flex items-center justify-center gap-2">
@@ -767,9 +820,9 @@
         <div class="mt-[clamp(1.25rem,3.5vw,2rem)] pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-center gap-4 text-[clamp(0.65rem,1.4vw,0.75rem)] font-mono text-slate-500">
           <span>4 Risk Tiers</span>
           <span>•</span>
-          <span>2–8 Players / AI</span>
+          <span>Single Player</span>
           <span>•</span>
-          <span>50 Turns Max</span>
+          <span>5 Antes + Final Boss</span>
         </div>
       </div>
     </div>
@@ -790,11 +843,11 @@
             ← Back to Main Menu
           </button>
           <div class="flex flex-wrap items-center gap-1.5 text-[clamp(0.62rem,1.3vw,0.72rem)] font-mono">
-            <span id="stepBadge1" class="px-2.5 py-1 rounded-full bg-amber-500 text-slate-950 font-extrabold">1. Game Mode</span>
+            <span id="stepBadge1" class="hidden px-2.5 py-1 rounded-full bg-amber-500 text-slate-950 font-extrabold">1. Game Mode</span>
             <span class="text-slate-600">→</span>
-            <span id="stepBadge2" class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 font-bold">2. Roster</span>
+            <span id="stepBadge2" class="hidden px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 font-bold">2. Roster</span>
             <span class="text-slate-600">→</span>
-            <span id="stepBadge3" class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 font-bold">3. Players &amp; Names</span>
+            <span id="stepBadge3" class="px-2.5 py-1 rounded-full bg-amber-500 text-slate-950 font-extrabold">Campaign Setup</span>
           </div>
         </div>
 
@@ -862,16 +915,16 @@
         <div id="setupStepPlayers" class="hidden space-y-[clamp(0.65rem,1.8vw,1rem)] my-auto w-full">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>
-              <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400">Step 3 of 3</span>
-              <h2 class="menu-title font-serif text-[clamp(1.4rem,3.2vw,1.9rem)] font-extrabold">Players &amp; Trader Names</h2>
+              <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400">Single-player business campaign</span>
+              <h2 class="menu-title font-serif text-[clamp(1.4rem,3.2vw,1.9rem)] font-extrabold">Challenge the Stalk Syndicate</h2>
             </div>
             <div id="modeRulesSummaryBox" class="px-3 py-2 rounded-xl bg-slate-950/90 border border-slate-800 text-[11px] text-slate-300 max-w-[min(100%,28rem)]">
-              <div class="font-bold text-emerald-400 uppercase tracking-wider text-[10px]">Standard Mode Rules</div>
-              <div class="mt-0.5 text-slate-400">Start with <span class="text-white font-mono">$1,000</span> cash + <span class="text-emerald-400 font-mono">+$1,000/mo</span> allowance (1 turn = 1 month). First to <span class="text-amber-400 font-mono">$100,000</span> net worth wins (or highest at Month 24).</div>
+              <div class="font-bold text-rose-400 uppercase tracking-wider text-[10px]">Campaign Rules</div>
+              <div class="mt-0.5 text-slate-400">Draw a fixed <span class="text-white font-mono">5-card hand</span> each turn and beat each rival's net worth after 5 turns. Build your deck in the shop, then defeat <span class="text-rose-300 font-bold">Stalk Marketeer</span>.</div>
             </div>
           </div>
 
-          <div>
+          <div class="hidden">
             <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">How Many Players? (2–8)</label>
             <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5 w-full">
               <button type="button" onclick="setPlayerCount(2)" id="btnCount2" class="count-btn py-2 rounded-xl border border-slate-700 bg-slate-800/60 font-mono font-bold text-xs text-slate-300 hover:bg-slate-800 transition">2P</button>
@@ -886,15 +939,15 @@
 
           <!-- Dynamic Player Slots Container -->
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Enter Names &amp; AI Archetypes</label>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Enter Your Trader Name</label>
             <div id="playerConfigList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 max-h-[clamp(9rem,26dvh,16rem)] overflow-y-auto pr-1"></div>
           </div>
 
           <!-- Starting Assets Preview Strip -->
           <div id="setupStartingPreview" class="p-[clamp(0.6rem,1.5vw,0.85rem)] rounded-xl bg-felt-950/90 border border-emerald-900/50">
             <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 mb-2">
-              <span id="setupStartingLabel" class="font-semibold text-emerald-400 uppercase tracking-wider">Starting Bell ($1k Cash + $1k Turn 1 Allowance)</span>
-              <span id="setupGoalLabel">Goal: <strong class="text-amber-400 font-mono">$100,000</strong></span>
+              <span id="setupStartingLabel" class="font-semibold text-emerald-400 uppercase tracking-wider">Starting Bell ($1k Cash • $100 Turn Income)</span>
+              <span id="setupGoalLabel">Goal: <strong class="text-rose-400 font-mono">Defeat Stalk Marketeer</strong></span>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800">
@@ -922,7 +975,7 @@
 
           <div class="pt-1 flex justify-end">
             <button onclick="startNewGame()" class="menu-btn menu-btn-primary w-full sm:w-auto px-7 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-sm tracking-wide shadow-lg shadow-amber-500/20 transition transform active:scale-98 flex items-center justify-center gap-2">
-              <span>🔔 Ring Opening Bell &amp; Start Game</span>
+              <span>🔔 Enter Ante 1 &amp; Start Campaign</span>
             </button>
           </div>
         </div>
@@ -988,10 +1041,48 @@
         </div>
       </div>
 
+      <!-- Campaign roguelike ante board -->
+      <div id="campaignBoardRail" class="hidden campaign-board-rail border-t border-b border-amber-500/25 px-3 py-2.5 w-full">
+        <div class="max-w-[110rem] mx-auto grid grid-cols-1 md:grid-cols-[minmax(13rem,1fr)_auto_minmax(13rem,1fr)] items-center gap-2.5">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="h-11 w-11 shrink-0 rounded-xl bg-rose-950/70 border border-rose-500/45 flex items-center justify-center text-2xl shadow-inner">👁️</div>
+            <div class="min-w-0">
+              <div id="campaignBoardAnteLabel" class="text-[9px] font-extrabold uppercase tracking-[0.18em] text-rose-300">Ante 1</div>
+              <div id="campaignBoardRivalName" class="font-serif text-base font-extrabold text-white truncate">Pennywise Pete</div>
+              <div id="campaignBoardRivalCard" class="text-[10px] text-slate-400 truncate">Rival attack card ready</div>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-center gap-2">
+            <div id="campaignBoardPips" class="flex items-center gap-1.5"></div>
+            <div id="campaignBoardPhaseFlow" class="flex items-center gap-1 text-[9px] font-extrabold uppercase tracking-wide">
+              <span data-campaign-phase="cards" class="campaign-phase-step rounded-full px-2.5 py-1">1 Cards</span>
+              <span class="text-slate-700">→</span>
+              <span data-campaign-phase="trade" class="campaign-phase-step rounded-full px-2.5 py-1">2 Trade</span>
+              <span class="text-slate-700">→</span>
+              <span data-campaign-phase="market" class="campaign-phase-step rounded-full px-2.5 py-1">3 Market</span>
+              <span class="text-slate-700">→</span>
+              <span data-campaign-phase="rebalance" class="campaign-phase-step rounded-full px-2.5 py-1">4 Rebalance</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-start md:justify-end gap-2">
+            <div class="rounded-lg bg-slate-950/75 border border-slate-700 px-3 py-1.5 text-center">
+              <div class="text-[9px] uppercase tracking-widest text-slate-500">Target</div>
+              <div id="campaignBoardTarget" class="font-mono text-sm font-extrabold text-rose-300">$1,000.00</div>
+            </div>
+            <div class="rounded-lg bg-slate-950/75 border border-slate-700 px-3 py-1.5 text-center">
+              <div class="text-[9px] uppercase tracking-widest text-slate-500">Draw / Discard</div>
+              <div class="font-mono text-sm font-extrabold text-amber-300"><span id="campaignBoardDrawCount">0</span> / <span id="campaignBoardDiscardCount">0</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Section Navigation Tabs -->
       <nav id="topSectionTabsBar" class="bg-slate-900/95 border-t border-slate-800/90 px-2 py-1 flex items-center gap-1.5 overflow-x-auto w-full">
         <button id="topTab_trading" type="button" onclick="switchTopSectionTab('trading')" class="px-3 py-1 rounded-md text-[11px] font-extrabold bg-amber-500 text-slate-950 transition shrink-0">
-          📈 Player &amp; Trading Desk
+          🃏 Cards &amp; Trading
         </button>
         <button id="topTab_analytics" type="button" onclick="switchTopSectionTab('analytics')" class="px-3 py-1 rounded-md text-[11px] font-bold bg-slate-950 text-slate-300 hover:text-white border border-slate-800 transition shrink-0">
           📉 Market Analytics
@@ -1696,7 +1787,7 @@
         </div>
 
         <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-300">
-          <div class="rounded-lg border border-amber-500/20 bg-slate-950/70 p-3"><h3 class="font-bold text-amber-300">Win condition</h3><p class="mt-1">Standard: reach $100,000 net worth or lead after Month 24. Business Rivals: be the last solvent player.</p></div>
+        <div class="rounded-lg border border-amber-500/20 bg-slate-950/70 p-3"><h3 class="font-bold text-amber-300">Win condition</h3><p class="mt-1">Draw five cards per turn, use them to grow faster than the rival, and lead after each five-turn ante.</p></div>
           <div class="rounded-lg border border-emerald-500/20 bg-slate-950/70 p-3"><h3 class="font-bold text-emerald-300">Cards and trades</h3><p class="mt-1">Use playable cards in the card phase; keep reaction cards for prompts. Buy or sell whole shares, then lock trades to resolve the market.</p></div>
         </div>
         <div class="mt-5 flex flex-col-reverse sm:flex-row sm:justify-between gap-2">
@@ -1707,7 +1798,50 @@
     </div>
   </div>
 
-  <!-- 5.7 End-of-Game Victory & Standings Modal -->
+  <!-- 5.7 Campaign Ante Reward Modal -->
+  <div id="campaignShopModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-3">
+    <div class="w-full max-w-5xl max-h-[calc(100dvh-1.5rem)] overflow-y-auto bg-slate-900 border-2 border-emerald-400 rounded-2xl p-5 sm:p-6 shadow-2xl relative">
+      <div class="h-1.5 w-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 absolute top-0 left-0"></div>
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-300">Ante Card Market</div>
+          <h2 class="font-serif text-2xl sm:text-3xl font-extrabold text-white">The Campaign Shop</h2>
+          <p class="text-slate-300 text-xs sm:text-sm mt-1">Add one or more of three featured cards to your persistent five-card-per-turn draw deck.</p>
+        </div>
+        <div class="rounded-xl border border-amber-500/35 bg-amber-950/30 px-4 py-2 text-right">
+          <div class="text-[9px] uppercase tracking-widest text-slate-400">Available Cash</div>
+          <div id="campaignShopCash" class="font-mono text-lg font-extrabold text-amber-300">$0.00</div>
+        </div>
+        <div class="rounded-xl border border-rose-500/35 bg-rose-950/30 px-4 py-2 text-right">
+          <div class="text-[9px] uppercase tracking-widest text-slate-400">Next Ante Target</div>
+          <div id="campaignShopTarget" class="font-mono text-lg font-extrabold text-rose-300">$0.00</div>
+        </div>
+      </div>
+      <div id="campaignShopInventory" class="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-4">
+        <p id="campaignShopQueueText" class="text-[11px] text-slate-400">Your persistent deck will cycle through a draw pile and discard pile.</p>
+        <div class="flex flex-wrap justify-end gap-2">
+          <button id="campaignShopRefreshButton" type="button" onclick="refreshCampaignShop()" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-500/35 text-amber-200 font-extrabold text-xs">Refresh for $100</button>
+          <button type="button" onclick="closeCampaignShop()" class="menu-btn menu-btn-primary px-7 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-extrabold text-sm">Continue Campaign →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="campaignUpgradeModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-3">
+    <div class="w-full max-w-3xl max-h-[calc(100dvh-1.5rem)] overflow-y-auto bg-slate-900 border-2 border-amber-400 rounded-2xl p-5 sm:p-6 shadow-2xl relative">
+      <div class="h-1.5 w-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-400 absolute top-0 left-0"></div>
+      <div class="text-center">
+        <div class="text-4xl mb-2">🛠️</div>
+        <div id="campaignUpgradeBadge" class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/50 text-emerald-300 text-[10px] font-extrabold uppercase tracking-wider mb-1.5">Ante Cleared</div>
+        <h2 class="font-serif text-2xl sm:text-3xl font-extrabold text-white">Upgrade a Volatility Modifier</h2>
+        <p class="text-slate-300 text-xs sm:text-sm mt-1 max-w-xl mx-auto">Choose one tier. Its future market swings become 15% stronger in both directions for the rest of the campaign.</p>
+      </div>
+      <div id="campaignUpgradeChoices" class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- 5.8 End-of-Game Victory & Standings Modal -->
   <div id="victoryModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-3">
     <div class="w-full max-w-lg bg-slate-900 border-2 border-amber-400 rounded-2xl p-6 shadow-2xl text-center relative overflow-hidden">
       <div class="h-1.5 w-full bg-gradient-to-r from-emerald-400 via-amber-400 to-emerald-400 absolute top-0 left-0"></div>
@@ -1804,9 +1938,12 @@
       return gradualCurve[c] ?? 0.0;
     }
 
-    function createShuffledDeck() {
+    function createShuffledDeck(excludedCards = []) {
       const deck = [];
-      for (let c = 1; c <= 20; c++) deck.push(c);
+      const excluded = new Set(excludedCards);
+      for (let c = 1; c <= 20; c++) {
+        if (!excluded.has(c)) deck.push(c);
+      }
       for (let i = deck.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [deck[i], deck[j]] = [deck[j], deck[i]];
@@ -1815,14 +1952,22 @@
     }
 
     function drawFromOptionDeck(assetIdx) {
-      gameState.optionDecks[assetIdx] = createShuffledDeck();
+      const exclusions = gameState && gameState.gameMode === 'campaign' &&
+        gameState.campaign && Array.isArray(gameState.campaign.stockDeckExclusions)
+        ? gameState.campaign.stockDeckExclusions[assetIdx] || []
+        : [];
+      gameState.optionDecks[assetIdx] = createShuffledDeck(exclusions);
       return gameState.optionDecks[assetIdx].pop();
     }
 
     function reshuffleAllOptionDecks() {
       if (!gameState) return;
       for (let i = 0; i < 4; i++) {
-        gameState.optionDecks[i] = createShuffledDeck();
+        const exclusions = gameState.gameMode === 'campaign' &&
+          gameState.campaign && Array.isArray(gameState.campaign.stockDeckExclusions)
+          ? gameState.campaign.stockDeckExclusions[i] || []
+          : [];
+        gameState.optionDecks[i] = createShuffledDeck(exclusions);
       }
     }
 
@@ -2339,7 +2484,7 @@
         icon: '🏙️',
         imageUrl: 'assets/images/Lets_Go.PNG?v=2',
         artworkDesc: 'A skyscraper skyline within a bubble with a zigzagging upwards arrow and people celebrating in the bottom outside the bubble.',
-        desc: 'For the Turn, the price of chosen Stock will increase by 1% every time a Card is played.',
+        desc: 'Campaign: Play to bypass the 3-card play/discard action limit for the rest of the turn. Other modes retain the 1% stock pulse while this card is active.',
         rollMod: 0,
         isPlayerDrawOnly: true,
         pvpCardType: 'turn_stock_card_pulse',
@@ -2388,7 +2533,7 @@
         icon: '🌳',
         imageUrl: 'assets/images/Money_Tree.PNG?v=2',
         artworkDesc: 'A tree with dollar bills for leaves.',
-        desc: 'Use to gain +$100 monthly income. Then wager cash to try to double this income; odds are 25% plus half your wager as a share of monthly income.',
+        desc: 'Use to gain +$100 monthly income. Then wager cash to try to double this income; odds start at 25% and are capped at 75%.',
         rollMod: 0,
         isPlayerDrawOnly: true,
         investmentCardType: 'money_tree',
@@ -2479,7 +2624,7 @@
         icon: '📏',
         imageUrl: 'assets/images/Shorting.PNG?v=2',
         artworkDesc: 'A too-tall rider barred from a ride.',
-        desc: 'Choose a player. Their buys this turn are paid at the start of next turn; unpaid balances are covered with whole shares.',
+        desc: 'Choose a player. Their buys this turn are paid next turn. Campaign mode limits the credit line to 25% of net worth and adds a 2% financing fee; unpaid balances are covered with shares.',
         rollMod: 0,
         isPlayerDrawOnly: true,
         pvpCardType: 'shorting'
@@ -2626,6 +2771,114 @@
     ];
 
     const PLAYER_COLORS = ['#fbbf24', '#38bdf8', '#34d399', '#f472b6', '#a78bfa', '#fb923c', '#2dd4bf', '#f87171'];
+    const CAMPAIGN_TURNS_PER_ANTE = 5;
+    const CAMPAIGN_ANTES = [
+      { name: 'Pennywise Pete', title: 'The Discount Desperado', personaId: 'conservative', bonus: 0.02, icon: '🪙' },
+      { name: 'Mara Momentum', title: 'The Hype Merchant', personaId: 'momentum', bonus: 0.04, icon: '📢' },
+      { name: 'Index Ivy', title: 'The Portfolio Puppeteer', personaId: 'balanced', bonus: 0.06, icon: '🧵' },
+      { name: 'Crypto Cole', title: 'The Volatility Vandal', personaId: 'crypto', bonus: 0.08, icon: '⛓️' },
+      { name: 'Baron Buyout', title: 'The Boardroom Bruiser', personaId: 'growth', bonus: 0.10, icon: '🏢' },
+      { name: 'Stalk Marketeer', title: 'The Final Broker', personaId: 'quant', bonus: 0.15, icon: '👁️', finalBoss: true }
+    ];
+    const CAMPAIGN_SHOP_CARDS = [
+      {
+        id: 'campaign_volatility_wrench',
+        name: 'Volatility Wrench',
+        icon: '🔧',
+        desc: 'Choose one asset tier when played to permanently increase its campaign volatility modifier by 10%.',
+        isPlayerDrawOnly: true,
+        campaignCardType: 'volatility_upgrade',
+        shopCost: 900
+      },
+      {
+        id: 'campaign_liquid_capital',
+        name: 'Liquid Capital',
+        icon: '💼',
+        desc: 'Play for an immediate $2,750 cash injection.',
+        isPlayerDrawOnly: true,
+        campaignCardType: 'cash_grant',
+        cashBonusAmount: 2750,
+        shopCost: 800
+      },
+      {
+        id: 'campaign_portfolio_rebate',
+        name: 'Portfolio Rebate',
+        icon: '🧾',
+        desc: 'Play to receive cash equal to 12% of your current stock value (minimum $500).',
+        isPlayerDrawOnly: true,
+        campaignCardType: 'portfolio_rebate',
+        shopCost: 650
+      },
+      {
+        id: 'campaign_syndicate_dividend',
+        name: 'Syndicate Dividend',
+        icon: '🕴️',
+        desc: 'Adds +$450 income at the start of every turn while held.',
+        isPlayerDrawOnly: true,
+        gameIncomeDelta: 450,
+        campaignCardType: 'passive_income',
+        shopCost: 950
+      },
+      {
+        id: 'money_tree',
+        name: 'Money Tree',
+        icon: '🌳',
+        imageUrl: 'assets/images/Money_Tree.PNG?v=2',
+        desc: 'Use once to plant +$100 turn income while held. Once per turn, wager cash to try to double that bonus.',
+        isPlayerDrawOnly: true,
+        investmentCardType: 'money_tree',
+        moneyTreeIncome: 0,
+        shopCost: 750
+      },
+      {
+        id: 'campaign_deck_pruner',
+        name: 'Market Deck Pruner',
+        icon: '✂️',
+        desc: 'Play to remove one randomly selected card from each of the four stock draw decks for the current ante.',
+        isPlayerDrawOnly: true,
+        campaignCardType: 'stock_deck_prune',
+        pruneMode: 'any',
+        shopCost: 700
+      },
+      {
+        id: 'campaign_downside_pruner',
+        name: 'Downside Deck Pruner',
+        icon: '🪓',
+        desc: 'Play to remove one random negative card (#1–#10) from each stock draw deck for the current ante.',
+        isPlayerDrawOnly: true,
+        campaignCardType: 'stock_deck_prune',
+        pruneMode: 'negative',
+        shopCost: 850
+      },
+      {
+        id: 'lets_go_rally',
+        name: "Let's Go!!!",
+        icon: '🏙️',
+        imageUrl: 'assets/images/Lets_Go.PNG?v=2',
+        desc: 'Play to bypass the 3-card action limit for the rest of this turn.',
+        isPlayerDrawOnly: true,
+        campaignCardType: 'unlimited_card_actions',
+        shopCost: 800
+      }
+    ];
+    const CAMPAIGN_STARTER_DECK = [
+      'tip_money', 'tip_money', 'tip_money', 'prize_money',
+      'tax_refund', 'bonds_0', 'lousy_diet', 'hand_me_downs',
+      'walking_to_work', 'shorting'
+    ];
+    const CAMPAIGN_HAND_SIZE = 5;
+    const CAMPAIGN_BOSS_ATTACKS = [
+      { name: 'Hostile Withdrawal', icon: '🏧', desc: 'The rival drains 10% of your cash, transferring at least $250 when possible.' },
+      { name: 'Trading Halt', icon: '⛔', desc: 'You cannot buy or sell shares on your next turn.' },
+      { name: 'Audit Ambush', icon: '🧾', desc: 'The rival seizes a fixed cash penalty and adds it to their treasury.' },
+      { name: 'Bad Press', icon: '📰', desc: 'Your monthly income permanently loses $200 for the campaign.' },
+      { name: 'Asset Seizure', icon: '📦', desc: 'The rival takes one of your shares, prioritizing your largest position.' }
+    ];
+    const CAMPAIGN_BOSS_MARKET_CARDS = [
+      { name: 'Coordinated Pump', icon: '🚀', target: 'favorite', rate: 0.04, desc: 'Pump a preferred holding immediately before the market draw.' },
+      { name: 'Targeted Short Report', icon: '🧨', target: 'human', rate: -0.05, desc: 'Dump the stock most heavily owned by the player.' },
+      { name: 'Insider Rotation', icon: '🔀', target: 'rotation', rate: 0.025, desc: 'Buy into an underpriced momentum asset and nudge it higher.' }
+    ];
 
     /* ----------------------------------------------------------------------- */
     /* 6.3 PLAYER DRAW DECK BUILDER & PASSIVE INCOME HELPERS                   */
@@ -2868,7 +3121,7 @@
     }
 
     function getMonthlyAllowanceForTurn(turnNum, player = null) {
-      const baseAllowance = 1000;
+      const baseAllowance = gameState && gameState.gameMode === 'campaign' ? 100 : 1000;
       const modifier = player ? (Number(player.gameIncomeModifier) || 0) : 0;
       const moneyTreeIncome = Array.isArray(player && player.hand)
         ? player.hand.reduce((sum, card) => sum + (Number(card && card.moneyTreeIncome) || 0), 0)
@@ -2880,10 +3133,10 @@
     /* 6.4 GLOBAL STATE, SETUP WIZARD & VIEW NAVIGATION                        */
     /* ----------------------------------------------------------------------- */
     let setupState = {
-      step: 1,
+      step: 3,
       mode: 'ai',
-      gameMode: 'standard',
-      playerCount: 4,
+      gameMode: 'campaign',
+      playerCount: 2,
       slots: [
         { name: 'You (Wall St. Wolf)', isAI: false, personaId: 'balanced' },
         { name: 'Arthur Pendelton', isAI: true, personaId: 'conservative' },
@@ -2932,6 +3185,12 @@
       if (b1) b1.className = setupState.step === 1 ? activePill : (setupState.step > 1 ? donePill : idlePill);
       if (b2) b2.className = setupState.step === 2 ? activePill : (setupState.step > 2 ? donePill : idlePill);
       if (b3) b3.className = setupState.step === 3 ? activePill : idlePill;
+      if (setupState.gameMode === 'campaign') {
+        if (b1) b1.classList.add('hidden');
+        if (b2) b2.classList.add('hidden');
+        if (b3) b3.textContent = 'Campaign Setup';
+        if (backBtn) backBtn.textContent = '← Back to Main Menu';
+      }
 
       if (setupState.step === 3 && typeof renderSetupPlayers === 'function') {
         renderSetupPlayers();
@@ -2939,6 +3198,10 @@
     }
 
     function handleSetupBack() {
+      if (setupState.gameMode === 'campaign') {
+        returnToMainMenu();
+        return;
+      }
       if (setupState.step > 1) {
         setSetupStep(setupState.step - 1);
       } else {
@@ -3514,6 +3777,8 @@
     function confirmResetModal() { resetToSetup(); }
     function resetToSetup() {
       document.getElementById('victoryModal').classList.add('hidden');
+      document.getElementById('campaignUpgradeModal').classList.add('hidden');
+      document.getElementById('campaignShopModal').classList.add('hidden');
       document.getElementById('gameScreen').classList.add('hidden');
       document.getElementById('mainMenuScreen').classList.remove('hidden');
       document.getElementById('setupScreen').classList.add('hidden');
@@ -3572,7 +3837,13 @@
       document.getElementById('setupScreen').classList.remove('hidden');
       document.body.dataset.showCardMarquee = 'true';
       document.body.dataset.cardScrollContext = 'setup';
-      setSetupStep(1);
+      setupState.mode = 'ai';
+      setupState.gameMode = 'campaign';
+      setupState.playerCount = 2;
+      setupState.slots[0].isAI = false;
+      setupState.slots[1].isAI = true;
+      setSetupStep(3);
+      renderSetupPlayers();
     }
 
     function returnToMainMenu() {
@@ -3604,13 +3875,13 @@
     /* 6.7 GAME INITIALIZATION, PORTFOLIO VALUATION & TURN START PHASE         */
     /* ----------------------------------------------------------------------- */
     function startNewGame() {
-      assignRandomAINamesForNewGame();
+      setupState.mode = 'ai';
+      setupState.gameMode = 'campaign';
+      setupState.playerCount = 2;
+      setupState.slots[0].isAI = false;
+      setupState.slots[1].isAI = true;
       renderSetupPlayers();
-      renderGameStoryRoster();
-      showGameExperienceQuestion();
-      const modal = document.getElementById('gameExperienceModal');
-      if (modal) modal.classList.remove('hidden');
-      document.body.dataset.showCardMarquee = 'false';
+      launchNewGame();
     }
 
     function assignRandomAINamesForNewGame() {
@@ -3819,15 +4090,19 @@
       const experienceModal = document.getElementById('gameExperienceModal');
       if (experienceModal) experienceModal.classList.add('hidden');
       const isRivals = setupState.gameMode === 'rivals';
+      const isCampaign = setupState.gameMode === 'campaign';
       const players = [];
       const startPrices = ASSETS.map(a => a.startingPrice);
+      const campaignAnte = isCampaign ? CAMPAIGN_ANTES[0] : null;
 
       for (let i = 0; i < setupState.playerCount; i++) {
         const slot = setupState.slots[i];
-        const cleanName = (slot.name || '').trim() || `Player ${i + 1}`;
-        const persona = AI_PERSONAS.find(p => p.id === slot.personaId) || AI_PERSONAS[0];
+        const cleanName = isCampaign && i === 1
+          ? campaignAnte.name
+          : ((slot.name || '').trim() || `Player ${i + 1}`);
+        const persona = AI_PERSONAS.find(p => p.id === (isCampaign && i === 1 ? campaignAnte.personaId : slot.personaId)) || AI_PERSONAS[0];
 
-        const initCash = isRivals ? 100000.00 : 1000.00;
+        const initCash = isCampaign ? 1000.00 : (isRivals ? 100000.00 : 1000.00);
         const initShares = [0, 0, 0, 0];
         const initCostBasis = [0, 0, 0, 0];
         const initialNW = Number((initCash + initShares.reduce((sum, q, idx) => sum + q * startPrices[idx], 0)).toFixed(2));
@@ -3875,9 +4150,9 @@
       }
 
       gameState = {
-        gameMode: isRivals ? 'rivals' : 'standard',
+        gameMode: isCampaign ? 'campaign' : (isRivals ? 'rivals' : 'standard'),
         turn: 1,
-        maxTurns: isRivals ? 999 : 24,
+        maxTurns: isCampaign ? CAMPAIGN_TURNS_PER_ANTE * CAMPAIGN_ANTES.length : (isRivals ? 999 : 24),
         activePlayerIndex: 0,
         turnPhase: 'card_draw',
         players,
@@ -3904,8 +4179,29 @@
         lastRollSummary: null,
         logs: [],
         gameOver: false,
-        winner: null
+        winner: null,
+        campaign: isCampaign ? {
+          anteIndex: 0,
+          modifiers: ASSETS.map(() => 1),
+          stockDeckExclusions: ASSETS.map(() => []),
+          awaitingUpgrade: false,
+          handSize: CAMPAIGN_HAND_SIZE,
+          lastBossCard: null,
+          lastBossMarketCard: null,
+          postMarketTrading: false,
+          pendingAnteSettlement: false,
+          pendingInitialShop: true,
+          shopPurchases: [],
+          shopInventoryIds: [],
+          shopRefreshCost: 100,
+          shopRefreshCount: 0
+        } : null
       };
+
+      if (isCampaign) {
+        initializeCampaignDeck(gameState.players[0], CAMPAIGN_STARTER_DECK);
+        initializeCampaignDeck(gameState.players[1], ['income_tax', 'sales_tax', 'shorting', 'tip_money', 'lets_go_rally', 'brokerage_fee']);
+      }
 
       document.getElementById('setupScreen').classList.add('hidden');
       document.getElementById('victoryModal').classList.add('hidden');
@@ -3914,14 +4210,329 @@
 
       if (!isMusicPlaying) {
         toggleBackgroundMusic();
-        addLog(`🔔 Opening Bell! All players start with $1,000 cash. 4 option decks shuffled.`, 'system');
       }
-      gameState.players.forEach(p => {
-        if (!p.eliminated) {
-          replenishPlayerHandToThree(p, 1);
-        }
-      });
+      addLog(isCampaign
+        ? `🔔 Campaign Bell! You face ${campaignAnte.name}. Clear this ante by leading after five turns.`
+        : `🔔 Opening Bell! All players start with ${formatMoney(isRivals ? 100000 : 1000)} cash. 4 option decks shuffled.`, 'system');
+      if (!isCampaign) {
+        gameState.players.forEach(p => {
+          if (!p.eliminated) replenishPlayerHandToThree(p, 1);
+        });
+      }
+      if (isCampaign) {
+        renderAll();
+        openCampaignShop();
+        return;
+      }
       beginTurnStartPhase(true);
+    }
+
+    function getCampaignAnte() {
+      if (!gameState || gameState.gameMode !== 'campaign' || !gameState.campaign) return null;
+      return CAMPAIGN_ANTES[gameState.campaign.anteIndex] || CAMPAIGN_ANTES[CAMPAIGN_ANTES.length - 1];
+    }
+
+    function getCampaignVolatilityModifier(assetIndex) {
+      if (!gameState || gameState.gameMode !== 'campaign' || !gameState.campaign) return 1;
+      return Number(gameState.campaign.modifiers[assetIndex]) || 1;
+    }
+
+    function shuffleCampaignCards(cards) {
+      for (let index = cards.length - 1; index > 0; index--) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [cards[index], cards[randomIndex]] = [cards[randomIndex], cards[index]];
+      }
+      return cards;
+    }
+
+    function createCampaignDeckCard(template) {
+      return {
+        ...template,
+        uid: `campaign_${gameState.turn}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
+      };
+    }
+
+    function initializeCampaignDeck(player, cardIds) {
+      if (!player) return;
+      const cards = cardIds.map(id => playercarddeck.find(template => template.id === id))
+        .filter(Boolean)
+        .map(createCampaignDeckCard);
+      player.campaignDeck = shuffleCampaignCards(cards);
+      player.campaignDiscard = [];
+      player.hand = [];
+      player.tradingHaltTurn = null;
+    }
+
+    function dealCampaignHand(player) {
+      if (!player || gameState.gameMode !== 'campaign') return;
+      player.campaignDeck = Array.isArray(player.campaignDeck) ? player.campaignDeck : [];
+      player.campaignDiscard = Array.isArray(player.campaignDiscard) ? player.campaignDiscard : [];
+      player.campaignDiscard.push(...(Array.isArray(player.hand) ? player.hand.filter(card => card && !card.isPlaceholder) : []));
+      player.hand = [];
+      const targetSize = gameState.campaign.handSize || CAMPAIGN_HAND_SIZE;
+      player.cardActionsUsed = 0;
+      player.cardActionLimitBrokeTurn = null;
+
+      while (player.hand.length < targetSize) {
+        if (player.campaignDeck.length === 0) {
+          if (player.campaignDiscard.length === 0) break;
+          player.campaignDeck = shuffleCampaignCards(player.campaignDiscard.splice(0));
+        }
+        const card = player.campaignDeck.pop();
+        if (card) player.hand.push({ ...card, uid: `campaign_hand_${gameState.turn}_${player.id}_${Math.random().toString(36).slice(2, 7)}` });
+      }
+      player.lastMandatoryDrawTurn = gameState.turn;
+      addLog(`🃏 ${player.name} drew a ${player.hand.length}-card campaign hand.`, 'info');
+    }
+
+    function getCampaignShopItems() {
+      if (!gameState || gameState.gameMode !== 'campaign') return [];
+      const anteScale = 1 + (gameState.campaign.anteIndex * 0.12);
+      const cards = CAMPAIGN_SHOP_CARDS.map(template => ({
+        id: `card_${template.id}`,
+        kind: 'card',
+        template,
+        name: template.name,
+        icon: template.icon,
+        desc: `${template.desc} Added permanently to your draw deck.`,
+        cost: Math.round(template.shopCost * anteScale)
+      }));
+      if (!Array.isArray(gameState.campaign.shopInventoryIds) || gameState.campaign.shopInventoryIds.length === 0) {
+        gameState.campaign.shopInventoryIds = shuffleCampaignCards(cards.map(item => item.id)).slice(0, 3);
+      }
+      return gameState.campaign.shopInventoryIds
+        .map(id => cards.find(item => item.id === id))
+        .filter(Boolean);
+    }
+
+    function openCampaignShop() {
+      if (!gameState || gameState.gameMode !== 'campaign') return;
+      gameState.campaign.shopTurn = gameState.turn;
+      gameState.campaign.shopPurchases = [];
+      gameState.campaign.shopInventoryIds = [];
+      const modal = document.getElementById('campaignShopModal');
+      renderCampaignShop();
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function renderCampaignShop() {
+      if (!gameState || gameState.gameMode !== 'campaign') return;
+      const human = gameState.players[0];
+      const inventory = document.getElementById('campaignShopInventory');
+      const cash = document.getElementById('campaignShopCash');
+      const target = document.getElementById('campaignShopTarget');
+      const queue = document.getElementById('campaignShopQueueText');
+      const refreshButton = document.getElementById('campaignShopRefreshButton');
+      const purchased = new Set(gameState.campaign.shopPurchases || []);
+      if (cash) cash.textContent = formatMoney(human.cash);
+      if (target) target.textContent = formatMoney(calculateNetWorth(gameState.players[1]));
+      if (refreshButton) {
+        const refreshCost = gameState.campaign.shopRefreshCost;
+        refreshButton.textContent = `Refresh for ${formatMoney(refreshCost)}`;
+        refreshButton.disabled = human.cash < refreshCost;
+        refreshButton.classList.toggle('opacity-50', human.cash < refreshCost);
+        refreshButton.classList.toggle('cursor-not-allowed', human.cash < refreshCost);
+      }
+      if (inventory) {
+        inventory.innerHTML = getCampaignShopItems().map(item => {
+          const isPurchased = purchased.has(item.id);
+          const canAfford = human.cash >= item.cost;
+          const currentModifier = item.kind === 'modifier'
+            ? `${(getCampaignVolatilityModifier(item.assetIndex) * 100).toFixed(0)}% → ${((getCampaignVolatilityModifier(item.assetIndex) + 0.1) * 100).toFixed(0)}%`
+            : 'Permanent deck card';
+          return `
+            <div class="rounded-xl border ${isPurchased ? 'border-emerald-500/50 bg-emerald-950/20' : 'border-slate-700 bg-slate-950/80'} p-4 flex flex-col">
+              <div class="flex items-start justify-between gap-2">
+                <span class="text-2xl">${item.icon}</span>
+                <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 font-mono text-[10px] text-amber-300">${formatMoney(item.cost)}</span>
+              </div>
+              <h3 class="mt-2 font-extrabold text-white">${item.name}</h3>
+              <p class="mt-1 flex-1 text-[11px] leading-relaxed text-slate-400">${item.desc}</p>
+              <div class="mt-3 font-mono text-[10px] font-bold ${item.kind === 'modifier' ? 'text-amber-300' : 'text-emerald-300'}">${currentModifier}</div>
+              <button type="button" onclick="purchaseCampaignShopItem('${item.id}')" ${isPurchased || !canAfford ? 'disabled' : ''} class="mt-3 py-2 rounded-lg ${isPurchased ? 'bg-emerald-700/50 text-emerald-200' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'} disabled:opacity-50 disabled:cursor-not-allowed font-extrabold text-xs">
+                ${isPurchased ? 'Purchased' : (canAfford ? 'Buy' : 'Need More Cash')}
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+      const deckCount = human.campaignDeck.length + human.campaignDiscard.length + human.hand.length;
+      if (queue) queue.textContent = `Your persistent deck contains ${deckCount} cards. Shop cards are shuffled in immediately.`;
+    }
+
+    function refreshCampaignShop() {
+      if (!gameState || gameState.gameMode !== 'campaign' || !gameState.campaign) return;
+      const human = gameState.players[0];
+      const cost = gameState.campaign.shopRefreshCost;
+      if (human.cash < cost) return;
+      human.cash = Number((human.cash - cost).toFixed(2));
+      gameState.campaign.shopRefreshCount += 1;
+      gameState.campaign.shopRefreshCost = 100 * (gameState.campaign.shopRefreshCount + 1);
+      gameState.campaign.shopInventoryIds = [];
+      gameState.campaign.shopPurchases = [];
+      addLog(`🔄 ${human.name} refreshed the shop for ${formatMoney(cost)}. The next refresh costs ${formatMoney(gameState.campaign.shopRefreshCost)}.`, 'info');
+      renderCampaignShop();
+      renderAll();
+    }
+
+    function purchaseCampaignShopItem(itemId) {
+      if (!gameState || gameState.gameMode !== 'campaign' || !gameState.campaign) return;
+      const human = gameState.players[0];
+      const item = getCampaignShopItems().find(candidate => candidate.id === itemId);
+      const purchases = gameState.campaign.shopPurchases || [];
+      if (!item || purchases.includes(itemId) || human.cash < item.cost) return;
+      human.cash = Number((human.cash - item.cost).toFixed(2));
+      purchases.push(itemId);
+      if (item.kind === 'modifier') {
+        gameState.campaign.modifiers[item.assetIndex] = Number((gameState.campaign.modifiers[item.assetIndex] + 0.1).toFixed(2));
+        addLog(`🛠️ ${human.name} bought a ${item.name}; volatility is now ${(getCampaignVolatilityModifier(item.assetIndex) * 100).toFixed(0)}%.`, 'success');
+      } else {
+        human.campaignDeck.push(createCampaignDeckCard(item.template));
+        shuffleCampaignCards(human.campaignDeck);
+        addLog(`🃏 ${human.name} added ${item.name} to their campaign deck.`, 'success');
+      }
+      gameState.campaign.shopPurchases = purchases;
+      renderCampaignShop();
+      renderAll();
+    }
+
+    function closeCampaignShop() {
+      if (!gameState || gameState.gameMode !== 'campaign' || gameState.gameOver) return;
+      const modal = document.getElementById('campaignShopModal');
+      if (modal) modal.classList.add('hidden');
+      gameState.campaign.postMarketTrading = false;
+      if (gameState.campaign.pendingInitialShop) {
+        gameState.campaign.pendingInitialShop = false;
+        beginTurnStartPhase(true);
+        return;
+      }
+      beginTurnStartPhase(false);
+    }
+
+    function resetCampaignRival(anteIndex) {
+      const rival = gameState.players[1];
+      const human = gameState.players[0];
+      const ante = CAMPAIGN_ANTES[anteIndex];
+      if (!rival || !human || !ante) return;
+      const persona = AI_PERSONAS.find(item => item.id === ante.personaId) || AI_PERSONAS[0];
+      const startingWorth = Number(Math.max(1000, calculateNetWorth(human) * (1 + ante.bonus)).toFixed(2));
+      Object.assign(rival, {
+        name: ante.name,
+        persona,
+        cash: startingWorth,
+        shares: [0, 0, 0, 0],
+        costBasis: [0, 0, 0, 0],
+        secretShares: [0, 0, 0, 0],
+        secretCostBasis: [0, 0, 0, 0],
+        hand: [],
+        stolenCardNotices: [],
+        deferredBuys: [],
+        deferredSales: [],
+        currentTurnTradeOrders: [],
+        shortingTurn: -1,
+        longingTurn: -1,
+        lastMandatoryDrawTurn: null,
+        gameIncomeModifier: 0,
+        hasTaxFeePass: false,
+        pendingDoofusNextTurn: false,
+        lastCompletedTurn: gameState.turn,
+        dayOffSkipTurn: null,
+        dayOffProtected: false,
+        incognitoTurn: null,
+        lastTurnIncome: 0,
+        currentTurnIncome: 0,
+        lastTurnStockGains: 0,
+        currentTurnStockGains: 0,
+        lastTurnRoiGain: 0,
+        unpaidTaxBalance: 0,
+        brokerageSaleEarningsThisTurn: 0,
+        lastTurnBrokerageSaleEarnings: 0,
+        turnRecapData: { cardsAgainst: [], pvpProfits: [], extraIncome: [] },
+        turnProfitHistory: [],
+        netWorthHistory: [startingWorth],
+        eliminated: false
+      });
+      initializeCampaignDeck(rival, ['income_tax', 'sales_tax', 'shorting', 'tip_money', 'lets_go_rally', 'brokerage_fee']);
+    }
+
+    function openCampaignUpgradeModal() {
+      const anteIndex = gameState.campaign.anteIndex;
+      const ante = CAMPAIGN_ANTES[anteIndex];
+      const modal = document.getElementById('campaignUpgradeModal');
+      const badge = document.getElementById('campaignUpgradeBadge');
+      const choices = document.getElementById('campaignUpgradeChoices');
+      if (!modal || !choices) return;
+      if (badge) badge.textContent = `Ante ${anteIndex + 1} Cleared • ${ante.name} Defeated`;
+      choices.innerHTML = ASSETS.map((asset, index) => {
+        const current = getCampaignVolatilityModifier(index);
+        const next = Number((current + 0.15).toFixed(2));
+        return `
+          <button type="button" onclick="selectCampaignUpgrade(${index})" class="mode-tile text-center hover:border-amber-400">
+            <span class="mode-tile-icon mx-auto">${index === 0 ? '🛡️' : index === 1 ? '📊' : index === 2 ? '🏙️' : '⚡'}</span>
+            <span class="font-extrabold text-white">${asset.name}</span>
+            <span class="mt-1 text-xs text-slate-400">${asset.riskLabel}</span>
+            <span class="mt-3 font-mono font-extrabold text-amber-300">${(current * 100).toFixed(0)}% → ${(next * 100).toFixed(0)}%</span>
+            <span class="mt-1 text-[10px] text-slate-500">Permanent campaign modifier</span>
+          </button>
+        `;
+      }).join('');
+      modal.classList.remove('hidden');
+    }
+
+    function liquidateCampaignPortfolio(player) {
+      if (!player || !gameState) return 0;
+      const proceeds = player.shares.reduce((total, quantity, assetIndex) =>
+        total + (Math.max(0, Number(quantity) || 0) * (Number(gameState.prices[assetIndex]) || 0)), 0);
+      if (proceeds > 0) {
+        player.cash = Number((player.cash + proceeds).toFixed(2));
+      }
+      player.shares = [0, 0, 0, 0];
+      player.costBasis = [0, 0, 0, 0];
+      player.secretShares = [0, 0, 0, 0];
+      player.secretCostBasis = [0, 0, 0, 0];
+      addLog(`💵 Between antes, ${player.name} automatically liquidated all shares for ${formatMoney(proceeds)}.`, 'success');
+      return Number(proceeds.toFixed(2));
+    }
+
+    function selectCampaignUpgrade(assetIndex) {
+      if (!gameState || gameState.gameMode !== 'campaign' || !gameState.campaign.awaitingUpgrade) return;
+      const index = clamp(Number(assetIndex) || 0, 0, ASSETS.length - 1);
+      gameState.campaign.modifiers[index] = Number((gameState.campaign.modifiers[index] + 0.15).toFixed(2));
+      gameState.campaign.awaitingUpgrade = false;
+      gameState.campaign.anteIndex += 1;
+      gameState.turn += 1;
+      gameState.activePlayerIndex = 0;
+      gameState.turnPhase = getInitialTurnPhaseForTurn(gameState.turn);
+      gameState.stockFeeOwners = [null, null, null, null];
+      gameState.collusionContracts = [];
+      gameState.lawsuit = null;
+      liquidateCampaignPortfolio(gameState.players[0]);
+      resetCampaignRival(gameState.campaign.anteIndex);
+      gameState.campaign.stockDeckExclusions = ASSETS.map(() => []);
+      reshuffleAllOptionDecks();
+      document.getElementById('campaignUpgradeModal').classList.add('hidden');
+      const nextAnte = getCampaignAnte();
+      addLog(`📈 ${ASSETS[index].name} volatility upgraded to ${(getCampaignVolatilityModifier(index) * 100).toFixed(0)}%. ${nextAnte.icon} Ante ${gameState.campaign.anteIndex + 1}: ${nextAnte.name} enters.`, 'event');
+      openCampaignShop();
+    }
+
+    function resolveCampaignAnteEnd() {
+      const human = gameState.players[0];
+      const rival = gameState.players[1];
+      const ante = getCampaignAnte();
+      const humanWorth = calculateNetWorth(human);
+      const rivalWorth = calculateNetWorth(rival);
+      if (humanWorth <= rivalWorth) {
+        triggerGameOver(rival, `${rival.name} led ${formatMoney(rivalWorth)} to ${formatMoney(humanWorth)} after Ante ${gameState.campaign.anteIndex + 1}.`);
+        return;
+      }
+      if (ante.finalBoss) {
+        triggerGameOver(human, `Stalk Marketeer defeated! Campaign completed after ${gameState.turn} turns.`);
+        return;
+      }
+      gameState.campaign.awaitingUpgrade = true;
+      addLog(`🏆 Ante ${gameState.campaign.anteIndex + 1} cleared: ${human.name} beat ${rival.name}.`, 'success');
+      openCampaignUpgradeModal();
     }
 
     function calculateStockValue(player) {
@@ -4017,9 +4628,23 @@
       return Number((publicProceeds - soldBasis).toFixed(2));
     }
 
+    function repayDeferredShortingWithProceeds(player, proceeds) {
+      let available = Math.max(0, Number(proceeds) || 0);
+      if (available <= 0 || !Array.isArray(player && player.deferredBuys)) return available;
+      player.deferredBuys.forEach(order => {
+        if (available <= 0) return;
+        const amountDue = Math.max(0, Number(order.amountDue) || 0);
+        const payment = Math.min(amountDue, available);
+        if (payment <= 0) return;
+        order.amountDue = Number((amountDue - payment).toFixed(2));
+        available = Number((available - payment).toFixed(2));
+      });
+      return available;
+    }
+
     function getMoneyTreeDoubleOdds(wager, player) {
       const income = Math.max(1, getMonthlyAllowanceForTurn(gameState.turn, player));
-      return clamp(0.25 + 0.5 * (Math.max(0, Number(wager) || 0) / income), 0.25, 1);
+      return clamp(0.25 + 0.5 * (Math.max(0, Number(wager) || 0) / income), 0.25, 0.75);
     }
 
     function settleDeferredTradeOrders(player, turnNumber) {
@@ -4071,8 +4696,8 @@
           const feeRecipient = gameState.players[order.feeOwnerId];
           if (feeRecipient && !feeRecipient.eliminated && !feeRecipient.dayOffProtected) feeRecipient.cash = Number((feeRecipient.cash + Number(order.feeAmount)).toFixed(2));
         }
-        if (remaining > 0.01) addDebtCard(player, remaining, 'shorting');
-        if (!order.secret) addLog(`📏 ${player.name} settled a Shorting purchase at the start of Turn ${turnNumber}${remaining > 0.01 ? ` and received a ${formatMoney(remaining)} Debt Card` : ''}.`, remaining > 0.01 ? 'warning' : 'info');
+        if (remaining > 0) addDebtCard(player, remaining, 'shorting');
+        if (!order.secret) addLog(`📏 ${player.name} settled a Shorting purchase at the start of Turn ${turnNumber}${remaining > 0 ? ` and received a ${formatMoney(remaining)} Debt Card` : ''}.`, remaining > 0 ? 'warning' : 'info');
       });
       player.deferredBuys = pendingBuys;
     }
@@ -4117,7 +4742,8 @@
             const proceeds = Number((gross - feeAmount).toFixed(2));
             const taxableGain = getTaxableSaleGain(target, assetIdx, qty, proceeds);
             removeOwnedShares(target, assetIdx, qty);
-            target.cash = Number((target.cash + proceeds).toFixed(2));
+            const cashRemainder = repayDeferredShortingWithProceeds(target, proceeds);
+            target.cash = Number((target.cash + cashRemainder).toFixed(2));
             target.currentTurnStockGains = Number(((target.currentTurnStockGains || 0) + taxableGain).toFixed(2));
             if (feeAmount > 0 && gameState.players[feeOwnerId] && !gameState.players[feeOwnerId].eliminated && !gameState.players[feeOwnerId].dayOffProtected) {
               gameState.players[feeOwnerId].cash = Number((gameState.players[feeOwnerId].cash + feeAmount).toFixed(2));
@@ -4158,6 +4784,13 @@
       const t = gameState.turn;
       const isRivals = gameState.gameMode === 'rivals';
       gameState.activeDrawCard = null;
+      if (gameState.gameMode === 'campaign') {
+        gameState.campaign.lastBossCard = null;
+        gameState.campaign.lastBossMarketCard = null;
+        gameState.players.forEach(player => {
+          if (!player.eliminated) dealCampaignHand(player);
+        });
+      }
       gameState.incognitoPrompted = {};
       gameState.players.forEach(player => {
         player.currentTurnTradeOrders = [];
@@ -4177,7 +4810,8 @@
       } else {
         gameState.players.forEach(p => {
           if (p.eliminated) return;
-          const monthlyAllowance = getMonthlyAllowanceForTurn(t, p) - (p.sickTurn === t ? 1000 : 0);
+          const baseIncomeBlocked = gameState.gameMode === 'campaign' ? 100 : 1000;
+          const monthlyAllowance = getMonthlyAllowanceForTurn(t, p) - (p.sickTurn === t ? baseIncomeBlocked : 0);
           p.cash = Number((p.cash + monthlyAllowance).toFixed(2));
           p.currentTurnIncome = Number(((p.currentTurnIncome || 0) + monthlyAllowance).toFixed(2));
           recordTurnRecapEntry(p, 'extraIncome', p.sickTurn === t
@@ -4210,7 +4844,7 @@
       if (drawn.rollMod) {
         const modShiftPct = drawn.rollMod * 0.01;
         ASSETS.forEach((asset, idx) => {
-          immediatePriceDeltas[idx] += modShiftPct * asset.riskMultiplier;
+          immediatePriceDeltas[idx] += modShiftPct * asset.riskMultiplier * getCampaignVolatilityModifier(idx);
         });
       }
       if (drawn.techBoost) {
@@ -4400,10 +5034,31 @@
     }
 
     function getPlayerHandLimit(player) {
+      if (gameState && gameState.gameMode === 'campaign') {
+        return Number(gameState.campaign && gameState.campaign.handSize) || CAMPAIGN_HAND_SIZE;
+      }
       const drawBonus = Array.isArray(player && player.hand)
         ? player.hand.reduce((total, card) => total + Math.max(0, Number(card && card.extraDrawCards) || 0), 0)
         : 0;
       return 3 + drawBonus;
+    }
+
+    function hasUnlimitedCampaignCardActions(player) {
+      return Boolean(gameState && gameState.gameMode === 'campaign' &&
+        player && Number(player.cardActionLimitBrokeTurn) === gameState.turn);
+    }
+
+    function canUseCampaignCardAction(player, card = null) {
+      if (!gameState || gameState.gameMode !== 'campaign' || !player || player.isAI) return true;
+      if (hasUnlimitedCampaignCardActions(player)) return true;
+      if (card && card.id === 'lets_go_rally') return true;
+      return Number(player.cardActionsUsed) < 3;
+    }
+
+    function spendCampaignCardAction(player) {
+      if (!gameState || gameState.gameMode !== 'campaign' || !player || player.isAI) return;
+      if (hasUnlimitedCampaignCardActions(player)) return;
+      player.cardActionsUsed = Math.min(3, (Number(player.cardActionsUsed) || 0) + 1);
     }
 
     function playDayOffOnDraw(player, card) {
@@ -4532,6 +5187,11 @@
     }
 
     function openMoneyTreeWagerModal(player, card) {
+      if (Number(card && card.lastMoneyTreeWagerTurn) === gameState.turn) {
+        addLog(`🌳 ${player.name}'s Money Tree has already wagered this turn. It can wager again next turn.`, 'info');
+        openCardTargetModal('🌳 Money Tree Resting', 'This tree has already used its one wager for the turn. It can wager again next turn.', []);
+        return;
+      }
       const monthlyIncome = Math.max(1, getMonthlyAllowanceForTurn(gameState.turn, player));
       const maxWager = Math.max(0, Math.floor(player.cash));
       const wagers = [...new Set([
@@ -4554,20 +5214,22 @@
       });
       openCardTargetModal(
         '🌳 Money Tree • Double or Nothing',
-        `Monthly income is ${formatMoney(monthlyIncome)}. A successful wager returns 2× its stake and doubles this card’s income bonus.`,
+        `One wager is available this turn. Monthly income is ${formatMoney(monthlyIncome)}. A successful wager returns 2× its stake and doubles this card’s income bonus.`,
         options
       );
     }
 
     function resolveMoneyTreeWager(player, card, wager, shouldRender = true) {
+      if (Number(card && card.lastMoneyTreeWagerTurn) === gameState.turn) return;
       const amount = Math.min(Math.max(0, Number(wager) || 0), Math.max(0, player.cash));
       if (amount <= 0) return;
+      card.lastMoneyTreeWagerTurn = gameState.turn;
       const odds = getMoneyTreeDoubleOdds(amount, player);
       player.cash = Number((player.cash - amount).toFixed(2));
       if (Math.random() < odds) {
         player.cash = Number((player.cash + amount * 2).toFixed(2));
         card.moneyTreeIncome = Number(((Number(card.moneyTreeIncome) || 100) * 2).toFixed(2));
-        card.desc = `Adds +${formatMoney(card.moneyTreeIncome)} monthly income while held. Use to wager and try to double it again.`;
+        card.desc = `Adds +${formatMoney(card.moneyTreeIncome)} monthly income while held. One wager is available per turn.`;
         recordTurnRecapEntry(player, 'extraIncome', `Money Tree wager won: +${formatMoney(amount)} net; income bonus doubled to ${formatMoney(card.moneyTreeIncome)}/month.`);
         addLog(`🌳 ${player.name} won a Money Tree wager (${(odds * 100).toFixed(0)}% odds); the tree now adds ${formatMoney(card.moneyTreeIncome)}/month.`, 'success');
       } else {
@@ -4632,7 +5294,12 @@
       if (card && !card.isPlaceholder && !player.isAI && activePlayer === player) {
         animateHandCardDissolve(card.uid);
       }
-      return player.hand.splice(index, 1)[0];
+      const removed = player.hand.splice(index, 1)[0];
+      if (gameState && gameState.gameMode === 'campaign' && removed && !removed.isGeneratedOnly) {
+        player.campaignDiscard = Array.isArray(player.campaignDiscard) ? player.campaignDiscard : [];
+        player.campaignDiscard.push(removed);
+      }
+      return removed;
     }
 
     function consumeTaxOrFeeImmunity(player) {
@@ -5171,6 +5838,77 @@
       if (idx === -1) return;
       const card = player.hand[idx];
 
+      if (!canUseCampaignCardAction(player, card)) {
+        addLog(`⛔ ${player.name} has used all 3 card actions this turn.`, 'warning');
+        openCardTargetModal('⛔ Card Action Limit', 'You have already played or discarded 3 cards this turn. Let’s Go!!! can bypass this limit.', []);
+        renderAll();
+        return;
+      }
+      spendCampaignCardAction(player);
+      if (gameState.gameMode === 'campaign' && card.id === 'lets_go_rally') {
+        closeCardActionModal();
+        removeHandCardWithAnimation(player, idx);
+        player.cardActionLimitBrokeTurn = gameState.turn;
+        addLog(`🏙️ ${player.name} played Let’s Go!!! and can play or discard cards without the 3-action limit for the rest of this turn.`, 'event');
+        renderAll();
+        return;
+      }
+      if (card.campaignCardType === 'stock_deck_prune') {
+        const excluded = gameState.campaign.stockDeckExclusions;
+        const removedSummary = [];
+        ASSETS.forEach((asset, assetIndex) => {
+          const current = new Set(excluded[assetIndex] || []);
+          const candidates = Array.from({ length: 20 }, (_, index) => index + 1)
+            .filter(value => !current.has(value) && (card.pruneMode !== 'negative' || value <= 10));
+          if (candidates.length === 0) return;
+          const removedCard = candidates[Math.floor(Math.random() * candidates.length)];
+          excluded[assetIndex] = [...current, removedCard];
+          removedSummary.push(`${asset.name} #${removedCard}`);
+        });
+        removeHandCardWithAnimation(player, idx);
+        reshuffleAllOptionDecks();
+        addLog(`✂️ ${player.name} played ${card.name}: removed ${removedSummary.join(', ')} from this ante's stock decks.`, 'success');
+        renderAll();
+        return;
+      }
+      if (card.campaignCardType === 'volatility_upgrade') {
+        const options = ASSETS.map((asset, assetIndex) => ({
+          label: `${asset.name} (${(getCampaignVolatilityModifier(assetIndex) * 100).toFixed(0)}% → ${((getCampaignVolatilityModifier(assetIndex) + 0.1) * 100).toFixed(0)}%)`,
+          onClick: () => {
+            closeCardActionModal();
+            const currentIndex = player.hand.findIndex(held => held && held.uid === uid);
+            if (currentIndex !== -1) removeHandCardWithAnimation(player, currentIndex);
+            gameState.campaign.modifiers[assetIndex] = Number((gameState.campaign.modifiers[assetIndex] + 0.1).toFixed(2));
+            addLog(`🔧 ${player.name} tuned ${asset.name}; campaign volatility is now ${(getCampaignVolatilityModifier(assetIndex) * 100).toFixed(0)}%.`, 'success');
+            renderAll();
+          }
+        }));
+        openCardTargetModal('🔧 Tune a Volatility Modifier', 'Choose the market tier to permanently upgrade by 10%.', options);
+        return;
+      }
+      if (card.campaignCardType === 'cash_grant') {
+        const amount = Math.max(0, Number(card.cashBonusAmount) || 0);
+        removeHandCardWithAnimation(player, idx);
+        player.cash = Number((player.cash + amount).toFixed(2));
+        player.currentTurnIncome = Number(((player.currentTurnIncome || 0) + amount).toFixed(2));
+        recordTurnRecapEntry(player, 'extraIncome', `${card.name}: +${formatMoney(amount)}`);
+        addLog(`💼 ${player.name} played ${card.name} for +${formatMoney(amount)} cash.`, 'success');
+        playKaChingSound();
+        renderAll();
+        return;
+      }
+      if (card.campaignCardType === 'portfolio_rebate') {
+        const rebate = Number(Math.max(500, calculateStockValue(player) * 0.12).toFixed(2));
+        removeHandCardWithAnimation(player, idx);
+        player.cash = Number((player.cash + rebate).toFixed(2));
+        player.currentTurnIncome = Number(((player.currentTurnIncome || 0) + rebate).toFixed(2));
+        recordTurnRecapEntry(player, 'extraIncome', `${card.name}: +${formatMoney(rebate)}`);
+        addLog(`🧾 ${player.name} played ${card.name} for a ${formatMoney(rebate)} rebate.`, 'success');
+        playKaChingSound();
+        renderAll();
+        return;
+      }
+
       if (card.pvpCardType === 'great_nepobaby_offering') {
         openNepobabyOffering(player, card);
         return;
@@ -5218,7 +5956,7 @@
       if (card.investmentCardType === 'money_tree') {
         if (!(Number(card.moneyTreeIncome) > 0)) {
           card.moneyTreeIncome = 100;
-          card.desc = 'Adds +$100 monthly income while held. Use again to wager cash for a chance to double this income bonus.';
+          card.desc = 'Adds +$100 monthly income while held. One wager is available per turn to try to double this income bonus.';
           addLog(`🌳 ${player.name} planted a Money Tree (+$100 monthly income).`, 'success');
         }
         openMoneyTreeWagerModal(player, card);
@@ -5606,11 +6344,12 @@
         removed.desc = baseUpstartTpl ? baseUpstartTpl.desc : removed.desc;
       } else if (removed.investmentCardType === 'money_tree') {
         removed.moneyTreeIncome = 0;
+        removed.lastMoneyTreeWagerTurn = null;
         const baseMoneyTreeTpl = playercarddeck.find(tpl => tpl && tpl.id === removed.id);
         removed.desc = baseMoneyTreeTpl ? baseMoneyTreeTpl.desc : removed.desc;
       }
       if (!Array.isArray(gameState.drawDeck)) gameState.drawDeck = [];
-      if (!removed.isGeneratedOnly) {
+      if (gameState.gameMode !== 'campaign' && !removed.isGeneratedOnly) {
         const returned = removed.investmentCardType === 'nest_egg'
           ? playercarddeck.find(card => card.id === 'nest_egg')
           : removed;
@@ -5634,6 +6373,10 @@
 
     function beginMandatoryCardDraw(player) {
       if (!player || !gameState || player.lastMandatoryDrawTurn === gameState.turn) return;
+      if (gameState.gameMode === 'campaign') {
+        player.lastMandatoryDrawTurn = gameState.turn;
+        return;
+      }
       player.lastMandatoryDrawTurn = gameState.turn;
       if (!Array.isArray(player.hand)) player.hand = [];
 
@@ -5675,7 +6418,13 @@
       if (!gameState) return;
       const player = gameState.players[gameState.activePlayerIndex];
       if (!player || player.isAI) return;
-      discardCardFromHand(player, uid);
+      if (!canUseCampaignCardAction(player)) {
+        addLog(`⛔ ${player.name} has used all 3 card actions this turn.`, 'warning');
+        openCardTargetModal('⛔ Card Action Limit', 'You have already played or discarded 3 cards this turn. Let’s Go!!! can bypass this limit.', []);
+        renderAll();
+        return;
+      }
+      if (discardCardFromHand(player, uid)) spendCampaignCardAction(player);
     }
 
     function settleUnpaidTaxBalanceIfPossible(player, quiet = false) {
@@ -5776,10 +6525,24 @@
         return;
       }
 
+      if (gameState.gameMode === 'campaign' && gameState.campaign.postMarketTrading) {
+        gameState.campaign.postMarketTrading = false;
+        current.lastCompletedTurn = gameState.turn;
+        addLog(`🔒 ${current.name} locked the post-market rebalance.`, 'info');
+        if (gameState.campaign.pendingAnteSettlement) {
+          gameState.campaign.pendingAnteSettlement = false;
+          resolveCampaignAnteEnd();
+        } else {
+          gameState.turn += 1;
+          beginTurnStartPhase(false);
+        }
+        return;
+      }
+
       resolveCorporateCollusion(current);
       const prevIndex = gameState.activePlayerIndex;
       current.lastCompletedTurn = gameState.turn;
-      replenishPlayerHandToThree(current, gameState.turn);
+      if (gameState.gameMode !== 'campaign') replenishPlayerHandToThree(current, gameState.turn);
       gameState.activePlayerIndex++;
       gameState.turnPhase = getInitialTurnPhaseForTurn(gameState.turn);
 
@@ -5911,11 +6674,25 @@
     /* ----------------------------------------------------------------------- */
     /* 6.9 TRADING DESK BUY/SELL EXECUTION & AI TRADER LOGIC                   */
     /* ----------------------------------------------------------------------- */
+    function getCampaignShortingCreditRemaining(player) {
+      if (!player || !gameState || gameState.gameMode !== 'campaign') return 1000000;
+      const creditLine = Math.max(0, calculateNetWorth(player) * 0.25);
+      const outstanding = Array.isArray(player.deferredBuys)
+        ? player.deferredBuys.reduce((total, order) =>
+            total + Math.max(0, Number(order && order.amountDue) || 0), 0)
+        : 0;
+      return Number(Math.max(0, creditLine - outstanding).toFixed(2));
+    }
+
     function buyShares(assetIdx, qty, secretPlayer = null) {
       const player = secretPlayer || gameState.players[gameState.activePlayerIndex];
       const secret = Boolean(secretPlayer);
       if (!player || (!secret && player.isAI)) return;
       if (secret && (player.incognitoTurn !== gameState.turn || player === gameState.players[gameState.activePlayerIndex] || player.dayOffProtected)) return;
+      if (gameState.gameMode === 'campaign' && player.id === 0 && player.tradingHaltTurn === gameState.turn) {
+        showToast('Trading Halt', 'The rival prevented trading this turn.', 'warning');
+        return;
+      }
       if (player.sickTurn === gameState.turn) {
         showToast('Sick Day', 'You cannot trade this month.', 'warning');
         return;
@@ -5925,8 +6702,10 @@
       const feeOwnerId = Array.isArray(gameState.stockFeeOwners) ? gameState.stockFeeOwners[assetIdx] : null;
       const hasFee = feeOwnerId !== null && feeOwnerId !== undefined;
       const unitCostWithFee = hasFee ? price * 1.01 : price;
+      const campaignShorting = isShorting && gameState.gameMode === 'campaign';
       const maxAffordable = isShorting
-        ? Math.floor(1000000 / Math.max(0.01, unitCostWithFee))
+        ? Math.floor((campaignShorting ? getCampaignShortingCreditRemaining(player) : 1000000) /
+            Math.max(0.01, unitCostWithFee * (campaignShorting ? 1.02 : 1)))
         : Math.floor(player.cash / unitCostWithFee);
       const actualQty = qty === 'MAX' ? maxAffordable : Math.min(qty, maxAffordable);
       if (actualQty <= 0) return;
@@ -5938,7 +6717,10 @@
         feeAmount = 0;
         if (!secret) addLog(`🪪 ${player.name}'s Tax Refund automatically waived the 1% Brokerage Fee (1-time use consumed)!`, 'info');
       }
-      const totalCost = Number((baseCost + feeAmount).toFixed(2));
+      const financingFee = campaignShorting
+        ? Number(((baseCost + feeAmount) * 0.02).toFixed(2))
+        : 0;
+      const totalCost = Number((baseCost + feeAmount + financingFee).toFixed(2));
       player.shares[assetIdx] += actualQty;
       player.costBasis[assetIdx] = Number((player.costBasis[assetIdx] + baseCost).toFixed(2));
       if (secret) {
@@ -5950,9 +6732,9 @@
 
       if (isShorting) {
         player.deferredBuys = Array.isArray(player.deferredBuys) ? player.deferredBuys : [];
-        player.deferredBuys.push({ assetIdx, qty: actualQty, amountDue: totalCost, feeAmount, feeOwnerId, dueTurn: gameState.turn + 1, secret });
+        player.deferredBuys.push({ assetIdx, qty: actualQty, amountDue: totalCost, feeAmount, financingFee, feeOwnerId, dueTurn: gameState.turn + 1, secret });
         if (!secret) {
-          addLog(`📏 ${player.name} shorted ${actualQty} ${ASSETS[assetIdx].name} shares for ${formatMoney(totalCost)}, due next turn.`, 'warning');
+          addLog(`📏 ${player.name} shorted ${actualQty} ${ASSETS[assetIdx].name} shares for ${formatMoney(totalCost)}, due next turn${financingFee > 0 ? ` (including ${formatMoney(financingFee)} financing)` : ''}.`, 'warning');
           renderAll();
         }
         return true;
@@ -5987,6 +6769,10 @@
       const secret = Boolean(secretPlayer);
       if (!player || (!secret && player.isAI)) return;
       if (secret && (player.incognitoTurn !== gameState.turn || player === gameState.players[gameState.activePlayerIndex] || player.dayOffProtected)) return;
+      if (gameState.gameMode === 'campaign' && player.id === 0 && player.tradingHaltTurn === gameState.turn) {
+        showToast('Trading Halt', 'The rival prevented trading this turn.', 'warning');
+        return;
+      }
       if (player.sickTurn === gameState.turn) {
         showToast('Sick Day', 'You cannot trade this month.', 'warning');
         return;
@@ -6020,7 +6806,8 @@
         player.deferredSales.push({ assetIdx, qty: actualQty, amountDue: proceeds, realizedGain: taxableGain, feeAmount, feeOwnerId, dueTurn: gameState.turn + 1, secret });
         if (!secret) addLog(`📏 ${player.name} longed the sale of ${actualQty} ${ASSETS[assetIdx].name} shares; ${formatMoney(proceeds)} arrives next turn.`, 'info');
       } else {
-        player.cash = Number((player.cash + proceeds).toFixed(2));
+        const cashRemainder = repayDeferredShortingWithProceeds(player, proceeds);
+        player.cash = Number((player.cash + cashRemainder).toFixed(2));
         settleUnpaidTaxBalanceIfPossible(player, secret);
       }
 
@@ -6047,12 +6834,155 @@
       return true;
     }
 
+    function playCampaignBossAttack(ai) {
+      if (!gameState || gameState.gameMode !== 'campaign' || !ai || ai.id === 0) return;
+      const human = gameState.players[0];
+      const attackIndex = Math.floor(Math.random() * CAMPAIGN_BOSS_ATTACKS.length);
+      const attack = CAMPAIGN_BOSS_ATTACKS[attackIndex];
+      let detail = attack.desc;
+      if (human.dayOffProtected) {
+        detail = `${human.name}'s protection blocked the attack.`;
+      } else if (attackIndex === 0) {
+        const amount = Math.min(human.cash, Math.max(250, Number((human.cash * 0.1).toFixed(2))));
+        human.cash = Number((human.cash - amount).toFixed(2));
+        ai.cash = Number((ai.cash + amount).toFixed(2));
+        detail = `${ai.name} transferred ${formatMoney(amount)} from ${human.name}.`;
+      } else if (attackIndex === 1) {
+        human.tradingHaltTurn = gameState.turn + 1;
+        detail = `${human.name} will be unable to trade next turn.`;
+      } else if (attackIndex === 2) {
+        const amount = Math.min(human.cash, 700 + gameState.campaign.anteIndex * 150);
+        human.cash = Number((human.cash - amount).toFixed(2));
+        ai.cash = Number((ai.cash + amount).toFixed(2));
+        detail = `${ai.name} seized ${formatMoney(amount)} in the audit.`;
+      } else if (attackIndex === 3) {
+        human.gameIncomeModifier = Number(((Number(human.gameIncomeModifier) || 0) - 200).toFixed(2));
+        detail = `${human.name}'s monthly income is now ${formatMoney(getMonthlyAllowanceForTurn(gameState.turn, human))}.`;
+      } else {
+        const assetIndex = human.shares.findIndex((quantity, index) =>
+          quantity === Math.max(...human.shares) && quantity > 0);
+        if (assetIndex === -1) {
+          const fallback = Math.min(human.cash, 400);
+          human.cash = Number((human.cash - fallback).toFixed(2));
+          ai.cash = Number((ai.cash + fallback).toFixed(2));
+          detail = `No shares were available, so ${ai.name} seized ${formatMoney(fallback)} cash instead.`;
+        } else {
+          removeOwnedShares(human, assetIndex, 1);
+          ai.shares[assetIndex] += 1;
+          ai.costBasis[assetIndex] = Number((ai.costBasis[assetIndex] + gameState.prices[assetIndex]).toFixed(2));
+          detail = `${ai.name} seized 1 ${ASSETS[assetIndex].name} share.`;
+        }
+      }
+      gameState.campaign.lastBossCard = { ...attack, resolvedDescription: detail };
+      addLog(`${attack.icon} ${ai.name} played ${attack.name}: ${detail}`, 'danger');
+      recordTurnRecapEntry(human, 'cardsAgainst', `${ai.name} played ${attack.name}: ${detail}`);
+      renderAll();
+    }
+
+    function applyCampaignMarketShift(assetIndex, rate) {
+      const oldPrice = Number(gameState.prices[assetIndex]) || 0.01;
+      const newPrice = Math.max(0.01, Number((oldPrice * (1 + rate)).toFixed(2)));
+      gameState.prices[assetIndex] = newPrice;
+      const history = gameState.priceHistory[assetIndex];
+      if (Array.isArray(history) && history.length > 0) history[history.length - 1] = newPrice;
+      const candles = gameState.candleHistory[assetIndex];
+      if (Array.isArray(candles) && candles.length > 0) {
+        const candle = candles[candles.length - 1];
+        candle.high = Math.max(candle.high, newPrice);
+        candle.low = Math.min(candle.low, newPrice);
+        candle.close = newPrice;
+      }
+      return { oldPrice, newPrice };
+    }
+
+    function executeCampaignRivalInvestment(ai) {
+      const weights = Array.isArray(ai.persona && ai.persona.weights)
+        ? ai.persona.weights
+        : [0.25, 0.25, 0.25, 0.25];
+      const investable = Math.max(0, ai.cash * 0.85);
+      const bought = [];
+      let investedTotal = 0;
+      for (let assetIndex = 0; assetIndex < ASSETS.length; assetIndex++) {
+        const price = Number(gameState.prices[assetIndex]) || 0.01;
+        const desiredBudget = investable * (Number(weights[assetIndex]) || 0);
+        const isShorting = Number(ai.shortingTurn) === gameState.turn;
+        let qty = Math.floor(desiredBudget / price);
+        if (isShorting) {
+          qty = Math.min(qty, Math.floor(getCampaignShortingCreditRemaining(ai) / (price * 1.02)));
+        }
+        if (qty <= 0) continue;
+        const cost = Number((qty * price).toFixed(2));
+        if (isShorting) {
+          const financingFee = Number((cost * 0.02).toFixed(2));
+          ai.deferredBuys = Array.isArray(ai.deferredBuys) ? ai.deferredBuys : [];
+          ai.deferredBuys.push({ assetIdx: assetIndex, qty, amountDue: Number((cost + financingFee).toFixed(2)), feeAmount: 0, financingFee, dueTurn: gameState.turn + 1 });
+        } else {
+          if (ai.cash < cost) continue;
+          ai.cash = Number((ai.cash - cost).toFixed(2));
+        }
+        ai.shares[assetIndex] += qty;
+        ai.costBasis[assetIndex] = Number((ai.costBasis[assetIndex] + cost).toFixed(2));
+        recordPlayerTradeOrder(ai, 'buy', assetIndex, qty);
+        investedTotal = Number((investedTotal + cost).toFixed(2));
+        bought.push(`${qty} ${ASSETS[assetIndex].name}`);
+      }
+      if (bought.length > 0) {
+        addLog(`📈 ${ai.name} invested ${formatMoney(investedTotal)} across ${bought.join(', ')}.`, 'success');
+      }
+    }
+
+    function playCampaignBossMarketCard(ai) {
+      if (!gameState || gameState.gameMode !== 'campaign' || !ai) return;
+      const human = gameState.players[0];
+      const card = CAMPAIGN_BOSS_MARKET_CARDS[Math.floor(Math.random() * CAMPAIGN_BOSS_MARKET_CARDS.length)];
+      let assetIndex = 0;
+
+      if (card.target === 'human') {
+        const playerValues = human.shares.map((quantity, index) => quantity * gameState.prices[index]);
+        const highest = Math.max(...playerValues);
+        assetIndex = highest > 0 ? playerValues.indexOf(highest) : Math.floor(Math.random() * ASSETS.length);
+      } else if (card.target === 'rotation') {
+        const recentChanges = ASSETS.map((asset, index) => {
+          const history = gameState.priceHistory[index] || [];
+          const previous = history.length > 1 ? history[history.length - 2] : gameState.prices[index];
+          return (gameState.prices[index] - previous) / Math.max(0.01, previous);
+        });
+        assetIndex = recentChanges.indexOf(Math.min(...recentChanges));
+      } else {
+        const rivalValues = ai.shares.map((quantity, index) => quantity * gameState.prices[index]);
+        const highest = Math.max(...rivalValues);
+        assetIndex = highest > 0
+          ? rivalValues.indexOf(highest)
+          : ai.persona.weights.indexOf(Math.max(...ai.persona.weights));
+      }
+
+      if (card.target === 'rotation') {
+        const price = gameState.prices[assetIndex];
+        const reserve = Math.max(0, ai.cash * 0.12);
+        const qty = Math.floor(reserve / price);
+        if (qty > 0) {
+          const cost = Number((qty * price).toFixed(2));
+          ai.cash = Number((ai.cash - cost).toFixed(2));
+          ai.shares[assetIndex] += qty;
+          ai.costBasis[assetIndex] = Number((ai.costBasis[assetIndex] + cost).toFixed(2));
+          recordPlayerTradeOrder(ai, 'buy', assetIndex, qty);
+        }
+      }
+
+      const shift = applyCampaignMarketShift(assetIndex, card.rate);
+      const detail = `${ASSETS[assetIndex].name}: ${formatMoney(shift.oldPrice)} → ${formatMoney(shift.newPrice)} (${card.rate > 0 ? '+' : ''}${(card.rate * 100).toFixed(1)}%)`;
+      gameState.campaign.lastBossMarketCard = { ...card, assetIndex, detail };
+      addLog(`${card.icon} ${ai.name} played ${card.name}: ${detail}.`, card.rate >= 0 ? 'event' : 'danger');
+      recordTurnRecapEntry(human, 'cardsAgainst', `${ai.name} played ${card.name}: ${detail}.`);
+    }
+
     function executeAITurn(ai) {
       if (!ai || !gameState) return;
       ai.hand = Array.isArray(ai.hand) ? ai.hand : [];
       beginMandatoryCardDraw(ai);
       if (ai.dayOffSkipTurn === gameState.turn) return;
 
+      if (gameState.gameMode === 'campaign') playCampaignBossAttack(ai);
       const possibleTargets = gameState.players.filter(p => !p.eliminated && p.id !== ai.id);
       const cardsToPlay = [...ai.hand];
       cardsToPlay.forEach(card => {
@@ -6145,6 +7075,15 @@
         }
       });
 
+      if (gameState.gameMode === 'campaign') {
+        ai.campaignDiscard = Array.isArray(ai.campaignDiscard) ? ai.campaignDiscard : [];
+        cardsToPlay.forEach(card => {
+          if (!card || ai.hand.some(held => held && held.uid === card.uid) ||
+              ai.campaignDiscard.some(discarded => discarded && discarded.uid === card.uid)) return;
+          ai.campaignDiscard.push(card);
+        });
+      }
+
       if (ai.dayOffSkipTurn === gameState.turn) return;
       const baseDiscardRate = Number(ai.persona && ai.persona.discardRate);
       const discardRate = Number.isFinite(baseDiscardRate) ? baseDiscardRate : 0.25;
@@ -6154,7 +7093,7 @@
         if (Math.random() < chance) discardCardFromHand(ai, card.uid, false);
       });
 
-      replenishPlayerHandToThree(ai, gameState.turn);
+      if (gameState.gameMode !== 'campaign') replenishPlayerHandToThree(ai, gameState.turn);
       if (ai.dayOffSkipTurn === gameState.turn) return;
 
       if (gameState.gameMode === 'rivals' && ai.cash < 0) {
@@ -6176,18 +7115,29 @@
       }
 
       if (ai.sickTurn === gameState.turn) return;
+      if (gameState.gameMode === 'campaign') {
+        executeCampaignRivalInvestment(ai);
+        playCampaignBossMarketCard(ai);
+        renderAll();
+        return;
+      }
       const weights = ai.persona.weights;
       const investable = ai.cash * 0.75;
       for (let i = 0; i < 4; i++) {
         const budget = investable * weights[i];
         const price = gameState.prices[i];
-        const qty = Math.floor(budget / price);
-        if (qty > 0 && ai.cash >= qty * price) {
+        const isShorting = Number(ai.shortingTurn) === gameState.turn;
+        const campaignShorting = isShorting && gameState.gameMode === 'campaign';
+        let qty = Math.floor(budget / price);
+        if (campaignShorting) {
+          qty = Math.min(qty, Math.floor(getCampaignShortingCreditRemaining(ai) / (price * 1.02)));
+        }
+        if (qty > 0 && (campaignShorting || ai.cash >= qty * price)) {
           const cost = Number((qty * price).toFixed(2));
-          const isShorting = Number(ai.shortingTurn) === gameState.turn;
           if (isShorting) {
+            const financingFee = campaignShorting ? Number((cost * 0.02).toFixed(2)) : 0;
             ai.deferredBuys = Array.isArray(ai.deferredBuys) ? ai.deferredBuys : [];
-            ai.deferredBuys.push({ assetIdx: i, qty, amountDue: cost, feeAmount: 0, dueTurn: gameState.turn + 1 });
+            ai.deferredBuys.push({ assetIdx: i, qty, amountDue: Number((cost + financingFee).toFixed(2)), feeAmount: 0, financingFee, dueTurn: gameState.turn + 1 });
           } else {
             ai.cash = Number((ai.cash - cost).toFixed(2));
           }
@@ -6226,7 +7176,7 @@
 
       const cvs = ASSETS.map((asset, idx) => {
         const basePct = getBaseCardPercent(effectiveRolls[idx]);
-        let cv = basePct * asset.riskMultiplier;
+        let cv = basePct * asset.riskMultiplier * getCampaignVolatilityModifier(idx);
         if (drawCard && drawCard.techBoost && (idx === 2 || idx === 3) && !(drawCard.rollMod || drawCard.techBoost)) {
           cv += 0.05;
         }
@@ -6281,6 +7231,17 @@
         oldPrices: [...gameState.prevPrices],
         newPrices: [...gameState.prices]
       }, () => {
+        if (gameState.gameMode === 'campaign') {
+          gameState.campaign.postMarketTrading = true;
+          gameState.campaign.pendingAnteSettlement = t % CAMPAIGN_TURNS_PER_ANTE === 0;
+          gameState.activePlayerIndex = 0;
+          gameState.turnPhase = 'trading_desk';
+          addLog(gameState.campaign.pendingAnteSettlement
+            ? `🔄 Final rebalance: ${gameState.players[0].name} may adjust the portfolio before Ante ${gameState.campaign.anteIndex + 1} is scored.`
+            : `🔄 Post-market rebalance: ${gameState.players[0].name} may freely buy or sell after the stock-card draw.`, 'info');
+          renderAll();
+          return;
+        }
         const targetWinner = checkImmediateVictory();
         if (targetWinner) {
           renderAll();
@@ -6614,6 +7575,7 @@
 
     function checkImmediateVictory() {
       if (!gameState) return null;
+      if (gameState.gameMode === 'campaign') return null;
       if (gameState.gameMode === 'rivals') {
         const survivors = gameState.players.filter(p => !p.eliminated);
         if (survivors.length === 1) return survivors[0];
@@ -6640,8 +7602,9 @@
       const modal = document.getElementById('victoryModal');
       const humanPlayers = gameState.players.filter(p => !p.isAI);
       const humanSurvivors = humanPlayers.filter(p => !p.eliminated);
-      const playerLost = gameState.gameMode === 'rivals' && humanPlayers.length > 0 && humanSurvivors.length === 0;
-      document.getElementById('victoryWinnerName').textContent = playerLost ? 'You Lose' : `${winner.name} Wins!`;
+      const isCampaign = gameState.gameMode === 'campaign';
+      const playerLost = isCampaign ? winner.id !== 0 : (gameState.gameMode === 'rivals' && humanPlayers.length > 0 && humanSurvivors.length === 0);
+      document.getElementById('victoryWinnerName').textContent = playerLost ? (isCampaign ? 'The Syndicate Wins' : 'You Lose') : `${winner.name} Wins!`;
       document.getElementById('victoryReasonBadge').textContent = reason;
       document.getElementById('victorySubtext').textContent = `Final Net Worth: ${formatMoney(calculateNetWorth(winner))} on Turn ${gameState.turn}`;
 
@@ -7104,6 +8067,51 @@
       const activeP = gameState.players[gameState.activePlayerIndex] || gameState.players[0];
       const turn = gameState.turn;
       const isRivals = gameState.gameMode === 'rivals';
+      const isCampaign = gameState.gameMode === 'campaign';
+      const campaignAnte = isCampaign ? getCampaignAnte() : null;
+      const campaignTurn = isCampaign ? (((turn - 1) % CAMPAIGN_TURNS_PER_ANTE) + 1) : turn;
+
+      const campaignBoard = document.getElementById('campaignBoardRail');
+      if (campaignBoard) campaignBoard.classList.toggle('hidden', !isCampaign);
+      if (isCampaign) {
+        const human = gameState.players[0];
+        const rival = gameState.players[1];
+        const anteLabel = document.getElementById('campaignBoardAnteLabel');
+        const rivalName = document.getElementById('campaignBoardRivalName');
+        const rivalCard = document.getElementById('campaignBoardRivalCard');
+        const target = document.getElementById('campaignBoardTarget');
+        const drawCount = document.getElementById('campaignBoardDrawCount');
+        const discardCount = document.getElementById('campaignBoardDiscardCount');
+        if (anteLabel) anteLabel.textContent = `${campaignAnte.finalBoss ? 'Final Ante' : `Ante ${gameState.campaign.anteIndex + 1}`} • Turn ${campaignTurn}/5`;
+        if (rivalName) rivalName.textContent = `${campaignAnte.icon} ${campaignAnte.name}`;
+        if (rivalCard) {
+          const attack = gameState.campaign.lastBossCard;
+          const marketCard = gameState.campaign.lastBossMarketCard;
+          rivalCard.textContent = attack
+            ? `Cards: ${attack.name}${marketCard ? ` → ${marketCard.name} (${marketCard.detail})` : ''}`
+            : `${campaignAnte.title} invests and manipulates the market each turn`;
+        }
+        if (target) target.textContent = formatMoney(calculateNetWorth(rival));
+        if (drawCount) drawCount.textContent = String(human.campaignDeck ? human.campaignDeck.length : 0);
+        if (discardCount) discardCount.textContent = String(human.campaignDiscard ? human.campaignDiscard.length : 0);
+
+        const pips = document.getElementById('campaignBoardPips');
+        if (pips) {
+          pips.innerHTML = Array.from({ length: CAMPAIGN_TURNS_PER_ANTE }, (_, index) => {
+            const turnIndex = index + 1;
+            const className = turnIndex < campaignTurn
+              ? 'campaign-ante-pip is-complete'
+              : (turnIndex === campaignTurn ? 'campaign-ante-pip is-current' : 'campaign-ante-pip');
+            return `<span class="${className}" title="Turn ${turnIndex} of 5"></span>`;
+          }).join('');
+        }
+        const currentCampaignPhase = gameState.campaign.postMarketTrading
+          ? 'rebalance'
+          : (isRollingDice ? 'market' : (gameState.turnPhase === 'trading_desk' ? 'trade' : 'cards'));
+        document.querySelectorAll('[data-campaign-phase]').forEach(step => {
+          step.classList.toggle('is-active', step.dataset.campaignPhase === currentCampaignPhase);
+        });
+      }
 
       const hudTurnEl = document.getElementById('hudTurn');
       if (hudTurnEl) hudTurnEl.textContent = turn;
@@ -7114,17 +8122,30 @@
       const goalLabelText = document.getElementById('hudGoalLabelText');
       const turnFlowBadge = document.getElementById('hudTurnFlowBadge');
 
-      if (maxTurnLabel) maxTurnLabel.textContent = isRivals ? ' • Rivals' : '/24';
-      if (hudMonthLabel) hudMonthLabel.textContent = `(Month ${turn})`;
+      if (maxTurnLabel) maxTurnLabel.textContent = isCampaign
+        ? `/5 • Ante ${gameState.campaign.anteIndex + 1}/${CAMPAIGN_ANTES.length}`
+        : (isRivals ? ' • Rivals' : '/24');
+      if (hudTurnEl) hudTurnEl.textContent = isCampaign ? campaignTurn : turn;
+      if (hudMonthLabel) hudMonthLabel.textContent = isCampaign ? `(${campaignAnte.finalBoss ? 'FINAL BOSS' : campaignAnte.name})` : `(Month ${turn})`;
       if (goalTag) {
-        goalTag.innerHTML = isRivals
+        goalTag.innerHTML = isCampaign
+          ? `• Beat ${campaignAnte.icon} ${campaignAnte.name}`
+          : (isRivals
           ? `• Monthly Expense: <span class="text-rose-400 font-mono font-semibold">-${formatMoney(getRivalsTurnExpense(turn))}</span>`
-          : `• Target: <span class="text-amber-400 font-mono font-semibold">$100,000</span>`;
+          : `• Target: <span class="text-amber-400 font-mono font-semibold">$100,000</span>`);
       }
       if (turnFlowBadge) {
-        turnFlowBadge.innerHTML = isRivals
+        turnFlowBadge.innerHTML = isCampaign
+          ? (gameState.campaign.postMarketTrading
+            ? (gameState.campaign.pendingAnteSettlement
+              ? `Final Rebalance: <span class="text-amber-300 font-bold">Ante Scoring Next</span>`
+              : `Post-Market Rebalance: <span class="text-emerald-300 font-bold">Trade at New Prices</span>`)
+            : (Number(activeP.shortingTurn) === turn
+              ? `Shorting Credit: <span class="text-amber-300 font-bold">${formatMoney(getCampaignShortingCreditRemaining(activeP))} • 2% fee</span>`
+              : `Rival: <span class="text-rose-300 font-bold">${formatMoney(calculateNetWorth(gameState.players[1]))}</span>`))
+          : (isRivals
           ? `Month ${turn} Expense: <span class="text-rose-400 font-bold">-${formatMoney(getRivalsTurnExpense(turn))}</span>`
-          : `Monthly Allowance: <span class="text-emerald-400 font-bold">+$1,000/mo</span>`;
+          : `Monthly Allowance: <span class="text-emerald-400 font-bold">+$1,000/mo</span>`);
       }
 
       const tickerStrip = document.getElementById('topTickerStrip');
@@ -7149,6 +8170,14 @@
       if (banner && reelTrack) {
         banner.classList.remove('hidden');
         const items = [];
+        if (gameState.campaign && gameState.campaign.lastBossCard) {
+          const attack = gameState.campaign.lastBossCard;
+          items.push(`<span class="inline-flex items-center gap-1.5 mx-4 text-rose-200 font-bold"><span>${attack.icon}</span><span>RIVAL CARD ${attack.name}:</span><span class="font-normal text-rose-100">${attack.resolvedDescription}</span></span>`);
+        }
+        if (gameState.campaign && gameState.campaign.lastBossMarketCard) {
+          const marketCard = gameState.campaign.lastBossMarketCard;
+          items.push(`<span class="inline-flex items-center gap-1.5 mx-4 text-amber-200 font-bold"><span>${marketCard.icon}</span><span>RIVAL MARKET PLAY ${marketCard.name}:</span><span class="font-normal text-amber-100">${marketCard.detail}</span></span>`);
+        }
         if (gameState.activeDrawCard) {
           items.push(`<span class="inline-flex items-center gap-1.5 mx-4 text-amber-200 font-bold"><span>${gameState.activeDrawCard.icon}</span><span>${gameState.activeDrawCard.name}:</span><span class="font-normal text-amber-100">${gameState.activeDrawCard.desc}</span></span>`);
         }
@@ -7176,6 +8205,7 @@
       }
 
       const cash = activeP.cash;
+      const tradingHalted = isCampaign && activeP.id === 0 && activeP.tradingHaltTurn === turn;
       const stockVal = calculateStockValue(activeP);
       const netWorth = calculateNetWorth(activeP);
 
@@ -7211,7 +8241,17 @@
 
       const pctEl = document.getElementById('hudProgressPct');
       const barEl = document.getElementById('hudProgressBar');
-      if (isRivals) {
+      if (isCampaign) {
+        const rivalWorth = Math.max(0, calculateNetWorth(gameState.players[1]));
+        const total = Math.max(1, netWorth + rivalWorth);
+        const leadPct = clamp((netWorth / total) * 100, 0, 100);
+        if (goalLabelText) goalLabelText.innerHTML = `Beat <strong class="text-rose-300">${campaignAnte.name}</strong>`;
+        if (pctEl) pctEl.textContent = netWorth > rivalWorth ? `+${((netWorth / Math.max(1, rivalWorth) - 1) * 100).toFixed(1)}%` : `${leadPct.toFixed(0)}%`;
+        if (barEl) {
+          barEl.style.width = `${leadPct}%`;
+          barEl.className = `h-full transition-all duration-500 ${netWorth > rivalWorth ? 'bg-gradient-to-r from-emerald-500 to-amber-400' : 'bg-gradient-to-r from-rose-600 to-amber-500'}`;
+        }
+      } else if (isRivals) {
         if (goalLabelText) goalLabelText.innerHTML = 'Solvent <strong class="text-rose-400">&gt; $0</strong>';
         const survivalPct = netWorth > 0 ? clamp((netWorth / 100000) * 100, 2, 100) : 0;
         if (pctEl) pctEl.textContent = netWorth > 0 ? 'SAFE' : 'BUST';
@@ -7235,7 +8275,26 @@
       if (intelBanner) intelBanner.classList.add('hidden');
 
       const modBanner = document.getElementById('activeModifiersBanner');
-      if (modBanner) modBanner.classList.add('hidden');
+      if (modBanner) {
+        if (isCampaign) {
+          const upgraded = ASSETS.map((asset, index) => ({ asset, modifier: getCampaignVolatilityModifier(index) }))
+            .filter(item => item.modifier > 1);
+          const pruned = ASSETS.reduce((total, asset, index) =>
+            total + ((gameState.campaign.stockDeckExclusions && gameState.campaign.stockDeckExclusions[index]) || []).length, 0);
+          const modifierBadges = upgraded.map(item => `
+            <span class="px-2 py-0.5 rounded border border-amber-500/35 bg-amber-950/50 text-[10px] font-mono font-bold text-amber-200">
+              ${item.asset.name}: ${(item.modifier * 100).toFixed(0)}%
+            </span>
+          `).join('');
+          const pruneBadge = pruned > 0
+            ? `<span class="px-2 py-0.5 rounded border border-emerald-500/35 bg-emerald-950/50 text-[10px] font-mono font-bold text-emerald-200">Stock Decks: ${pruned} card${pruned === 1 ? '' : 's'} removed</span>`
+            : '';
+          modBanner.innerHTML = modifierBadges + pruneBadge;
+          modBanner.classList.toggle('hidden', upgraded.length === 0 && pruned === 0);
+        } else {
+          modBanner.classList.add('hidden');
+        }
+      }
 
       const recapSection = document.getElementById('turnRecapPhaseSection');
       const drawSection = document.getElementById('cardDrawPhaseSection');
@@ -7263,18 +8322,20 @@
       const cardsOverLimit = Math.max(0, countPlayerHandCards(activeP) - getPlayerHandLimit(activeP));
       const cardDrawStatus = document.getElementById('cardDrawPhaseStatus');
       if (cardDrawStatus) {
-        cardDrawStatus.textContent = cardsOverLimit > 0
+        cardDrawStatus.textContent = isCampaign
+          ? `HAND PHASE • ${activeP.hand.length}/${gameState.campaign.handSize} cards in play • ${hasUnlimitedCampaignCardActions(activeP) ? 'Actions UNLIMITED' : `Actions ${(Number(activeP.cardActionsUsed) || 0)}/3`} • Draw ${activeP.campaignDeck.length} • Discard ${activeP.campaignDiscard.length}${tradingHalted ? ' • Trading halt active' : ''}`
+          : (cardsOverLimit > 0
           ? `Discard ${cardsOverLimit} card${cardsOverLimit === 1 ? '' : 's'} to reach your ${getPlayerHandLimit(activeP)}-card hand limit before buying.`
           : (activeP.sickTurn === turn
             ? 'Sick Day: no trading this month. Card effects still apply.'
-            : 'Mandatory draw complete. Your hand is within the limit.');
+            : 'Mandatory draw complete. Your hand is within the limit.'));
       }
       const continueFromDrawButton = document.getElementById('btnContinueFromCardDraw');
       if (continueFromDrawButton) {
         continueFromDrawButton.disabled = cardsOverLimit > 0;
         continueFromDrawButton.textContent = cardsOverLimit > 0
           ? `Discard ${cardsOverLimit} Card${cardsOverLimit === 1 ? '' : 's'} to Continue`
-          : 'Continue to Buy Phase';
+          : (isCampaign ? 'Lock Hand & Enter Trading →' : 'Continue to Buy Phase');
         continueFromDrawButton.className = cardsOverLimit > 0
           ? 'w-full py-4 px-5 rounded-xl bg-slate-700 text-slate-400 font-extrabold text-sm shadow-lg transition cursor-not-allowed'
           : 'w-full py-4 px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition transform active:scale-98';
@@ -7283,7 +8344,9 @@
       if (currentPhase === 'turn_recap') {
         const recapBadge = document.getElementById('turnRecapTurnBadge');
         const recapBody = document.getElementById('turnRecapBody');
-        if (recapBadge) recapBadge.textContent = `Month ${turn} • Turn ${turn}`;
+        if (recapBadge) recapBadge.textContent = isCampaign
+          ? `Ante ${gameState.campaign.anteIndex + 1} • Turn ${campaignTurn}/5`
+          : `Month ${turn} • Turn ${turn}`;
         if (recapBody) {
           const recap = ensureTurnRecapData(activeP);
           const renderRecapList = (items, emptyText, accentClass) => {
@@ -7404,6 +8467,12 @@
             ${allowPlay && !activeP.isAI
               ? (() => {
                   if (isOverHandLimit) {
+                    if (isCampaign && card.id === 'lets_go_rally') {
+                      return `<div class="pt-2 border-t border-slate-800/80 grid grid-cols-2 gap-1.5 shrink-0">
+                        <button type="button" onclick="playDrawnCardFromHand('${card.uid}')" class="w-full py-1.5 px-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] transition">Play &amp; Unlock</button>
+                        <button type="button" onclick="discardDrawnCardFromHand('${card.uid}')" class="w-full py-1.5 px-2 rounded-lg bg-rose-700 hover:bg-rose-600 border border-rose-500/50 text-white font-bold text-[11px] transition">Discard</button>
+                      </div>`;
+                    }
                     return `<div class="pt-2 border-t border-slate-800/80 shrink-0">
                       ${isCardDiscardable(card)
                         ? `<button type="button" onclick="discardDrawnCardFromHand('${card.uid}')" class="w-full py-1.5 px-2 rounded-lg bg-rose-700 hover:bg-rose-600 border border-rose-500/50 text-white font-bold text-[11px] transition">Discard to Hand Limit</button>`
@@ -7467,7 +8536,11 @@
       };
 
       const handHtml = hand.length > 0
-        ? hand.map((card, index) => renderHandCardHtml(card, true, getFanStyle(index))).join('')
+        ? hand.map((card, index) => renderHandCardHtml(
+            card,
+            canUseCampaignCardAction(activeP, card),
+            getFanStyle(index)
+          )).join('')
         : `<div class="col-span-full text-xs text-slate-400 py-2">No cards in hand.</div>`;
 
       if (drawPhasePreview) {
@@ -7484,7 +8557,11 @@
           const posVal = Number((owned * price).toFixed(2));
           const costBasis = activeP.costBasis[idx] || 0;
           const unrealPnl = Number((posVal - costBasis).toFixed(2));
-          const maxBuy = Math.floor(Math.max(0, cash) / price);
+          const hasAssetFee = Array.isArray(gameState.stockFeeOwners) &&
+            gameState.stockFeeOwners[idx] !== null && gameState.stockFeeOwners[idx] !== undefined;
+          const maxBuy = Number(activeP.shortingTurn) === turn
+            ? Math.floor(getCampaignShortingCreditRemaining(activeP) / (price * (hasAssetFee ? 1.01 : 1) * 1.02))
+            : Math.floor(Math.max(0, cash) / price);
           const hist = (gameState.priceHistory[idx] || [price]).slice(-12);
           const prevPrice = hist.length > 1 ? hist[hist.length - 2] : price;
           const deltaPct = prevPrice > 0 ? ((price - prevPrice) / prevPrice) * 100 : 0;
@@ -7556,12 +8633,12 @@
               </div>
 
               <div class="grid grid-cols-6 gap-1.5 shrink-0">
-                <button type="button" onclick="buyShares(${idx}, 1)" ${activeP.sickTurn === turn || maxBuy < 1 ? 'disabled' : ''} class="py-1.5 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 disabled:opacity-35 text-slate-950 font-mono font-extrabold text-[10px] transition">+1</button>
-                <button type="button" onclick="buyShares(${idx}, 5)" ${activeP.sickTurn === turn || maxBuy < 1 ? 'disabled' : ''} class="py-1.5 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 disabled:opacity-35 text-slate-950 font-mono font-extrabold text-[10px] transition">+5</button>
-                <button type="button" onclick="buyShares(${idx}, 'MAX')" ${activeP.sickTurn === turn || maxBuy < 1 ? 'disabled' : ''} class="py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 disabled:opacity-35 text-emerald-300 font-mono font-extrabold text-[10px] transition">MAX</button>
-                <button type="button" onclick="sellShares(${idx}, 1)" ${activeP.sickTurn === turn || owned < 1 ? 'disabled' : ''} class="py-1.5 rounded-lg bg-rose-600/90 hover:bg-rose-500 disabled:opacity-35 text-white font-mono font-extrabold text-[10px] transition">-1</button>
-                <button type="button" onclick="sellShares(${idx}, 5)" ${activeP.sickTurn === turn || owned < 1 ? 'disabled' : ''} class="py-1.5 rounded-lg bg-rose-600/90 hover:bg-rose-500 disabled:opacity-35 text-white font-mono font-extrabold text-[10px] transition">-5</button>
-                <button type="button" onclick="sellShares(${idx}, 'ALL')" ${activeP.sickTurn === turn || owned < 1 ? 'disabled' : ''} class="py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 disabled:opacity-35 text-rose-300 font-mono font-extrabold text-[10px] transition">ALL</button>
+                <button type="button" onclick="buyShares(${idx}, 1)" ${tradingHalted || activeP.sickTurn === turn || maxBuy < 1 ? 'disabled' : ''} class="py-1.5 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 disabled:opacity-35 text-slate-950 font-mono font-extrabold text-[10px] transition">+1</button>
+                <button type="button" onclick="buyShares(${idx}, 5)" ${tradingHalted || activeP.sickTurn === turn || maxBuy < 1 ? 'disabled' : ''} class="py-1.5 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 disabled:opacity-35 text-slate-950 font-mono font-extrabold text-[10px] transition">+5</button>
+                <button type="button" onclick="buyShares(${idx}, 'MAX')" ${tradingHalted || activeP.sickTurn === turn || maxBuy < 1 ? 'disabled' : ''} class="py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 disabled:opacity-35 text-emerald-300 font-mono font-extrabold text-[10px] transition">MAX</button>
+                <button type="button" onclick="sellShares(${idx}, 1)" ${tradingHalted || activeP.sickTurn === turn || owned < 1 ? 'disabled' : ''} class="py-1.5 rounded-lg bg-rose-600/90 hover:bg-rose-500 disabled:opacity-35 text-white font-mono font-extrabold text-[10px] transition">-1</button>
+                <button type="button" onclick="sellShares(${idx}, 5)" ${tradingHalted || activeP.sickTurn === turn || owned < 1 ? 'disabled' : ''} class="py-1.5 rounded-lg bg-rose-600/90 hover:bg-rose-500 disabled:opacity-35 text-white font-mono font-extrabold text-[10px] transition">-5</button>
+                <button type="button" onclick="sellShares(${idx}, 'ALL')" ${tradingHalted || activeP.sickTurn === turn || owned < 1 ? 'disabled' : ''} class="py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 disabled:opacity-35 text-rose-300 font-mono font-extrabold text-[10px] transition">ALL</button>
               </div>
             </div>
           `;
@@ -7581,6 +8658,11 @@
         } else if (mustCoverNegativeCash || mustPayDebtInRivals) {
           turnActionLabel.textContent = `Sell Shares to Cover ${formatMoney(cash)} Before Locking Trades 💸`;
           turnActionBtn.className = 'w-full py-4 px-5 rounded-xl bg-gradient-to-r from-rose-500 to-rose-600 hover:from-rose-400 hover:to-rose-500 text-white font-extrabold text-sm shadow-lg shadow-rose-500/20 transition transform active:scale-98 flex items-center justify-center gap-1.5';
+        } else if (isCampaign && gameState.campaign.postMarketTrading) {
+          turnActionLabel.textContent = gameState.campaign.pendingAnteSettlement
+            ? 'Lock Rebalance & Score Ante 🏁'
+            : 'Lock Rebalance & Start Next Turn →';
+          turnActionBtn.className = 'w-full py-4 px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-amber-500 hover:from-emerald-400 hover:to-amber-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition transform active:scale-98 flex items-center justify-center gap-1.5';
         } else {
           turnActionLabel.textContent = 'Lock Trades & Draw 4 Decks 🃏';
           turnActionBtn.className = 'w-full py-4 px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition transform active:scale-98 flex items-center justify-center gap-1.5';
@@ -7909,6 +8991,32 @@
       const container = document.getElementById('playerConfigList');
       if (!container) return;
       container.innerHTML = '';
+      if (setupState.gameMode === 'campaign') {
+        const playerName = (setupState.slots[0].name || '').trim() || 'You';
+        const firstRival = CAMPAIGN_ANTES[0];
+        container.innerHTML = `
+          <div class="seat-card p-3 flex flex-col gap-2 sm:col-span-1" style="--seat-color:${PLAYER_COLORS[0]};--seat-glow:${PLAYER_COLORS[0]}33">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-2 text-xs font-bold text-slate-300"><span class="seat-avatar">🧑‍💼</span>Your Trader</span>
+              <span class="text-[9px] uppercase px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400">Human</span>
+            </div>
+            <input type="text" value="${playerName.replace(/"/g, '&quot;')}" oninput="updateSlotName(0, this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-sm text-white font-semibold focus:outline-none focus:border-amber-500" aria-label="Trader name" />
+          </div>
+          <div class="seat-card p-3 flex flex-col gap-2 sm:col-span-1" style="--seat-color:${PLAYER_COLORS[1]};--seat-glow:${PLAYER_COLORS[1]}33">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-2 text-xs font-bold text-slate-300"><span class="seat-avatar">${firstRival.icon}</span>First Opponent</span>
+              <span class="text-[9px] uppercase px-1.5 py-0.5 rounded bg-rose-950 text-rose-400">AI Goon</span>
+            </div>
+            <div class="font-extrabold text-white">${firstRival.name}</div>
+            <div class="text-[11px] text-rose-300">${firstRival.title}</div>
+          </div>
+          <div class="sm:col-span-2 p-3 rounded-xl bg-slate-950/80 border border-amber-500/25 text-center">
+            <div class="text-[10px] font-bold uppercase tracking-widest text-amber-400">The road to Stalk</div>
+            <div class="mt-1 text-xs text-slate-300">Five rival antes · Five turns each · One permanent volatility upgrade per victory · Final boss showdown</div>
+          </div>
+        `;
+        return;
+      }
       for (let i = 0; i < setupState.playerCount; i++) {
         const slot = setupState.slots[i];
         const color = PLAYER_COLORS[i];
@@ -8000,7 +9108,11 @@
       discardDrawnCardFromHand,
       advancePlayerTurnPhase,
       advanceToNextHumanOrResolve,
-      addLog
+      addLog,
+      selectCampaignUpgrade,
+      purchaseCampaignShopItem,
+      refreshCampaignShop,
+      closeCampaignShop
     });
 
     window.addEventListener('resize', () => {
@@ -8011,8 +9123,11 @@
       installCardPreviewEvents();
       renderStoryCardMarquee();
       populateVolatilityModalTable();
-      setGameMode('standard');
-      setPlayerCount(4);
+      setupState.gameMode = 'campaign';
+      setupState.mode = 'ai';
+      setupState.playerCount = 2;
+      setupState.slots[0].isAI = false;
+      setupState.slots[1].isAI = true;
       document.getElementById('setupScreen').classList.add('hidden');
       document.getElementById('mainMenuScreen').classList.remove('hidden');
     };
