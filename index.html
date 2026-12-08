@@ -56,6 +56,35 @@
       min-height: 100vh;
     }
 
+    body::before,
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: none;
+    }
+    body::before {
+      background-image:
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 4px),
+        repeating-linear-gradient(90deg, rgba(255, 75, 75, 0.025) 0 1px, rgba(100, 255, 180, 0.025) 1px 2px, rgba(100, 160, 255, 0.025) 2px 3px),
+        radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.22) 100%);
+    }
+    body::after {
+      background: repeating-linear-gradient(0deg, transparent 0 110px, rgba(220, 255, 240, 0.055) 111px, transparent 114px 240px);
+      animation: vhsTracking 9s linear infinite;
+    }
+    @keyframes vhsTracking {
+      from { background-position: 0 0; }
+      to { background-position: 0 240px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body::after { animation: none; }
+    }
+    img, canvas {
+      image-rendering: pixelated;
+    }
+
     /* Subtle tabletop felt grid texture */
     .felt-pattern {
       background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
@@ -653,6 +682,36 @@
     #cardPreviewPopover.is-open {
       display: grid;
     }
+    #deckContentsPopover {
+      display: none;
+      position: fixed;
+      z-index: 80;
+      width: min(280px, calc(100vw - 16px));
+      max-height: calc(100dvh - 16px);
+      overflow-y: auto;
+      pointer-events: none;
+      padding: 10px;
+      border: 1px solid rgba(245, 196, 74, 0.75);
+      border-radius: 6px;
+      background: rgba(8, 17, 15, 0.98);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      color: #e2e8f0;
+    }
+    #deckContentsPopover.is-open { display: block; }
+    .deck-contents-cards {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+      margin-top: 8px;
+    }
+    .deck-contents-card {
+      border: 1px solid #334155;
+      border-radius: 4px;
+      background: #0f172a;
+      padding: 4px 2px;
+      text-align: center;
+      font: 700 10px 'JetBrains Mono', monospace;
+    }
     .card-preview-art {
       width: 82px;
       aspect-ratio: 515 / 668;
@@ -953,22 +1012,22 @@
               <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800">
                 <div class="text-[10px] text-sky-400 font-semibold">Option 1 • 1.5× Risk</div>
                 <div class="font-bold text-white text-xs truncate">Treasury Bonds</div>
-                <div class="font-mono text-[10px] text-slate-300">SV: $50 <span class="text-slate-500">(-3.75% to +3.75%)</span></div>
+                <div class="font-mono text-[10px] text-slate-300">SV: $50 <span class="text-slate-500">(-4.5% to +4.5%)</span></div>
               </div>
               <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800">
                 <div class="text-[10px] text-emerald-400 font-semibold">Option 2 • 2.5× Risk</div>
                 <div class="font-bold text-white text-xs truncate">Index Fund</div>
-                <div class="font-mono text-[10px] text-slate-300">SV: $75 <span class="text-slate-500">(-6.25% to +6.25%)</span></div>
+                <div class="font-mono text-[10px] text-slate-300">SV: $75 <span class="text-slate-500">(-7.5% to +7.5%)</span></div>
               </div>
               <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800">
                 <div class="text-[10px] text-purple-400 font-semibold">Option 3 • 4.0× Risk</div>
                 <div class="font-bold text-white text-xs truncate">Large Corporation</div>
-                <div class="font-mono text-[10px] text-slate-300">SV: $90 <span class="text-slate-500">(-10% to +10%)</span></div>
+                <div class="font-mono text-[10px] text-slate-300">SV: $90 <span class="text-slate-500">(-12% to +12%)</span></div>
               </div>
               <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800">
                 <div class="text-[10px] text-amber-400 font-semibold">Option 4 • 12.0× Risk</div>
                 <div class="font-bold text-white text-xs truncate">Crypto</div>
-                <div class="font-mono text-[10px] text-slate-300">SV: $60 <span class="text-slate-500">(-30% to +30%)</span></div>
+                <div class="font-mono text-[10px] text-slate-300">SV: $60 <span class="text-slate-500">(-36% to +36%)</span></div>
               </div>
             </div>
           </div>
@@ -989,7 +1048,7 @@
   <div id="gameScreen" class="hidden lg:h-screen lg:overflow-hidden min-h-screen flex flex-col">
 
     <!-- 4.1 Top HUD Header, Stock Ticker, Banker Wire & Navigation Tabs -->
-    <header class="shrink-0 z-30 bg-slate-950/95 border-b border-emerald-900/60 backdrop-blur-md shadow-lg w-full">
+    <header class="relative shrink-0 z-30 bg-slate-950/95 border-b border-emerald-900/60 backdrop-blur-md shadow-lg w-full">
       <!-- Turn Info, Ticker Strip & Controls -->
       <div class="w-full px-2 py-1 flex flex-wrap items-center justify-between gap-1.5">
         <div class="flex items-center gap-2">
@@ -1010,6 +1069,15 @@
             <span id="soundIcon">🔊</span>
             <span id="soundLabel" class="hidden sm:inline">SFX On</span>
           </button>
+          <details id="sectionPanel_wire">
+            <summary class="px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-200 cursor-pointer list-none flex items-center gap-1" title="Wall Street Wire">
+              <span>📰</span><span>Wire</span><span aria-hidden="true">▾</span>
+            </summary>
+            <div class="absolute right-2 top-full mt-1 z-40 w-[min(24rem,calc(100vw-1rem))] max-h-[min(24rem,50dvh)] overflow-y-auto rounded-lg bg-slate-900 border border-slate-700 p-3 shadow-2xl">
+              <h3 class="text-xs font-bold text-white mb-2">Wall Street Wire</h3>
+              <div id="wallStreetWireBody" class="space-y-1"></div>
+            </div>
+          </details>
           <button onclick="toggleRulesModal(true)" class="px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-200 transition flex items-center gap-1">
             <span class="text-amber-400">📊</span>
             <span>Table</span>
@@ -1192,10 +1260,10 @@
       </div>
 
       <!-- PANEL B: MARKET ANALYTICS & CHARTS -->
-      <div id="sectionPanel_analytics" class="flex flex-col gap-2 min-h-0 h-full w-full lg:col-span-5 lg:col-start-8 lg:row-start-2">
-        <section class="flex-1 bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 shadow-lg flex flex-col min-h-0">
+      <details id="sectionPanel_analytics" ontoggle="if (this.open && gameState) requestAnimationFrame(renderChart)" class="self-start w-full bg-slate-900/90 border border-slate-800 rounded-lg shadow-lg lg:col-span-5 lg:col-start-8 lg:row-start-2">
+        <summary class="px-3.5 py-2.5 text-xs sm:text-sm font-bold text-white cursor-pointer list-none flex items-center justify-between gap-2"><span>📉 Market Analytics</span><span aria-hidden="true">▾</span></summary>
+        <section class="border-t border-slate-800 p-3.5 flex flex-col min-h-0">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2 shrink-0">
-            <h3 class="text-xs sm:text-sm font-bold text-white">📉 Market Analytics</h3>
             <div class="inline-flex rounded-md bg-slate-950 p-0.5 border border-slate-800">
               <button id="tabChartPrices" onclick="switchChartMode('prices')" class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500 text-slate-950 transition">
                 Prices ($)
@@ -1245,7 +1313,7 @@
           </div>
           <div id="chartLegend" class="mt-2 flex flex-wrap items-center justify-center gap-3 text-[11px] shrink-0"></div>
         </section>
-      </div>
+      </details>
 
       <!-- PANEL D: 4-DECK STATION & RISK RULES -->
       <div id="sectionPanel_decks" class="flex flex-col gap-2.5 min-h-0 h-full w-full lg:col-span-5 lg:col-start-8 lg:row-start-1 overflow-y-auto overflow-x-hidden">
@@ -1265,64 +1333,56 @@
           </div>
         </section>
 
-        <section class="shrink-0 bg-slate-900/90 border border-slate-800 rounded-lg p-2.5 shadow-lg min-w-0 max-w-full overflow-hidden">
-          <div class="flex items-center justify-between gap-2 mb-2 min-w-0">
-            <h3 class="text-xs font-bold text-white flex items-center gap-1 truncate">
-              <span>🃏 4-Pile Deck Rules</span>
-            </h3>
-            <span class="text-[10px] font-mono text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded shrink-0 whitespace-nowrap">
-              20 Cards / Deck
-            </span>
+        <details id="deckRulesDropdown" class="shrink-0 bg-slate-900/90 border border-slate-800 rounded-lg shadow-lg min-w-0 max-w-full overflow-hidden">
+          <summary class="p-2.5 text-xs font-bold text-white cursor-pointer list-none flex items-center justify-between gap-2">
+            <span>🃏 4-Pile Deck Rules</span><span aria-hidden="true">▾</span>
+          </summary>
+          <div class="border-t border-slate-800 p-2.5">
+          <div class="flex justify-end mb-2">
+            <span class="text-[10px] font-mono text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded shrink-0 whitespace-nowrap">13 Base Cards / Deck</span>
           </div>
           <div class="grid grid-cols-5 gap-1 text-center font-mono text-[9px] mb-2 min-w-0 w-full">
             <div class="p-1 rounded bg-rose-950/60 border border-rose-500/30 min-w-0 overflow-hidden">
-              <div class="text-slate-400 text-[8px] truncate">Cards 1–3</div>
+              <div class="text-slate-400 text-[8px] truncate">A – 3</div>
               <div class="font-extrabold text-rose-400 truncate">-3.0% → -1.8%</div>
             </div>
             <div class="p-1 rounded bg-rose-950/35 border border-rose-500/20 min-w-0 overflow-hidden">
-              <div class="text-slate-400 text-[8px] truncate">4 – 7</div>
-              <div class="font-extrabold text-rose-300 truncate">-0.8% → -0.3%</div>
+              <div class="text-slate-400 text-[8px] truncate">4 – 6</div>
+              <div class="font-extrabold text-rose-300 truncate">-0.6% → -0.2%</div>
             </div>
             <div class="p-1 rounded bg-slate-950 border border-slate-800 min-w-0 overflow-hidden">
-              <div class="text-slate-400 text-[8px] truncate">8 – 13</div>
-              <div class="font-extrabold text-slate-300 truncate">-0.2% → +0.2%</div>
+              <div class="text-slate-400 text-[8px] truncate">7</div>
+              <div class="font-extrabold text-slate-300 truncate">0.0%</div>
             </div>
             <div class="p-1 rounded bg-emerald-950/35 border border-emerald-500/20 min-w-0 overflow-hidden">
-              <div class="text-slate-400 text-[8px] truncate">14 – 17</div>
-              <div class="font-extrabold text-emerald-300 truncate">+0.3% → +0.8%</div>
+              <div class="text-slate-400 text-[8px] truncate">8 – 10</div>
+              <div class="font-extrabold text-emerald-300 truncate">+0.2% → +0.6%</div>
             </div>
             <div class="p-1 rounded bg-emerald-950/60 border border-emerald-500/30 min-w-0 overflow-hidden">
-              <div class="text-slate-400 text-[8px] truncate">Cards 18–20</div>
+              <div class="text-slate-400 text-[8px] truncate">J – K</div>
               <div class="font-extrabold text-emerald-400 truncate">+1.8% → +3.0%</div>
             </div>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-1 text-[9px] font-mono min-w-0 w-full">
             <div class="p-1 rounded bg-slate-950 border border-slate-800 text-center min-w-0 overflow-hidden">
-              <div class="text-sky-400 font-bold truncate">1. Bonds</div>
+              <div class="text-sky-400 font-bold truncate">♣ Bonds</div>
               <div class="text-white font-extrabold truncate">1.5× Risk</div>
             </div>
             <div class="p-1 rounded bg-slate-950 border border-slate-800 text-center min-w-0 overflow-hidden">
-              <div class="text-emerald-400 font-bold truncate">2. Index</div>
+              <div class="text-emerald-400 font-bold truncate">♥ Index</div>
               <div class="text-white font-extrabold truncate">2.5× Risk</div>
             </div>
             <div class="p-1 rounded bg-slate-950 border border-slate-800 text-center min-w-0 overflow-hidden">
-              <div class="text-purple-400 font-bold truncate">3. Corp</div>
+              <div class="text-purple-400 font-bold truncate">♠ Corp</div>
               <div class="text-white font-extrabold truncate">4.0× Risk</div>
             </div>
             <div class="p-1 rounded bg-slate-950 border border-slate-800 text-center min-w-0 overflow-hidden">
-              <div class="text-amber-400 font-bold truncate">4. Crypto</div>
+              <div class="text-amber-400 font-bold truncate">♦ Crypto</div>
               <div class="text-white font-extrabold truncate">12.0× Risk</div>
             </div>
           </div>
-        </section>
-      </div>
-
-      <!-- PANEL E: WALL STREET WIRE ACTIVITY LOG -->
-      <div id="sectionPanel_wire" class="flex flex-col gap-2 min-h-[14rem] h-full w-full lg:col-span-12 lg:row-start-3">
-        <section class="flex-1 min-h-0 bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 shadow-lg flex flex-col">
-          <h3 class="text-xs sm:text-sm font-bold text-white mb-2 shrink-0">📰 Wall Street Wire</h3>
-          <div id="wallStreetWireBody" class="flex-1 overflow-y-auto pr-1 space-y-1"></div>
-        </section>
+          </div>
+        </details>
       </div>
 
     </main>
@@ -1440,7 +1500,7 @@
       <div class="p-3.5 sm:p-4 border-b border-slate-800 flex items-center justify-between bg-slate-950">
         <div>
           <h3 class="text-base sm:text-lg font-bold text-white">📊 4-Deck Card &amp; Risk Table</h3>
-          <p class="text-[11px] text-slate-400">Card #1–20 base moves scaled by option risk.</p>
+          <p class="text-[11px] text-slate-400">Ace through King base moves scaled by option risk.</p>
         </div>
         <button onclick="toggleRulesModal(false)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">Close</button>
       </div>
@@ -1450,7 +1510,7 @@
           <table class="w-full text-left border-collapse font-mono text-[11px]">
             <thead>
               <tr class="bg-slate-950 text-slate-300 border-b border-slate-800">
-                <th class="py-2 px-2.5">Card #</th>
+                <th class="py-2 px-2.5">Rank</th>
                 <th class="py-2 px-2.5 text-slate-200">Gradual Base %</th>
                 <th class="py-2 px-2.5 text-sky-400">1. Bonds (1.5×)</th>
                 <th class="py-2 px-2.5 text-emerald-400">2. Index (2.5×)</th>
@@ -1773,7 +1833,7 @@
         <div>
           <div class="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-300">Ante Card Market</div>
           <h2 class="font-serif text-2xl sm:text-3xl font-extrabold text-white">The Campaign Shop</h2>
-          <p class="text-slate-300 text-xs sm:text-sm mt-1">Buy passives directly from three featured offers and equip up to five persistent slots.</p>
+          <p class="text-slate-300 text-xs sm:text-sm mt-1">Build your passive loadout and improve your market decks.</p>
         </div>
         <div class="rounded-xl border border-amber-500/35 bg-amber-950/30 px-4 py-2 text-right">
           <div class="text-[9px] uppercase tracking-widest text-slate-400">Available Cash</div>
@@ -1784,11 +1844,22 @@
           <div id="campaignShopTarget" class="font-mono text-lg font-extrabold text-rose-300">$0.00</div>
         </div>
       </div>
-      <div id="campaignShopInventory" class="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      <div class="mt-5 flex items-center justify-between gap-2">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">Your Passives</h3>
+        <span id="campaignShopOwnedCount" class="text-[10px] font-mono text-slate-400">0 / 5</span>
+      </div>
+      <div id="campaignShopOwnedPassives" class="mt-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2"></div>
+      <h3 class="mt-5 text-xs font-extrabold uppercase tracking-wider text-amber-300">Passive Cards</h3>
+      <div id="campaignShopInventory" class="mt-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      <div class="mt-5 flex items-center justify-between gap-2 border-t border-slate-800 pt-4">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-sky-300">Market Deck Cards</h3>
+        <span class="text-[10px] text-slate-400">Fixed offers for this visit</span>
+      </div>
+      <div id="campaignStockShopInventory" class="mt-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-4">
         <p id="campaignShopQueueText" class="text-[11px] text-slate-400">Your passive loadout persists between turns.</p>
         <div class="flex flex-wrap justify-end gap-2">
-          <button id="campaignShopRefreshButton" type="button" onclick="refreshCampaignShop()" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-500/35 text-amber-200 font-extrabold text-xs">Refresh for $100</button>
+          <button id="campaignShopRefreshButton" type="button" onclick="refreshCampaignShop()" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-500/35 text-amber-200 font-extrabold text-xs">Refresh Passives for $100</button>
           <button type="button" onclick="closeCampaignShop()" class="menu-btn menu-btn-primary px-7 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-extrabold text-sm">Continue Campaign →</button>
         </div>
       </div>
@@ -1835,6 +1906,7 @@
   <!-- 5.7 Floating Toast Notification Container -->
   <div id="toastContainer" class="fixed bottom-3 right-3 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
   <div id="cardPreviewPopover" role="tooltip" aria-hidden="true"></div>
+  <div id="deckContentsPopover" role="tooltip" aria-hidden="true"></div>
 
   <!-- ======================================================================= -->
   <!-- 6. JAVASCRIPT GAME ENGINE & LOGIC                                       -->
@@ -1849,6 +1921,9 @@
         key: 'bonds',
         optionLabel: 'Option 1',
         name: 'Treasury Bonds',
+        suit: '♣',
+        suitName: 'Clubs',
+        suitColor: '#e2e8f0',
         riskLabel: '1.5× Risk',
         riskMultiplier: 1.5,
         startingPrice: 50.00,
@@ -1861,6 +1936,9 @@
         key: 'index',
         optionLabel: 'Option 2',
         name: 'Index',
+        suit: '♥',
+        suitName: 'Hearts',
+        suitColor: '#fb7185',
         riskLabel: '2.5× Risk',
         riskMultiplier: 2.5,
         startingPrice: 75.00,
@@ -1873,6 +1951,9 @@
         key: 'corp',
         optionLabel: 'Option 3',
         name: 'Large Corporation',
+        suit: '♠',
+        suitName: 'Spades',
+        suitColor: '#e2e8f0',
         riskLabel: '4.0× Risk',
         riskMultiplier: 4.0,
         startingPrice: 90.00,
@@ -1885,6 +1966,9 @@
         key: 'crypto',
         optionLabel: 'Option 4',
         name: 'Crypto',
+        suit: '♦',
+        suitName: 'Diamonds',
+        suitColor: '#fb7185',
         riskLabel: '12.0× Risk',
         riskMultiplier: 12.0,
         startingPrice: 60.00,
@@ -1894,23 +1978,35 @@
       }
     ];
 
+    const MARKET_DECK_SIZE = 13;
+
+    function formatMarketCardRank(rank) {
+      return ({ 1: 'A', 11: 'J', 12: 'Q', 13: 'K' })[rank] || String(rank);
+    }
+
+    function formatMarketCard(rank, asset) {
+      return `${formatMarketCardRank(rank)}${asset.suit}`;
+    }
+
     function getBaseCardPercent(cardNum) {
-      const c = clamp(Math.round(cardNum), 1, 20);
+      const c = clamp(Math.round(cardNum), 1, MARKET_DECK_SIZE);
       const gradualCurve = {
-        1: -0.03, 2: -0.023, 3: -0.018, 4: -0.006, 5: -0.005,
-        6: -0.004, 7: -0.003, 8: -0.002, 9: -0.001, 10: -0.0005,
-        11: 0.0005, 12: 0.001, 13: 0.002, 14: 0.003, 15: 0.004,
-        16: 0.005, 17: 0.006, 18: 0.018, 19: 0.023, 20: 0.03
+        1: -0.03, 2: -0.023, 3: -0.018, 4: -0.006, 5: -0.004,
+        6: -0.002, 7: 0, 8: 0.002, 9: 0.004, 10: 0.006,
+        11: 0.018, 12: 0.023, 13: 0.03
       };
       return gradualCurve[c] ?? 0.0;
     }
 
-    function createShuffledDeck(excludedCards = []) {
+    function createShuffledDeck(excludedCards = [], addedCards = []) {
       const deck = [];
       const excluded = new Set(excludedCards);
-      for (let c = 1; c <= 20; c++) {
+      for (let c = 1; c <= MARKET_DECK_SIZE; c++) {
         if (!excluded.has(c)) deck.push(c);
       }
+      addedCards.forEach(card => {
+        if (Number.isInteger(card) && card >= 1 && card <= MARKET_DECK_SIZE && !excluded.has(card)) deck.push(card);
+      });
       for (let i = deck.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [deck[i], deck[j]] = [deck[j], deck[i]];
@@ -1923,7 +2019,13 @@
         gameState.campaign && Array.isArray(gameState.campaign.stockDeckExclusions)
         ? gameState.campaign.stockDeckExclusions[assetIdx] || []
         : [];
-      gameState.optionDecks[assetIdx] = createShuffledDeck(exclusions);
+      const additions = gameState && gameState.gameMode === 'campaign' &&
+        gameState.campaign && Array.isArray(gameState.campaign.stockDeckAdditions)
+        ? gameState.campaign.stockDeckAdditions[assetIdx] || []
+        : [];
+      if (!Array.isArray(gameState.optionDecks[assetIdx]) || gameState.optionDecks[assetIdx].length === 0) {
+        gameState.optionDecks[assetIdx] = createShuffledDeck(exclusions, additions);
+      }
       return gameState.optionDecks[assetIdx].pop();
     }
 
@@ -1934,7 +2036,11 @@
           gameState.campaign && Array.isArray(gameState.campaign.stockDeckExclusions)
           ? gameState.campaign.stockDeckExclusions[i] || []
           : [];
-        gameState.optionDecks[i] = createShuffledDeck(exclusions);
+        const additions = gameState.gameMode === 'campaign' &&
+          gameState.campaign && Array.isArray(gameState.campaign.stockDeckAdditions)
+          ? gameState.campaign.stockDeckAdditions[i] || []
+          : [];
+        gameState.optionDecks[i] = createShuffledDeck(exclusions, additions);
       }
     }
 
@@ -2662,7 +2768,6 @@
       { id: 'bank_lawsuit', name: 'Lawsuit', icon: '⚖️', desc: 'The Bank opens a class-action lawsuit involving all players. Each active player contributes $300 per month; the last to opt out wins the pot.', rollMod: 0, lawsuitRule: true },
       { id: 'bank_joint_loan', name: 'Joint Loan', icon: '🤝', desc: 'The Bank pairs two active players; both receive $1,000 cash and a $1,000 Debt Card.', rollMod: 0, jointLoanRule: true },
       { id: 'bank_hand_refresh', name: 'A Brand New Me', icon: '🕶️', desc: 'The Bank sends every active player to discard their hand and draw a fresh hand.', rollMod: 0, handRefreshRule: true },
-      { id: 'bankruptcy_wave', name: 'Bankruptcy Wave', icon: '🏦', desc: 'The Bank selects one active player to declare bankruptcy.', rollMod: 0, bankruptcyRule: true },
       { id: 'bank_shorting', name: 'Bank Shorting', icon: '📏', desc: 'All active players may defer this turn’s stock-buy payments until next turn.', rollMod: 0, shortingRule: true },
       { id: 'bank_longing', name: 'Bank Longing', icon: '📏', desc: 'All active players defer this turn’s stock-sale proceeds until next turn.', rollMod: 0, longingRule: true }
     ];
@@ -2681,7 +2786,6 @@
       bank_lawsuit: 'assets/images/Lawsuit.PNG?v=2',
       bank_joint_loan: 'assets/images/Joint_Loan.PNG?v=2',
       bank_hand_refresh: 'assets/images/A_Brand_New_Me.PNG?v=2',
-      bankruptcy_wave: 'assets/images/I_Declare_Bankruptcy.PNG?v=2',
       bank_shorting: 'assets/images/Shorting.PNG?v=2',
       bank_longing: 'assets/images/Longing.PNG?v=2'
     };
@@ -2754,8 +2858,27 @@
         icon: '✂️',
         desc: 'A dependable passive income stream.',
         passiveCard: true,
+        rarity: 'Common',
         gameIncomeDelta: 150,
         shopCost: 550
+      },
+      {
+        id: 'passive_side_hustle',
+        name: 'Side Hustle',
+        icon: '🧰',
+        passiveCard: true,
+        rarity: 'Common',
+        gameIncomeDelta: 100,
+        shopCost: 400
+      },
+      {
+        id: 'passive_loose_change',
+        name: 'Loose Change',
+        icon: '🪙',
+        passiveCard: true,
+        rarity: 'Common',
+        gameIncomeDelta: 75,
+        shopCost: 300
       },
       {
         id: 'passive_rental_unit',
@@ -2763,6 +2886,7 @@
         icon: '🏠',
         desc: 'Generates recurring rental income.',
         passiveCard: true,
+        rarity: 'Uncommon',
         gameIncomeDelta: 225,
         shopCost: 800
       },
@@ -2772,6 +2896,7 @@
         icon: '📊',
         desc: 'Pays a steady dividend every turn.',
         passiveCard: true,
+        rarity: 'Uncommon',
         gameIncomeDelta: 300,
         shopCost: 1000
       },
@@ -2781,6 +2906,7 @@
         icon: '🕴️',
         desc: 'High-yield income from syndicate holdings.',
         passiveCard: true,
+        rarity: 'Rare',
         gameIncomeDelta: 450,
         shopCost: 1450
       },
@@ -2790,6 +2916,7 @@
         icon: '🎵',
         desc: 'Licensing revenue paid while equipped.',
         passiveCard: true,
+        rarity: 'Rare',
         gameIncomeDelta: 525,
         shopCost: 1750
       },
@@ -2799,22 +2926,72 @@
         icon: '🏪',
         desc: 'A network of machines with premium yield.',
         passiveCard: true,
-        gameIncomeDelta: 650,
-        shopCost: 2200
+        rarity: 'Legendary',
+        gameIncomeDelta: 1400,
+        shopCost: 3500
+      },
+      {
+        id: 'passive_crypto_compound',
+        name: 'Crypto Compound',
+        icon: '📱',
+        passiveCard: true,
+        rarity: 'Rare',
+        effect: 'crypto_income',
+        rate: 0.02,
+        maxBonus: 1,
+        shopCost: 1300
+      },
+      {
+        id: 'passive_market_mulligan',
+        name: 'Market Mulligan',
+        icon: '🔄',
+        passiveCard: true,
+        rarity: 'Uncommon',
+        effect: 'discard_random',
+        chance: 0.6,
+        shopCost: 800
+      },
+      {
+        id: 'passive_ace_filter',
+        name: 'Ace Filter',
+        icon: '🛡️',
+        passiveCard: true,
+        rarity: 'Rare',
+        effect: 'discard_ace',
+        chance: 1,
+        shopCost: 1450
+      },
+      {
+        id: 'passive_lucky_seven',
+        name: 'Lucky Seven',
+        icon: '🎰',
+        passiveCard: true,
+        rarity: 'Legendary',
+        effect: 'cross_asset_seven',
+        rate: 0.02,
+        shopCost: 3000
       }
     ];
     const CAMPAIGN_PASSIVE_SLOTS = 5;
-    const CAMPAIGN_PASSIVE_MODIFIERS = [
-      { tier: 'Common', weight: 55, type: 'add', value: 50, color: '#cbd5e1' },
-      { tier: 'Uncommon', weight: 30, type: 'add', value: 125, color: '#34d399' },
-      { tier: 'Rare', weight: 12, type: 'multiply', value: 1.5, color: '#38bdf8' },
-      { tier: 'Legendary', weight: 3, type: 'multiply', value: 2, color: '#f59e0b' }
+    const CAMPAIGN_PASSIVE_RARITIES = [
+      { tier: 'Common', weight: 55, color: '#cbd5e1' },
+      { tier: 'Uncommon', weight: 30, color: '#34d399' },
+      { tier: 'Rare', weight: 12, color: '#38bdf8' },
+      { tier: 'Legendary', weight: 3, color: '#f59e0b' }
+    ];
+    const CAMPAIGN_PASSIVE_FINISHES = [
+      { name: '', weight: 50, multiplier: 1 },
+      { name: 'Holographic', weight: 20, multiplier: 1.25, description: '1.25x effect', color: '#67e8f9' },
+      { name: 'Shiny', weight: 12, multiplier: 1.5, description: '1.5x effect', color: '#fde047' },
+      { name: 'Galactic', weight: 3, multiplier: 2, description: '2x effect', color: '#c4b5fd' },
+      { name: 'Heavy', weight: 7, multiplier: 1, description: 'Cannot be scrapped', color: '#cbd5e1', undiscardable: true },
+      { name: 'Cardboard', weight: 8, multiplier: 0.5, description: 'Half effect', color: '#fdba74' }
     ];
     const CAMPAIGN_BOSS_ATTACKS = [
       { name: 'Hostile Withdrawal', icon: '🏧', desc: 'The rival drains 10% of your cash, transferring at least $250 when possible.' },
-      { name: 'Trading Halt', icon: '⛔', desc: 'You cannot buy or sell shares on your next turn.' },
+      { name: 'Trading Halt', icon: '⛔', effect: 'trading_halt', weight: 0.25, desc: 'You cannot buy or sell shares on your next turn.' },
       { name: 'Audit Ambush', icon: '🧾', desc: 'The rival seizes a fixed cash penalty and adds it to their treasury.' },
-      { name: 'Bad Press', icon: '📰', desc: 'Your monthly income permanently loses $200 for the campaign.' },
+      { name: 'Bad Press', icon: '📰', effect: 'bad_press', desc: 'Your next turn loses its $100 base allowance. Passive income still applies.' },
       { name: 'Asset Seizure', icon: '📦', desc: 'The rival takes one of your shares, prioritizing your largest position.' },
       { name: 'Capital Controls', icon: '🔒', effect: 'investment_cap', capRate: 0.4, desc: 'Next turn, your total new stock purchases are capped at 40% of your current net worth.' },
       { name: 'Regulatory Blackout', icon: '📵', effect: 'block_upside', desc: 'A positive draw on your largest current holding is forced to zero growth this turn.' },
@@ -3082,6 +3259,27 @@
         ? incomeCards.reduce((sum, card) => sum + (Number(card && card.moneyTreeIncome) || 0), 0)
         : 0;
       return Number((baseAllowance + modifier + moneyTreeIncome).toFixed(2));
+    }
+
+    function applyCampaignIncomeMultipliers(player, turnIncome) {
+      if (!gameState || gameState.gameMode !== 'campaign' || !player || player.isAI) return 0;
+      let income = Math.max(0, Number(turnIncome) || 0);
+      let totalBonus = 0;
+      const shares = Math.max(0, Number(player.lastMarketShares && player.lastMarketShares[3]) || 0);
+      (player.passiveSlots || []).forEach(card => {
+        if (!card || card.effect !== 'crypto_income') return;
+        const strength = Number(card.finishMultiplier) || 1;
+        const bonusRate = Math.min(card.maxBonus, shares * card.rate) * strength;
+        const bonus = Number((income * bonusRate).toFixed(2));
+        if (bonus <= 0) return;
+        income = Number((income + bonus).toFixed(2));
+        totalBonus = Number((totalBonus + bonus).toFixed(2));
+        recordTurnRecapEntry(player, 'extraIncome', `${card.name}: +${formatMoney(bonus)} from ${shares} Crypto shares held at the last draw.`);
+        addLog(`📱 ${player.name}'s ${card.name} added ${formatMoney(bonus)} income based on ${shares} Crypto shares at the last market draw.`, 'success');
+      });
+      player.cash = Number((player.cash + totalBonus).toFixed(2));
+      player.currentTurnIncome = Number(((player.currentTurnIncome || 0) + totalBonus).toFixed(2));
+      return totalBonus;
     }
 
     /* ----------------------------------------------------------------------- */
@@ -3617,7 +3815,7 @@
     function populateVolatilityModalTable() {
       const tbody = document.getElementById('volatilityTableBody');
       tbody.innerHTML = '';
-      for (let r = 1; r <= 20; r++) {
+      for (let r = 1; r <= MARKET_DECK_SIZE; r++) {
         const basePct = getBaseCardPercent(r);
         const baseDisplay = (basePct * 100).toFixed(2) + '%';
         const tr = document.createElement('tr');
@@ -3632,7 +3830,7 @@
         }).join('');
         const baseColor = basePct > 0 ? 'text-emerald-300' : (basePct < 0 ? 'text-rose-300' : 'text-slate-400');
         tr.innerHTML = `
-          <td class="py-1.5 px-2.5 font-bold text-amber-300 bg-slate-950/40">#${r}</td>
+          <td class="py-1.5 px-2.5 font-bold text-amber-300 bg-slate-950/40">${formatMarketCardRank(r)}</td>
           <td class="py-1.5 px-2.5 ${baseColor}">${basePct > 0 ? '+' : ''}${baseDisplay}</td>
           ${cells}
         `;
@@ -3992,6 +4190,7 @@
           lastTaxableTurnProfit: 0,
           hand: [],
           passiveSlots: [],
+          lastMarketShares: [0, 0, 0, 0],
           stolenCardNotices: [],
           deferredBuys: [],
           deferredSales: [],
@@ -4058,14 +4257,17 @@
           anteIndex: 0,
           modifiers: ASSETS.map(() => 1),
           stockDeckExclusions: ASSETS.map(() => []),
+          stockDeckAdditions: ASSETS.map(() => []),
           awaitingUpgrade: false,
           lastBossCard: null,
+          lastTradingHaltTurn: null,
           lastBossMarketCard: null,
           regulatoryBlackoutAsset: null,
           regulatoryBlackoutTurn: null,
           pendingInitialShop: true,
           shopPurchases: [],
           shopInventory: [],
+          stockShopInventory: [],
           shopRefreshCost: 100,
           shopRefreshCount: 0
         } : null
@@ -4111,54 +4313,80 @@
       return Number(gameState.campaign.modifiers[assetIndex]) || 1;
     }
 
-    function shuffleCampaignCards(cards) {
-      for (let index = cards.length - 1; index > 0; index--) {
-        const randomIndex = Math.floor(Math.random() * (index + 1));
-        [cards[index], cards[randomIndex]] = [cards[randomIndex], cards[index]];
-      }
-      return cards;
-    }
-
     function createCampaignPassive(template) {
-      const roll = Math.random() * CAMPAIGN_PASSIVE_MODIFIERS.reduce((sum, modifier) => sum + modifier.weight, 0);
-      let cumulative = 0;
-      const modifier = CAMPAIGN_PASSIVE_MODIFIERS.find(candidate => {
-        cumulative += candidate.weight;
-        return roll < cumulative;
-      }) || CAMPAIGN_PASSIVE_MODIFIERS[0];
+      const rarity = CAMPAIGN_PASSIVE_RARITIES.find(candidate => candidate.tier === template.rarity) || CAMPAIGN_PASSIVE_RARITIES[0];
+      const finishRoll = Math.random() * 100;
+      let finishCumulative = 0;
+      const finish = CAMPAIGN_PASSIVE_FINISHES.find(candidate => {
+        finishCumulative += candidate.weight;
+        return finishRoll < finishCumulative;
+      }) || CAMPAIGN_PASSIVE_FINISHES[0];
       const baseIncome = Number(template.gameIncomeDelta) || 0;
-      const gameIncomeDelta = modifier.type === 'multiply'
-        ? Math.round(baseIncome * modifier.value)
-        : Math.round(baseIncome + modifier.value);
-      const rarityCostMultiplier = modifier.type === 'multiply'
-        ? modifier.value
-        : (modifier.value >= 100 ? 1.2 : 1);
+      const gameIncomeDelta = Number((baseIncome * finish.multiplier).toFixed(2));
       return {
         ...template,
         uid: `passive_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-        modifierTier: modifier.tier,
-        modifierType: modifier.type,
-        modifierValue: modifier.value,
-        modifierColor: modifier.color,
+        modifierTier: rarity.tier,
+        modifierColor: rarity.color,
+        finishName: finish.name,
+        finishMultiplier: finish.multiplier,
+        finishDescription: finish.description || '',
+        finishColor: finish.color || rarity.color,
+        undiscardable: Boolean(finish.undiscardable),
         baseIncome,
         gameIncomeDelta,
-        shopCost: Math.round(template.shopCost * rarityCostMultiplier)
+        shopCost: template.shopCost
       };
+    }
+
+    function getCampaignPassiveDescription(card) {
+      const strength = Number(card.finishMultiplier) || 1;
+      if (card.effect === 'crypto_income') {
+        return `Turn income gains ${(card.rate * strength * 100).toFixed(1)}% per Crypto share held at the previous market draw, up to ${(card.maxBonus * strength * 100).toFixed(0)}%.`;
+      }
+      if (card.effect === 'discard_random') {
+        return `${Math.min(100, card.chance * strength * 100).toFixed(0)}% chance each market turn to discard and replace the first draw from one random deck.`;
+      }
+      if (card.effect === 'discard_ace') {
+        return `${Math.min(100, card.chance * strength * 100).toFixed(0)}% chance to discard and replace the first Ace drawn from each deck per market turn.`;
+      }
+      if (card.effect === 'cross_asset_seven') {
+        return `Each drawn 7 adds +${(card.rate * strength * 100).toFixed(1)}% to the other three assets for that market draw.`;
+      }
+      return `+${formatMoney(card.gameIncomeDelta)} income per turn.`;
+    }
+
+    function chooseCampaignShopTemplates(count) {
+      const available = [...CAMPAIGN_SHOP_CARDS];
+      const selected = [];
+      while (selected.length < count && available.length > 0) {
+        const tiers = CAMPAIGN_PASSIVE_RARITIES.filter(tier => available.some(card => card.rarity === tier.tier));
+        const roll = Math.random() * tiers.reduce((sum, tier) => sum + tier.weight, 0);
+        let cumulative = 0;
+        const tier = tiers.find(candidate => {
+          cumulative += candidate.weight;
+          return roll < cumulative;
+        }) || tiers[0];
+        const candidates = available.filter(card => card.rarity === tier.tier);
+        const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+        selected.push(chosen);
+        available.splice(available.indexOf(chosen), 1);
+      }
+      return selected;
     }
 
     function getCampaignShopItems() {
       if (!gameState || gameState.gameMode !== 'campaign') return [];
       const anteScale = 1 + (gameState.campaign.anteIndex * 0.12);
       if (!Array.isArray(gameState.campaign.shopInventory) || gameState.campaign.shopInventory.length === 0) {
-        gameState.campaign.shopInventory = shuffleCampaignCards([...CAMPAIGN_SHOP_CARDS])
-          .slice(0, 3)
+        gameState.campaign.shopInventory = chooseCampaignShopTemplates(3)
           .map(createCampaignPassive)
           .map(card => ({
             id: card.uid,
             template: card,
             name: card.name,
             icon: card.icon,
-            desc: `${card.modifierTier} passive: +${formatMoney(card.gameIncomeDelta)} income per turn.`,
+            desc: getCampaignPassiveDescription(card),
             cost: Math.round(card.shopCost * anteScale),
             modifierTier: card.modifierTier,
             modifierColor: card.modifierColor
@@ -4167,11 +4395,29 @@
       return gameState.campaign.shopInventory;
     }
 
+    function createCampaignStockShopInventory() {
+      const candidates = ASSETS.flatMap((asset, assetIndex) =>
+        Array.from({ length: MARKET_DECK_SIZE }, (_, index) => ({ assetIndex, rank: index + 1 }))
+          .filter(card => !((gameState.campaign.stockDeckExclusions || [])[assetIndex] || []).includes(card.rank))
+      );
+      const preferred = candidates.filter(card => card.rank >= 8);
+      const fallback = candidates.filter(card => card.rank < 8);
+      const anteScale = 1 + gameState.campaign.anteIndex * 0.12;
+      return Array.from({ length: Math.min(3, candidates.length) }, () => {
+        const pool = preferred.length ? preferred : fallback;
+        const index = Math.floor(Math.random() * pool.length);
+        const [card] = pool.splice(index, 1);
+        const baseCost = card.rank <= 10 ? 250 : (card.rank === 11 ? 350 : (card.rank === 12 ? 450 : 600));
+        return { ...card, cost: Math.round(baseCost * anteScale), purchased: false };
+      });
+    }
+
     function openCampaignShop() {
       if (!gameState || gameState.gameMode !== 'campaign') return;
       gameState.campaign.shopTurn = gameState.turn;
       gameState.campaign.shopPurchases = [];
       gameState.campaign.shopInventory = [];
+      gameState.campaign.stockShopInventory = createCampaignStockShopInventory();
       const modal = document.getElementById('campaignShopModal');
       renderCampaignShop();
       if (modal) modal.classList.remove('hidden');
@@ -4181,16 +4427,39 @@
       if (!gameState || gameState.gameMode !== 'campaign') return;
       const human = gameState.players[0];
       const inventory = document.getElementById('campaignShopInventory');
+      const stockInventory = document.getElementById('campaignStockShopInventory');
+      const ownedInventory = document.getElementById('campaignShopOwnedPassives');
+      const ownedCount = document.getElementById('campaignShopOwnedCount');
       const cash = document.getElementById('campaignShopCash');
       const target = document.getElementById('campaignShopTarget');
       const queue = document.getElementById('campaignShopQueueText');
       const refreshButton = document.getElementById('campaignShopRefreshButton');
       const purchased = new Set(gameState.campaign.shopPurchases || []);
+      const equipped = Array.isArray(human.passiveSlots) ? human.passiveSlots : [];
       if (cash) cash.textContent = formatMoney(human.cash);
       if (target) target.textContent = formatMoney(calculateNetWorth(gameState.players[1]));
+      if (ownedCount) ownedCount.textContent = `${equipped.length} / ${CAMPAIGN_PASSIVE_SLOTS}`;
+      if (ownedInventory) {
+        ownedInventory.innerHTML = Array.from({ length: CAMPAIGN_PASSIVE_SLOTS }, (_, index) => {
+          const card = equipped[index];
+          if (!card) {
+            return '<div class="min-h-[5rem] rounded-lg border border-dashed border-slate-700 bg-slate-950/40 p-3 flex items-center justify-center text-[10px] text-slate-500">Empty Slot</div>';
+          }
+          const saleValue = getCampaignPassiveSaleValue(card);
+          return `
+            <div class="rounded-lg border bg-slate-950/80 p-3 flex flex-col gap-2 min-w-0" style="border-color:${card.modifierColor}">
+              <div class="flex items-center gap-2 min-w-0"><span class="text-lg">${card.icon}</span><span class="text-xs font-bold text-white break-words">${escapeHtmlText(card.name)}</span></div>
+              <div class="text-[10px] font-mono" style="color:${card.modifierColor}">${card.modifierTier}${card.finishName ? ` • ${card.finishName}` : ''}</div>
+              <div class="flex-1 text-[10px] leading-snug text-slate-400">${getCampaignPassiveDescription(card)}</div>
+              ${card.undiscardable
+                ? '<div class="py-2 text-center text-[10px] font-bold text-slate-500">Heavy • Cannot sell</div>'
+                : `<button type="button" onclick="sellCampaignPassive('${card.uid}')" aria-label="Sell ${escapeHtmlText(card.name)} for ${formatMoney(saleValue)}" class="w-full py-2 rounded-lg bg-slate-800 hover:bg-rose-950/80 border border-slate-700 hover:border-rose-500/50 text-rose-300 font-bold text-xs">Sell ${formatMoney(saleValue)}</button>`}
+            </div>`;
+        }).join('');
+      }
       if (refreshButton) {
         const refreshCost = gameState.campaign.shopRefreshCost;
-        refreshButton.textContent = `Refresh for ${formatMoney(refreshCost)}`;
+        refreshButton.textContent = `Refresh Passives for ${formatMoney(refreshCost)}`;
         refreshButton.disabled = human.cash < refreshCost;
         refreshButton.classList.toggle('opacity-50', human.cash < refreshCost);
         refreshButton.classList.toggle('cursor-not-allowed', human.cash < refreshCost);
@@ -4198,6 +4467,7 @@
       if (inventory) {
         inventory.innerHTML = getCampaignShopItems().map(item => {
           const isPurchased = purchased.has(item.id);
+          const isEquipped = equipped.some(card => card && card.uid === item.id);
           const slotsFull = (human.passiveSlots || []).length >= CAMPAIGN_PASSIVE_SLOTS;
           const canAfford = human.cash >= item.cost && !slotsFull;
           return `
@@ -4208,16 +4478,36 @@
               </div>
               <h3 class="mt-2 font-extrabold text-white">${item.name}</h3>
               <p class="mt-1 flex-1 text-[11px] leading-relaxed text-slate-400">${item.desc}</p>
-              <div class="mt-3 font-mono text-[10px] font-bold" style="color:${item.modifierColor}">${item.modifierTier} • +${formatMoney(item.template.gameIncomeDelta)}/turn</div>
+              <div class="mt-3 font-mono text-[10px] font-bold" style="color:${item.modifierColor}">${item.modifierTier}</div>
+              ${item.template.finishName ? `<div class="mt-1 text-[10px] font-bold" style="color:${item.template.finishColor}">${item.template.finishName} • ${item.template.finishDescription}</div>` : ''}
               <button type="button" onclick="purchaseCampaignShopItem('${item.id}')" ${isPurchased || !canAfford ? 'disabled' : ''} class="mt-3 py-2 rounded-lg ${isPurchased ? 'bg-emerald-700/50 text-emerald-200' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'} disabled:opacity-50 disabled:cursor-not-allowed font-extrabold text-xs">
-                ${isPurchased ? 'Equipped' : (slotsFull ? 'All 5 Slots Full' : (canAfford ? 'Buy & Equip' : 'Need More Cash'))}
+                ${isPurchased ? (isEquipped ? 'Equipped' : 'Sold') : (slotsFull ? 'All 5 Slots Full' : (canAfford ? 'Buy & Equip' : 'Need More Cash'))}
               </button>
             </div>
           `;
         }).join('');
       }
+      if (stockInventory) {
+        stockInventory.innerHTML = (gameState.campaign.stockShopInventory || []).map((item, index) => {
+          const asset = ASSETS[item.assetIndex];
+          const canAfford = human.cash >= item.cost;
+          const move = getBaseCardPercent(item.rank) * asset.riskMultiplier * getCampaignVolatilityModifier(item.assetIndex) * 100;
+          const moveLabel = `${move > 0 ? '+' : ''}${move.toFixed(2)}% base draw`;
+          return `
+            <div class="rounded-lg border ${item.purchased ? 'border-emerald-500/50 bg-emerald-950/20' : 'border-slate-700 bg-slate-950/80'} p-3 flex items-center gap-3 min-w-0">
+              <div class="w-12 h-16 shrink-0 rounded border border-slate-600 bg-slate-900 flex items-center justify-center font-mono text-lg font-extrabold" style="color:${asset.suitColor}">${formatMarketCard(item.rank, asset)}</div>
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-bold text-white truncate">${asset.name}</div>
+                <div class="mt-1 text-[10px] font-mono ${move < 0 ? 'text-rose-300' : 'text-emerald-300'}">${moveLabel}</div>
+                <div class="mt-1 text-[10px] font-mono text-amber-300">${formatMoney(item.cost)}</div>
+              </div>
+              <button type="button" onclick="purchaseCampaignStockShopItem(${index})" ${item.purchased || !canAfford ? 'disabled' : ''} class="shrink-0 px-3 py-2 rounded-lg bg-sky-400 hover:bg-sky-300 disabled:bg-slate-700 disabled:text-slate-400 disabled:cursor-not-allowed text-slate-950 font-extrabold text-xs">${item.purchased ? 'Added' : (canAfford ? 'Buy' : 'Need Cash')}</button>
+            </div>
+          `;
+        }).join('');
+      }
       const passiveCount = (human.passiveSlots || []).length;
-      if (queue) queue.textContent = `${passiveCount}/${CAMPAIGN_PASSIVE_SLOTS} passive slots occupied. Passives stay equipped between turns and pay at turn start.`;
+      if (queue) queue.textContent = `${passiveCount}/${CAMPAIGN_PASSIVE_SLOTS} passive slots occupied. Passives stay equipped between turns.`;
     }
 
     function refreshCampaignShop() {
@@ -4245,9 +4535,53 @@
           human.passiveSlots.length >= CAMPAIGN_PASSIVE_SLOTS) return;
       human.cash = Number((human.cash - item.cost).toFixed(2));
       purchases.push(itemId);
-      human.passiveSlots.push({ ...item.template });
-      addLog(`🧩 ${human.name} equipped ${item.modifierTier} ${item.name}, adding ${formatMoney(item.template.gameIncomeDelta)} income each turn.`, 'success');
+        human.passiveSlots.push({ ...item.template, purchasePrice: item.cost });
+      addLog(`🧩 ${human.name} equipped ${item.modifierTier} ${item.name}: ${getCampaignPassiveDescription(item.template)}`, 'success');
       gameState.campaign.shopPurchases = purchases;
+      renderCampaignShop();
+      renderAll();
+    }
+
+    function purchaseCampaignStockShopItem(index) {
+      if (!gameState || gameState.gameMode !== 'campaign' || !gameState.campaign || gameState.gameOver) return;
+      const modal = document.getElementById('campaignShopModal');
+      if (!modal || modal.classList.contains('hidden') || !Number.isInteger(index)) return;
+      const human = gameState.players[0];
+      const item = (gameState.campaign.stockShopInventory || [])[index];
+      if (!item || item.purchased || human.cash < item.cost) return;
+      const excluded = (gameState.campaign.stockDeckExclusions || [])[item.assetIndex] || [];
+      if (excluded.includes(item.rank)) return;
+      if (!Array.isArray(gameState.campaign.stockDeckAdditions)) {
+        gameState.campaign.stockDeckAdditions = ASSETS.map(() => []);
+      }
+      const additions = gameState.campaign.stockDeckAdditions[item.assetIndex];
+      const deck = gameState.optionDecks[item.assetIndex];
+      if (!Array.isArray(additions) || !Array.isArray(deck)) return;
+      human.cash = Number((human.cash - item.cost).toFixed(2));
+      additions.push(item.rank);
+      deck.splice(Math.floor(Math.random() * (deck.length + 1)), 0, item.rank);
+      item.purchased = true;
+      addLog(`🃏 ${human.name} added ${formatMarketCard(item.rank, ASSETS[item.assetIndex])} to the ${ASSETS[item.assetIndex].name} deck for ${formatMoney(item.cost)}.`, 'success');
+      renderCampaignShop();
+      renderAll();
+    }
+
+    function getCampaignPassiveSaleValue(card) {
+      const price = Math.max(0, Number(card.purchasePrice ?? card.shopCost) || 0);
+      return Number((price * 0.5).toFixed(2));
+    }
+
+    function sellCampaignPassive(uid) {
+      if (!gameState || gameState.gameMode !== 'campaign' || !gameState.campaign || gameState.gameOver) return;
+      const modal = document.getElementById('campaignShopModal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      const human = gameState.players[0];
+      const index = (human.passiveSlots || []).findIndex(card => card && card.uid === uid);
+      if (index === -1 || human.passiveSlots[index].undiscardable) return;
+      const [card] = human.passiveSlots.splice(index, 1);
+      const proceeds = getCampaignPassiveSaleValue(card);
+      human.cash = Number((human.cash + proceeds).toFixed(2));
+      addLog(`💵 ${human.name} sold ${card.modifierTier} ${card.name} for ${formatMoney(proceeds)}.`, 'success');
       renderCampaignShop();
       renderAll();
     }
@@ -4256,7 +4590,7 @@
       if (!gameState || gameState.gameMode !== 'campaign') return;
       const human = gameState.players[0];
       const index = (human.passiveSlots || []).findIndex(card => card && card.uid === uid);
-      if (index === -1) return;
+      if (index === -1 || human.passiveSlots[index].undiscardable) return;
       const [card] = human.passiveSlots.splice(index, 1);
       addLog(`♻️ ${human.name} scrapped ${card.modifierTier} ${card.name}. The passive slot is now open.`, 'warning');
       renderCampaignShop();
@@ -4695,13 +5029,15 @@
         gameState.players.forEach(p => {
           if (p.eliminated || (gameState.gameMode === 'campaign' && p.isAI)) return;
           const baseIncomeBlocked = gameState.gameMode === 'campaign' ? 100 : 1000;
-          const monthlyAllowance = getMonthlyAllowanceForTurn(t, p) - (p.sickTurn === t ? baseIncomeBlocked : 0);
+          const baseBlocked = p.sickTurn === t || (gameState.gameMode === 'campaign' && p.badPressTurn === t);
+          const monthlyAllowance = getMonthlyAllowanceForTurn(t, p) - (baseBlocked ? baseIncomeBlocked : 0);
           p.cash = Number((p.cash + monthlyAllowance).toFixed(2));
           p.currentTurnIncome = Number(((p.currentTurnIncome || 0) + monthlyAllowance).toFixed(2));
-          recordTurnRecapEntry(p, 'extraIncome', p.sickTurn === t
-            ? `Sick Day: no base allowance in month ${t}; other recurring income is ${formatMoney(monthlyAllowance)}.`
+          recordTurnRecapEntry(p, 'extraIncome', baseBlocked
+            ? `${p.sickTurn === t ? 'Sick Day' : 'Bad Press'}: no base allowance in month ${t}; other recurring income is ${formatMoney(monthlyAllowance)}.`
             : `Month ${t} Allowance: +${formatMoney(monthlyAllowance)}`);
-          applyHeldIncomeCardsAtTurnStart(p, t);
+          const heldIncome = applyHeldIncomeCardsAtTurnStart(p, t);
+          applyCampaignIncomeMultipliers(p, monthlyAllowance + heldIncome);
         });
         addLog(`💵 Month ${t} (Turn ${t}): Active players receive their monthly allowance and held income card payouts.`, 'info');
       }
@@ -4824,16 +5160,6 @@
           recordTurnRecapEntry(player, 'cardsAgainst', 'The Bank forced you to discard and redraw your entire hand.');
         });
         splashEvents.push('Active players without card-effect immunity discarded and redrew their hands.');
-      }
-
-      if (drawn.bankruptcyRule) {
-        const activePlayers = gameState.players.filter(player =>
-          !player.eliminated && !player.dayOffProtected && !isCampaignSaboteur(player));
-        if (activePlayers.length > 0) {
-          const target = activePlayers[Math.floor(Math.random() * activePlayers.length)];
-          declarePlayerBankruptcy(target, null, false);
-          splashEvents.push(`${target.name} was selected by the Bank to declare bankruptcy.`);
-        }
       }
 
       if (drawn.shortingRule || drawn.longingRule) {
@@ -5748,15 +6074,17 @@
         const removedSummary = [];
         ASSETS.forEach((asset, assetIndex) => {
           const current = new Set(excluded[assetIndex] || []);
-          const candidates = Array.from({ length: 20 }, (_, index) => index + 1)
-            .filter(value => !current.has(value) && (card.pruneMode !== 'negative' || value <= 10));
+          const remaining = Array.from({ length: MARKET_DECK_SIZE }, (_, index) => index + 1)
+            .filter(value => !current.has(value));
+          const candidates = remaining.filter(value => card.pruneMode !== 'negative' || getBaseCardPercent(value) < 0);
+          if (remaining.length <= 1) return;
           if (candidates.length === 0) return;
           const removedCard = candidates[Math.floor(Math.random() * candidates.length)];
           excluded[assetIndex] = [...current, removedCard];
-          removedSummary.push(`${asset.name} #${removedCard}`);
+          gameState.optionDecks[assetIndex] = gameState.optionDecks[assetIndex].filter(value => value !== removedCard);
+          removedSummary.push(`${asset.name} ${formatMarketCard(removedCard, asset)}`);
         });
         removeHandCardWithAnimation(player, idx);
-        reshuffleAllOptionDecks();
         addLog(`✂️ ${player.name} played ${card.name}: removed ${removedSummary.join(', ')} from this ante's stock decks.`, 'success');
         renderAll();
         return;
@@ -6729,11 +7057,25 @@
       return true;
     }
 
+    function chooseCampaignBossAttack() {
+      const lastHalt = gameState.campaign.lastTradingHaltTurn;
+      const eligible = CAMPAIGN_BOSS_ATTACKS.filter(attack =>
+        attack.effect !== 'trading_halt' || !Number.isInteger(lastHalt) || gameState.turn - lastHalt > 3
+      );
+      const roll = Math.random() * eligible.reduce((total, attack) => total + (attack.weight || 1), 0);
+      let cumulative = 0;
+      return eligible.find(attack => {
+        cumulative += attack.weight || 1;
+        return roll < cumulative;
+      }) || eligible[eligible.length - 1];
+    }
+
     function playCampaignBossAttack(ai) {
       if (!gameState || gameState.gameMode !== 'campaign' || !ai || ai.id === 0) return;
       const human = gameState.players[0];
-      const attackIndex = Math.floor(Math.random() * CAMPAIGN_BOSS_ATTACKS.length);
-      const attack = CAMPAIGN_BOSS_ATTACKS[attackIndex];
+      const attack = chooseCampaignBossAttack();
+      const attackIndex = CAMPAIGN_BOSS_ATTACKS.indexOf(attack);
+      if (attack.effect === 'trading_halt') gameState.campaign.lastTradingHaltTurn = gameState.turn;
       let detail = attack.desc;
       if (human.dayOffProtected) {
         detail = `${human.name}'s protection blocked the attack.`;
@@ -6772,7 +7114,7 @@
         human.cash = Number((human.cash - amount).toFixed(2));
         ai.cash = Number((ai.cash + amount).toFixed(2));
         detail = `${ai.name} transferred ${formatMoney(amount)} from ${human.name}.`;
-      } else if (attackIndex === 1) {
+      } else if (attack.effect === 'trading_halt') {
         human.tradingHaltTurn = gameState.turn + 1;
         detail = `${human.name} will be unable to trade next turn.`;
       } else if (attackIndex === 2) {
@@ -6780,9 +7122,9 @@
         human.cash = Number((human.cash - amount).toFixed(2));
         ai.cash = Number((ai.cash + amount).toFixed(2));
         detail = `${ai.name} seized ${formatMoney(amount)} in the audit.`;
-      } else if (attackIndex === 3) {
-        human.gameIncomeModifier = Number(((Number(human.gameIncomeModifier) || 0) - 200).toFixed(2));
-        detail = `${human.name}'s monthly income is now ${formatMoney(getMonthlyAllowanceForTurn(gameState.turn, human))}.`;
+      } else if (attack.effect === 'bad_press') {
+        human.badPressTurn = gameState.turn + 1;
+        detail = `${human.name} loses the $100 base allowance next turn; passive income is unaffected.`;
       } else {
         const assetIndex = human.shares.findIndex((quantity, index) =>
           quantity === Math.max(...human.shares) && quantity > 0);
@@ -7017,28 +7359,82 @@
     /* ----------------------------------------------------------------------- */
     /* 6.10 END-OF-TURN MARKET RESOLUTION & 4-DECK CINEMATIC ANIMATION         */
     /* ----------------------------------------------------------------------- */
+    function createCampaignMarketDiscardRules() {
+      if (!gameState || gameState.gameMode !== 'campaign') return [];
+      const human = gameState.players[0];
+      return (human && human.passiveSlots || [])
+        .filter(card => card && (card.effect === 'discard_random' || card.effect === 'discard_ace'))
+        .map(card => ({
+          card,
+          randomAsset: card.effect === 'discard_random' ? Math.floor(Math.random() * ASSETS.length) : null,
+          attemptedAssets: new Set()
+        }));
+    }
+
+    function drawCampaignMarketCard(assetIndex, rules) {
+      let drawn = drawFromOptionDeck(assetIndex);
+      rules.forEach(rule => {
+        const card = rule.card;
+        const eligible = card.effect === 'discard_random'
+          ? rule.randomAsset === assetIndex
+          : drawn === 1;
+        if (!eligible || rule.attemptedAssets.has(assetIndex)) return;
+        rule.attemptedAssets.add(assetIndex);
+        const chance = Math.min(1, card.chance * (Number(card.finishMultiplier) || 1));
+        if (Math.random() >= chance) return;
+        const discarded = drawn;
+        drawn = drawFromOptionDeck(assetIndex);
+        addLog(`🃏 ${card.name} discarded ${formatMarketCard(discarded, ASSETS[assetIndex])} and drew ${formatMarketCard(drawn, ASSETS[assetIndex])}.`, 'event');
+      });
+      return drawn;
+    }
+
+    function getCampaignMarketBonuses(rawRolls) {
+      const bonuses = ASSETS.map(() => 0);
+      if (!gameState || gameState.gameMode !== 'campaign') return bonuses;
+      const human = gameState.players[0];
+      (human && human.passiveSlots || []).forEach(card => {
+        if (!card || card.effect !== 'cross_asset_seven') return;
+        const rate = card.rate * (Number(card.finishMultiplier) || 1);
+        rawRolls.forEach((rank, sourceIndex) => {
+          if (rank !== 7) return;
+          bonuses.forEach((value, targetIndex) => {
+            if (sourceIndex !== targetIndex) bonuses[targetIndex] = value + rate;
+          });
+          addLog(`🎰 ${card.name}: ${formatMarketCard(rank, ASSETS[sourceIndex])} added +${(rate * 100).toFixed(1)}% to the other assets.`, 'success');
+        });
+      });
+      return bonuses;
+    }
+
     function resolveMarketTurn() {
       if (!gameState || isRollingDice) return;
       const t = gameState.turn;
       const drawCard = gameState.activeDrawCard;
       const globalMod = drawCard ? (drawCard.rollMod || 0) : 0;
+      if (gameState.gameMode === 'campaign') {
+        const human = gameState.players[0];
+        if (human) human.lastMarketShares = [...human.shares];
+      }
 
       const rawRolls = [];
       const effectiveRolls = [];
+      const discardRules = createCampaignMarketDiscardRules();
       for (let i = 0; i < 4; i++) {
-        const card1 = drawFromOptionDeck(i);
+        const card1 = drawCampaignMarketCard(i, discardRules);
         let drawn = card1;
         if (drawCard && drawCard.crashRule) {
-          const card2 = drawFromOptionDeck(i);
+          const card2 = drawCampaignMarketCard(i, discardRules);
           drawn = Math.min(card1, card2);
         }
         rawRolls.push(drawn);
-        effectiveRolls.push(clamp(drawn + globalMod, 1, 20));
+        effectiveRolls.push(clamp(drawn + globalMod, 1, MARKET_DECK_SIZE));
       }
 
       const prevNetWorths = gameState.players.map(p => calculateNetWorth(p));
       const prevStockValues = gameState.players.map(p => calculateStockValue(p));
       gameState.prevPrices = [...gameState.prices];
+      const passiveBonuses = getCampaignMarketBonuses(rawRolls);
 
       const cvs = ASSETS.map((asset, idx) => {
         const basePct = getBaseCardPercent(effectiveRolls[idx]);
@@ -7055,7 +7451,7 @@
           cv = 0;
           addLog(`📵 Regulatory Blackout suppressed the positive ${ASSETS[idx].name} market draw.`, 'warning');
         }
-        return Number(cv.toFixed(6));
+        return Number((cv + passiveBonuses[idx]).toFixed(6));
       });
 
       for (let i = 0; i < 4; i++) {
@@ -7093,8 +7489,7 @@
       });
 
       gameState.lastRollSummary = { turn: t, rawRolls, globalMod, effectiveRolls, cvs };
-      reshuffleAllOptionDecks();
-      addLog(`🃏 Turn ${t} 4-Deck Draw completed & all decks reshuffled.`, 'roll');
+      addLog(`🃏 Turn ${t} 4-Deck Draw completed.`, 'roll');
 
       renderAll();
       playFourDiceRollAnimation({
@@ -7208,6 +7603,7 @@
 
       grid.className = 'mt-4 grid grid-cols-2 md:grid-cols-4 gap-3 items-stretch';
       grid.innerHTML = ASSETS.map((asset, idx) => {
+        const raw = rollData.rawRolls[idx];
         const eff = rollData.effectiveRolls[idx];
         const cv = rollData.cvs[idx];
         const pct = Number((cv * 100).toFixed(2));
@@ -7230,7 +7626,7 @@
         return `
           <div id="deckSlot_${idx}" style="--merge-x:0px; --merge-rot:${mergeRot}deg; --pile-y:${pileY}px; --pile-rot:${pileRot}deg; --peel-x:${peelX}px; --fly-dx:${flyVec.dx}px; --fly-dy:${flyVec.dy}px; --fly-rot:${flyVec.rot}deg; z-index:${10 + idx};" class="flex flex-col items-center min-w-0 relative">
             <div id="deckSlotLabel_${idx}" class="text-[11px] font-extrabold uppercase tracking-wider mb-1.5 flex items-center justify-center gap-1 transition-opacity duration-300 truncate max-w-full" style="color:${asset.color}">
-              <span class="truncate">${asset.optionLabel} • ${asset.name.split(' ')[0]}</span>
+              <span class="truncate">${asset.suit} ${asset.optionLabel} • ${asset.name.split(' ')[0]}</span>
             </div>
 
             <div id="deckPileContainer_${idx}" class="relative w-full max-w-[165px] h-56 perspective-1000 select-none">
@@ -7265,15 +7661,16 @@
                         <span class="px-1.5 py-0.5 rounded border text-[8px] font-mono font-extrabold uppercase tracking-wider ${art.badgeBg}">
                           ${art.tierLabel}
                         </span>
-                        <span class="font-mono text-xs font-extrabold text-white">#${eff}</span>
+                        <span class="font-mono text-sm font-extrabold" style="color:${asset.suitColor}">${formatMarketCard(raw, asset)}</span>
                       </div>
 
                       <div class="my-auto text-center py-1">
-                        <div class="text-2xl leading-none mb-1">${art.icon}</div>
+                        <div class="text-4xl leading-none mb-1" style="color:${asset.suitColor}">${asset.suit}</div>
                         ${art.svgArt}
                         <div class="font-mono text-base font-extrabold ${pctColor} mt-1 tabular-nums">
                           ${pct > 0 ? '+' : ''}${pct}%
                         </div>
+                        ${raw !== eff ? `<div class="text-[9px] font-mono text-slate-400">Adjusted: ${formatMarketCard(eff, asset)}</div>` : ''}
                       </div>
 
                       <div class="pt-1.5 border-t border-slate-800/90 text-center">
@@ -7295,7 +7692,7 @@
       progressBar.style.transition = 'none';
       progressBar.style.width = '0%';
       requestAnimationFrame(() => {
-        progressBar.style.transition = 'width 7600ms linear';
+        progressBar.style.transition = 'width 3450ms linear';
         progressBar.style.width = '100%';
       });
 
@@ -7313,141 +7710,15 @@
       }, 450);
       rollAnimationTimers.push(simultaneousFlipTimeout);
 
-      const flipBackTimeout = setTimeout(() => {
-        badgeEl.textContent = '🔄 Face-Down';
-        titleEl.textContent = 'Flipping Face-Down...';
-        playCardFoldSound();
-        for (let i = 0; i < 4; i++) {
-          const flipEl = document.getElementById(`deckCardFlip_${i}`);
-          if (flipEl) flipEl.classList.remove('card-flipped');
-        }
-      }, 3450);
-      rollAnimationTimers.push(flipBackTimeout);
-
-      const insertFromTopTimeout = setTimeout(() => {
-        badgeEl.textContent = '🔀 Shuffling Decks';
-        titleEl.textContent = 'Shuffling Cards Into Decks...';
-        playCardShuffleSound();
-        for (let i = 0; i < 4; i++) {
-          const drawWrap = document.getElementById(`deckDrawWrap_${i}`);
-          const under1 = document.getElementById(`deckUnderBack1_${i}`);
-          const under2 = document.getElementById(`deckUnderBack2_${i}`);
-          if (drawWrap) {
-            drawWrap.classList.remove('animate-card-draw', 'animate-card-insert-top');
-            void drawWrap.offsetWidth;
-            drawWrap.classList.add('animate-card-insert-top');
-          }
-          if (under1) under1.classList.add('animate-under-left');
-          if (under2) under2.classList.add('animate-under-right');
-        }
-      }, 4100);
-      rollAnimationTimers.push(insertFromTopTimeout);
-
-      const mergeDecksTimeout = setTimeout(() => {
-        badgeEl.textContent = '🤝 Merging Decks';
-        titleEl.textContent = 'Merging Into One Stack...';
-        playCardShuffleSound();
-        const gridRect = grid.getBoundingClientRect();
-        const gridCenterX = gridRect.left + gridRect.width / 2;
-        const gridCenterY = gridRect.top + gridRect.height / 2;
-
-        for (let i = 0; i < 4; i++) {
-          const under1 = document.getElementById(`deckUnderBack1_${i}`);
-          const under2 = document.getElementById(`deckUnderBack2_${i}`);
-          const slotEl = document.getElementById(`deckSlot_${i}`);
-          const labelEl = document.getElementById(`deckSlotLabel_${i}`);
-          if (under1) under1.classList.remove('animate-under-left');
-          if (under2) under2.classList.remove('animate-under-right');
-          if (labelEl) labelEl.classList.add('opacity-0');
-          if (slotEl) {
-            const slotRect = slotEl.getBoundingClientRect();
-            const slotCenterX = slotRect.left + slotRect.width / 2;
-            const slotCenterY = slotRect.top + slotRect.height / 2;
-            const dxToCenter = Math.round(gridCenterX - slotCenterX);
-            const dyToCenter = Math.round(gridCenterY - slotCenterY + (i - 1.5) * 2);
-            slotEl.style.setProperty('--merge-x', `${dxToCenter}px`);
-            slotEl.style.setProperty('--pile-y', `${dyToCenter}px`);
-            slotEl.classList.remove('animate-deck-merge');
-            void slotEl.offsetWidth;
-            slotEl.classList.add('animate-deck-merge');
-          }
-        }
-      }, 4750);
-      rollAnimationTimers.push(mergeDecksTimeout);
-
-      const flyOffStartTimeout = setTimeout(() => {
-        const totalRainCards = 76;
-        badgeEl.textContent = 'Making it Rain!';
-        titleEl.textContent = 'Clearing Remaining Cards...';
-
-        for (let i = 0; i < 4; i++) {
-          const slotEl = document.getElementById(`deckSlot_${i}`);
-          if (slotEl) slotEl.classList.add('hidden');
-        }
-
-        grid.className = 'mt-4 relative mx-auto w-40 h-56 flex items-center justify-center pointer-events-none select-none';
-
-        let rainLayer = document.getElementById('mergedRainStackLayer');
-        if (!rainLayer) {
-          rainLayer = document.createElement('div');
-          rainLayer.id = 'mergedRainStackLayer';
-          rainLayer.className = 'relative w-full h-full flex items-center justify-center pointer-events-none select-none';
-          grid.appendChild(rainLayer);
-        }
-
-        const cardFragments = [];
-        for (let r = 0; r < totalRainCards; r++) {
-          const zIdx = totalRainCards - r;
-          const startY = ((r % 6) - 2.5) * 1.2;
-          const startRot = ((r % 5) - 2) * 1.4;
-          const angle = ((r * 137.5) % 360) * (Math.PI / 180);
-          const dist = 360 + (r % 5) * 45;
-          const dx = Math.round(Math.cos(angle) * dist);
-          const dy = Math.round(Math.sin(angle) * dist + 140);
-          const rot = Math.round(((r % 2 === 0 ? 1 : -1) * (24 + (r % 28))));
-
-          cardFragments.push(`
-            <div id="rainDeckCard_${r}" style="z-index:${zIdx}; --rain-start-y:${startY}px; --rain-start-rot:${startRot}deg; --rain-dx:${dx}px; --rain-dy:${dy}px; --rain-rot:${rot}deg;" class="absolute inset-0 rounded-xl border-2 border-slate-200 shadow-xl card-back-pattern p-2 flex flex-col items-center justify-between">
-              <div class="w-full flex items-center justify-between px-1 text-[8px] font-mono font-extrabold text-amber-300 z-10">
-                <span class="w-3.5 h-3.5 rounded-full border border-amber-400 bg-emerald-950/90 flex items-center justify-center">$</span>
-                <span class="font-mono text-[8px] text-amber-200/80">${r + 1}/76</span>
-                <span class="w-3.5 h-3.5 rounded-full border border-amber-400 bg-emerald-950/90 flex items-center justify-center">$</span>
-              </div>
-              <div class="my-auto w-11 h-11 rounded-full border-2 border-amber-300 bg-emerald-950/90 flex items-center justify-center z-10">
-                <span class="font-mono text-xl font-extrabold text-amber-300">$</span>
-              </div>
-              <div class="w-full flex items-center justify-between px-1 text-[8px] font-mono font-extrabold text-amber-300 z-10">
-                <span class="w-3.5 h-3.5 rounded-full border border-amber-400 bg-emerald-950/90 flex items-center justify-center">$</span>
-                <span class="w-3.5 h-3.5 rounded-full border border-amber-400 bg-emerald-950/90 flex items-center justify-center">$</span>
-              </div>
-            </div>
-          `);
-        }
-        rainLayer.innerHTML = cardFragments.join('');
-
-        const stepMs = 26;
-        for (let r = 0; r < totalRainCards; r++) {
-          const cardTimer = setTimeout(() => {
-            const cardEl = document.getElementById(`rainDeckCard_${r}`);
-            if (cardEl) cardEl.classList.add('animate-merged-rain-card');
-            if (r % 18 === 0) playCardFoldSound();
-          }, r * stepMs);
-          rollAnimationTimers.push(cardTimer);
-        }
-      }, 5350);
-      rollAnimationTimers.push(flyOffStartTimeout);
-
       const finishTimeout = setTimeout(() => {
         try {
           rollAnimationTimers.forEach(id => clearInterval(id));
-          const rainLayer = document.getElementById('mergedRainStackLayer');
-          if (rainLayer) rainLayer.remove();
           overlay.classList.add('hidden');
           if (typeof onComplete === 'function') onComplete();
         } finally {
           isRollingDice = false;
         }
-      }, 7600);
+      }, 3450);
       rollAnimationTimers.push(finishTimeout);
     }
 
@@ -8098,11 +8369,15 @@
               <div class="min-h-[4.5rem] rounded-lg border bg-slate-950/90 p-2 flex flex-col justify-between" style="border-color:${card.modifierColor}">
                 <div class="flex items-start justify-between gap-1">
                   <span class="text-lg">${card.icon}</span>
-                  <button type="button" onclick="scrapCampaignPassive('${card.uid}')" class="text-[9px] text-rose-400 hover:text-rose-300" title="Open this slot">Scrap</button>
+                  ${card.undiscardable
+                    ? '<span class="text-[9px] text-slate-400" title="Cannot be scrapped">Locked</span>'
+                    : `<button type="button" onclick="scrapCampaignPassive('${card.uid}')" class="text-[9px] text-rose-400 hover:text-rose-300" title="Open this slot">Scrap</button>`}
                 </div>
                 <div>
                   <div class="text-[10px] font-extrabold text-white truncate">${card.name}</div>
-                  <div class="text-[9px] font-mono" style="color:${card.modifierColor}">${card.modifierTier} • +${formatMoney(card.gameIncomeDelta)}/turn</div>
+                  <div class="text-[9px] font-mono" style="color:${card.modifierColor}">${card.modifierTier}</div>
+                  <div class="text-[9px] leading-snug text-slate-300">${getCampaignPassiveDescription(card)}</div>
+                  ${card.finishName ? `<div class="text-[9px] font-bold" style="color:${card.finishColor}" title="${card.finishDescription}">${card.finishName}</div>` : ''}
                 </div>
               </div>`;
           }).join('');
@@ -8583,6 +8858,38 @@
       switchTopSectionTab();
     }
 
+    function showDeckContents(trigger, assetIndex) {
+      const popover = document.getElementById('deckContentsPopover');
+      if (!popover || !gameState || !ASSETS[assetIndex]) return;
+      const deck = Array.isArray(gameState.optionDecks[assetIndex]) ? gameState.optionDecks[assetIndex] : [];
+      const cards = [...deck].sort((first, second) => first - second);
+      popover.innerHTML = `
+        <div class="text-xs font-bold text-white"><span style="color:${ASSETS[assetIndex].suitColor}">${ASSETS[assetIndex].suit}</span> ${ASSETS[assetIndex].name} • ${ASSETS[assetIndex].suitName}</div>
+        <div class="mt-1 text-[10px] text-slate-400">${cards.length} card${cards.length === 1 ? '' : 's'} remaining</div>
+        ${cards.length
+          ? `<div class="deck-contents-cards">${cards.map(card => `<span class="deck-contents-card" style="color:${ASSETS[assetIndex].suitColor}">${formatMarketCard(card, ASSETS[assetIndex])}</span>`).join('')}</div>`
+          : '<div class="mt-2 text-[10px] text-amber-300">Empty. Reshuffles on the next draw.</div>'}
+      `;
+      popover.classList.add('is-open');
+      popover.setAttribute('aria-hidden', 'false');
+      const triggerRect = trigger.getBoundingClientRect();
+      const popoverRect = popover.getBoundingClientRect();
+      const left = clamp(triggerRect.left, 8, Math.max(8, window.innerWidth - popoverRect.width - 8));
+      const below = triggerRect.bottom + 8;
+      const top = below + popoverRect.height <= window.innerHeight - 8
+        ? below
+        : clamp(triggerRect.top - popoverRect.height - 8, 8, Math.max(8, window.innerHeight - popoverRect.height - 8));
+      popover.style.left = `${left}px`;
+      popover.style.top = `${top}px`;
+    }
+
+    function hideDeckContents() {
+      const popover = document.getElementById('deckContentsPopover');
+      if (!popover) return;
+      popover.classList.remove('is-open');
+      popover.setAttribute('aria-hidden', 'true');
+    }
+
     function renderMarketRollStation() {
       const grid = document.getElementById('fourDiceGrid');
       const label = document.getElementById('lastRollTurnLabel');
@@ -8590,17 +8897,18 @@
       const subtext = document.getElementById('d20Subtext');
       if (!grid || !gameState) return;
 
+      hideDeckContents();
       const summary = gameState.lastRollSummary;
       if (!summary) {
         label.textContent = `Turn ${gameState.turn}`;
-        grid.innerHTML = ASSETS.map(asset => `
-          <div class="p-1.5 rounded bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-1.5 min-w-0 overflow-hidden">
+        grid.innerHTML = ASSETS.map((asset, index) => `
+          <button type="button" aria-describedby="deckContentsPopover" aria-label="${asset.name} ${asset.suitName} deck contents" onmouseenter="showDeckContents(this, ${index})" onmouseleave="hideDeckContents()" onfocus="showDeckContents(this, ${index})" onblur="hideDeckContents()" onclick="showDeckContents(this, ${index})" class="p-1.5 rounded bg-slate-900/90 border border-slate-800 hover:border-amber-500/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400 flex items-center justify-between gap-1.5 min-w-0 overflow-hidden text-left">
             <div class="min-w-0 flex-1">
-              <div class="text-[10px] font-bold truncate" style="color:${asset.color}">${asset.name}</div>
-              <div class="text-[9px] text-slate-500 truncate">${asset.riskMultiplier}×</div>
+              <div class="text-[10px] font-bold truncate" style="color:${asset.color}">${asset.suit} ${asset.name}</div>
+              <div class="text-[9px] text-slate-500 truncate">${asset.riskMultiplier}× • ${gameState.optionDecks[index].length} left</div>
             </div>
-            <div class="w-6 h-7 rounded bg-slate-950 border border-slate-700 flex items-center justify-center font-mono text-[10px] font-bold text-slate-500 shrink-0">🃏</div>
-          </div>
+            <div class="w-6 h-7 rounded bg-slate-950 border border-slate-700 flex items-center justify-center font-mono text-base font-bold shrink-0" style="color:${asset.suitColor}">${asset.suit}</div>
+          </button>
         `).join('');
         headline.textContent = '4 Decks Ready';
         subtext.textContent = '';
@@ -8614,15 +8922,15 @@
         const pct = Number((summary.cvs[i] * 100).toFixed(2));
         const pctColor = pct > 0 ? 'text-emerald-400' : (pct < 0 ? 'text-rose-400' : 'text-slate-400');
         return `
-          <div class="p-1.5 rounded bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-1.5 min-w-0 overflow-hidden">
+          <button type="button" aria-describedby="deckContentsPopover" aria-label="${asset.name} ${asset.suitName} deck contents" onmouseenter="showDeckContents(this, ${i})" onmouseleave="hideDeckContents()" onfocus="showDeckContents(this, ${i})" onblur="hideDeckContents()" onclick="showDeckContents(this, ${i})" class="p-1.5 rounded bg-slate-900/90 border border-slate-800 hover:border-amber-500/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400 flex items-center justify-between gap-1.5 min-w-0 overflow-hidden text-left">
             <div class="min-w-0 flex-1">
-              <div class="text-[10px] font-bold truncate" style="color:${asset.color}">${asset.name}</div>
-              <div class="text-[9px] font-mono ${pctColor} font-bold truncate">${pct > 0 ? '+' : ''}${pct}%</div>
+              <div class="text-[10px] font-bold truncate" style="color:${asset.color}">${asset.suit} ${asset.name}</div>
+              <div class="text-[9px] font-mono ${pctColor} font-bold truncate">${pct > 0 ? '+' : ''}${pct}% • ${gameState.optionDecks[i].length} left</div>
             </div>
-            <div class="px-1.5 h-7 rounded bg-slate-950 border border-amber-500/40 flex items-center justify-center font-mono text-[11px] font-extrabold text-amber-300 shrink-0" title="${raw !== eff ? `Drawn #${raw} → #${eff}` : `Card #${eff}`}">
-              #${eff}
+            <div class="px-1.5 h-7 rounded bg-slate-950 border border-amber-500/40 flex items-center justify-center font-mono text-[11px] font-extrabold shrink-0" style="color:${asset.suitColor}" title="${raw !== eff ? `Drawn ${formatMarketCard(raw, asset)} → ${formatMarketCard(eff, asset)}` : `Card ${formatMarketCard(eff, asset)}`}">
+              ${formatMarketCard(raw, asset)}
             </div>
-          </div>
+          </button>
         `;
       }).join('');
 
@@ -8991,6 +9299,8 @@
       addLog,
       selectCampaignUpgrade,
       purchaseCampaignShopItem,
+      purchaseCampaignStockShopItem,
+      sellCampaignPassive,
       scrapCampaignPassive,
       refreshCampaignShop,
       closeCampaignShop

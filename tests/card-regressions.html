@@ -30,6 +30,235 @@
             return gameState.players;
           };
 
+          const marketDeck = createShuffledDeck();
+          assert(!DRAW_CARDS.some(card => card.id === 'bankruptcy_wave' || card.bankruptcyRule) &&
+            playercarddeck.some(card => card.id === 'i_declare_bankruptcy'),
+            'The Bank cannot force bankruptcy, while the player bankruptcy card remains available');
+          assert(marketDeck.length === 13 && new Set(marketDeck).size === 13 &&
+            marketDeck.every(rank => rank >= 1 && rank <= 13), 'Market deck has one of each rank');
+          assert(formatMarketCard(1, ASSETS[0]) === 'A♣' && formatMarketCard(11, ASSETS[1]) === 'J♥' &&
+            formatMarketCard(12, ASSETS[2]) === 'Q♠' && formatMarketCard(13, ASSETS[3]) === 'K♦',
+            'Market cards show the correct suit and face rank');
+          assert(getBaseCardPercent(1) === -0.03 && getBaseCardPercent(7) === 0 && getBaseCardPercent(13) === 0.03 &&
+            marketDeck.every(rank => Math.abs(getBaseCardPercent(rank) + getBaseCardPercent(14 - rank)) < 0.000001),
+            'Ace through King use a balanced curve with a neutral seven');
+          let [deckPlayer] = setup();
+          const analyticsDropdown = document.getElementById('sectionPanel_analytics');
+          const deckRulesDropdown = document.getElementById('deckRulesDropdown');
+          assert(analyticsDropdown && !analyticsDropdown.open && deckRulesDropdown && !deckRulesDropdown.open,
+            'Analytics and deck rules start collapsed');
+          const originalRenderChart = renderChart;
+          const originalAnimationFrame = window.requestAnimationFrame;
+          let chartRedraws = 0;
+          renderChart = () => { chartRedraws++; };
+          window.requestAnimationFrame = callback => callback();
+          analyticsDropdown.ontoggle.call({ open: true });
+          analyticsDropdown.ontoggle.call({ open: false });
+          assert(chartRedraws === 1, 'Opening analytics redraws the chart after layout');
+          renderChart = originalRenderChart;
+          window.requestAnimationFrame = originalAnimationFrame;
+          gameState.gameMode = 'campaign';
+          gameState.campaign = { stockDeckExclusions: [[1], [], [], []] };
+          gameState.optionDecks = [[4, 3, 2], [5], [6], [7]];
+          renderMarketRollStation();
+          const deckButtons = document.querySelectorAll('#fourDiceGrid button');
+          const deckPopover = document.getElementById('deckContentsPopover');
+          assert(deckButtons.length === 4 && deckButtons[0].textContent.includes('3 left'),
+            'Deck station shows each remaining card count');
+          showDeckContents(deckButtons[0], 0);
+          assert([...deckPopover.querySelectorAll('.deck-contents-card')].map(card => card.textContent).join(',') === '2♣,3♣,4♣' &&
+            gameState.optionDecks[0].join(',') === '4,3,2', 'Deck preview sorts cards without changing draw order');
+          assert(drawFromOptionDeck(0) === 2 && drawFromOptionDeck(0) === 3 &&
+            gameState.optionDecks[0].join(',') === '4', 'Stock draws consume the existing deck');
+          assert(drawFromOptionDeck(1) === 5 && gameState.optionDecks[1].length === 0,
+            'Last stock card is drawn before the deck refills');
+          showDeckContents(deckButtons[1], 1);
+          assert(deckPopover.textContent.includes('Empty. Reshuffles on the next draw.'),
+            'Empty deck preview explains the next draw');
+          gameState.lastRollSummary = { turn: 1, rawRolls: [2, 5, 6, 7], effectiveRolls: [2, 5, 6, 7], cvs: [0, 0, 0, 0], globalMod: 0 };
+          renderMarketRollStation();
+          assert(document.querySelector('#fourDiceGrid button').textContent.includes('1 left'),
+            'Deck counts update after a market draw');
+          drawFromOptionDeck(1);
+          assert(gameState.optionDecks[1].length === 12 && gameState.optionDecks[2].join(',') === '6',
+            'Only the empty stock deck refills on the next draw');
+          reshuffleAllOptionDecks();
+          assert(gameState.optionDecks[0].length === 12 && !gameState.optionDecks[0].includes(1) &&
+            gameState.optionDecks[1].length === 13, 'Ante reset shuffles all decks respecting exclusions');
+          gameState.optionDecks = [[2, 3, 4], [1, 2], [1, 2], [1, 2]];
+          deckPlayer.cardActionsUsed = 0;
+          deckPlayer.hand = [{ uid: 'prune', name: 'Prune', campaignCardType: 'stock_deck_prune' }];
+          const renderBeforePrune = renderAll;
+          renderAll = () => {};
+          Math.random = () => 0;
+          playDrawnCardFromHand('prune');
+          assert(gameState.optionDecks[0].join(',') === '3,4' && gameState.campaign.stockDeckExclusions[0].includes(2),
+            'Pruning removes the selected card without restoring cards already drawn');
+          renderAll = renderBeforePrune;
+
+          setup();
+          gameState.gameMode = 'campaign';
+          gameState.campaign = { stockDeckExclusions: [[], [], [], []], modifiers: [1, 1, 1, 1] };
+          gameState.activeDrawCard = { crashRule: true, rollMod: 3 };
+          gameState.optionDecks = [[12, 13], [1, 2], [4], [6, 7]];
+          const marketAnimation = playFourDiceRollAnimation;
+          renderAll = () => {};
+          playFourDiceRollAnimation = () => {};
+          resolveMarketTurn();
+          assert(gameState.lastRollSummary.rawRolls[0] === 12 && gameState.lastRollSummary.effectiveRolls[0] === 13 &&
+            gameState.lastRollSummary.rawRolls[1] === 1 && gameState.lastRollSummary.effectiveRolls[1] === 4,
+            'Market Crash takes the lower rank and banker modifiers stop at King');
+          assert(gameState.optionDecks[0].length === 0 && gameState.optionDecks[2].length === 12,
+            'Market Crash refills only a deck emptied between its two draws');
+          gameState.activeDrawCard = { rollMod: -3 };
+          gameState.optionDecks = [[1], [1], [1], [1]];
+          resolveMarketTurn();
+          assert(gameState.lastRollSummary.effectiveRolls.every(rank => rank === 1),
+            'Negative banker modifiers stop at Ace');
+
+          const campaignPlayer = gameState.players[0];
+          Math.random = () => 0.1;
+          const aceFilter = createCampaignPassive(CAMPAIGN_SHOP_CARDS.find(card => card.effect === 'discard_ace'));
+          const luckySeven = createCampaignPassive(CAMPAIGN_SHOP_CARDS.find(card => card.effect === 'cross_asset_seven'));
+          const cryptoCompound = createCampaignPassive(CAMPAIGN_SHOP_CARDS.find(card => card.effect === 'crypto_income'));
+          campaignPlayer.passiveSlots = [aceFilter, luckySeven, cryptoCompound];
+          campaignPlayer.shares = [0, 0, 0, 10];
+          campaignPlayer.costBasis = [0, 0, 0, 1000];
+          gameState.activeDrawCard = null;
+          gameState.prices = [100, 100, 100, 100];
+          gameState.optionDecks = [[7, 1], [7], [8], [9]];
+          Math.random = () => 0;
+          resolveMarketTurn();
+          assert(gameState.lastRollSummary.rawRolls.join(',') === '7,7,8,9' && gameState.optionDecks[0].length === 0,
+            'Ace Filter consumes the Ace and uses its replacement');
+          assert(gameState.lastRollSummary.cvs.map(value => value.toFixed(3)).join(',') === '0.020,0.020,0.048,0.088',
+            'Lucky Seven stacks cross-asset bonuses on the final draws');
+          assert(campaignPlayer.lastMarketShares[3] === 10, 'Market draw records Crypto holdings before liquidation');
+          gameState.activePlayerIndex = 0;
+          liquidateCampaignPortfolio(campaignPlayer);
+          const cashBeforeCompound = campaignPlayer.cash;
+          assert(applyCampaignIncomeMultipliers(campaignPlayer, 200) === 40 && campaignPlayer.cash === cashBeforeCompound + 40,
+            'Crypto Compound uses previous holdings after automatic liquidation');
+          campaignPlayer.lastMarketShares[3] = 100;
+          cryptoCompound.finishMultiplier = 0.5;
+          assert(applyCampaignIncomeMultipliers(campaignPlayer, 200) === 100,
+            'Crypto Compound respects its cap and Cardboard finish');
+          const mulligan = createCampaignPassive(CAMPAIGN_SHOP_CARDS.find(card => card.effect === 'discard_random'));
+          mulligan.finishMultiplier = 0.5;
+          campaignPlayer.passiveSlots = [mulligan];
+          gameState.optionDecks[1] = [8, 2];
+          Math.random = () => 0.4;
+          const discardRules = createCampaignMarketDiscardRules();
+          assert(drawCampaignMarketCard(1, discardRules) === 2 && gameState.optionDecks[1].join(',') === '8',
+            'Cardboard halves the random discard chance');
+          renderAll = renderBeforePrune;
+          playFourDiceRollAnimation = marketAnimation;
+
+          const [shopPlayer] = setup();
+          gameState.gameMode = 'campaign';
+          gameState.campaign = {
+            anteIndex: 0,
+            modifiers: [1, 1, 1, 1],
+            stockDeckExclusions: [[], [], [], []],
+            stockDeckAdditions: [[], [], [], []],
+            shopRefreshCost: 100,
+            shopRefreshCount: 0
+          };
+          shopPlayer.cash = 5000;
+          renderAll = () => {};
+          openCampaignShop();
+          const stockOffers = gameState.campaign.stockShopInventory;
+          const stockOffersBeforeRefresh = JSON.stringify(stockOffers);
+          assert(stockOffers.length === 3 && document.querySelectorAll('#campaignStockShopInventory button').length === 3,
+            'Shop offers three market cards');
+          refreshCampaignShop();
+          assert(JSON.stringify(gameState.campaign.stockShopInventory) === stockOffersBeforeRefresh,
+            'Refreshing passives does not change the market-card offers');
+          const stockOffer = stockOffers[0];
+          const stockDecksBeforePurchase = gameState.optionDecks.map(deck => [...deck]);
+          const cashBeforeStockPurchase = shopPlayer.cash;
+          shopPlayer.cash = stockOffer.cost - 0.01;
+          purchaseCampaignStockShopItem(0);
+          assert(!stockOffer.purchased && gameState.optionDecks[stockOffer.assetIndex].length === stockDecksBeforePurchase[stockOffer.assetIndex].length,
+            'Market-card purchase requires enough cash');
+          shopPlayer.cash = cashBeforeStockPurchase;
+          purchaseCampaignStockShopItem(0);
+          assert(stockOffer.purchased && shopPlayer.cash === cashBeforeStockPurchase - stockOffer.cost &&
+            gameState.campaign.stockDeckAdditions[stockOffer.assetIndex].join(',') === String(stockOffer.rank) &&
+            gameState.optionDecks[stockOffer.assetIndex].length === stockDecksBeforePurchase[stockOffer.assetIndex].length + 1 &&
+            gameState.optionDecks.every((deck, index) => index === stockOffer.assetIndex || deck.join(',') === stockDecksBeforePurchase[index].join(',')),
+            'Market-card purchase charges once and adds a card only to its matching deck');
+          const cashAfterStockPurchase = shopPlayer.cash;
+          purchaseCampaignStockShopItem(0);
+          refreshCampaignShop();
+          assert(shopPlayer.cash === cashAfterStockPurchase - 200 && stockOffers[0].purchased,
+            'Purchased market offers remain sold after passive refresh');
+          reshuffleAllOptionDecks();
+          assert(gameState.optionDecks[stockOffer.assetIndex].filter(rank => rank === stockOffer.rank).length === 2,
+            'Purchased market cards survive a reshuffle');
+          gameState.campaign.stockDeckExclusions[stockOffer.assetIndex] = [stockOffer.rank];
+          reshuffleAllOptionDecks();
+          assert(!gameState.optionDecks[stockOffer.assetIndex].includes(stockOffer.rank),
+            'Pruning temporarily excludes both the original and purchased copies');
+          gameState.campaign.stockDeckExclusions[stockOffer.assetIndex] = [];
+          reshuffleAllOptionDecks();
+          assert(gameState.optionDecks[stockOffer.assetIndex].filter(rank => rank === stockOffer.rank).length === 2,
+            'Purchased copies return when ante exclusions reset');
+          gameState.campaign.stockDeckExclusions[stockOffer.assetIndex] = [stockOffer.rank];
+          gameState.campaign.awaitingUpgrade = true;
+          selectCampaignUpgrade(0);
+          assert(gameState.campaign.anteIndex === 1 &&
+            gameState.campaign.stockDeckExclusions[stockOffer.assetIndex].length === 0 &&
+            gameState.optionDecks[stockOffer.assetIndex].filter(rank => rank === stockOffer.rank).length === 2 &&
+            gameState.campaign.stockShopInventory !== stockOffers && gameState.campaign.stockShopInventory.length === 3,
+            'Ante transition retains purchased cards and creates new fixed shop offers');
+          const passiveOffer = getCampaignShopItems()[0];
+          passiveOffer.template.undiscardable = false;
+          purchaseCampaignShopItem(passiveOffer.id);
+          const ownedPassive = shopPlayer.passiveSlots[0];
+          assert(ownedPassive.purchasePrice === passiveOffer.cost, 'Equipped passive remembers its scaled purchase price');
+          for (let index = 0; index < 4; index++) {
+            shopPlayer.passiveSlots.push({ ...ownedPassive, uid: `other-passive-${index}` });
+          }
+          renderCampaignShop();
+          assert(document.getElementById('campaignShopOwnedCount').textContent === '5 / 5' &&
+            document.getElementById('campaignShopInventory').textContent.includes('All 5 Slots Full'),
+            'A full loadout is visible and blocks new passive purchases');
+          ownedPassive.undiscardable = true;
+          renderCampaignShop();
+          const cashBeforeLockedSale = shopPlayer.cash;
+          sellCampaignPassive(ownedPassive.uid);
+          assert(shopPlayer.cash === cashBeforeLockedSale && shopPlayer.passiveSlots.length === 5 &&
+            document.getElementById('campaignShopOwnedPassives').textContent.includes('Cannot sell'),
+            'Heavy passives cannot be sold');
+          ownedPassive.undiscardable = false;
+          renderCampaignShop();
+          document.querySelector('#campaignShopOwnedPassives button').click();
+          assert(shopPlayer.passiveSlots.length === 4 &&
+            shopPlayer.cash === cashBeforeLockedSale + Number((passiveOffer.cost * 0.5).toFixed(2)) &&
+            document.getElementById('campaignShopOwnedCount').textContent === '4 / 5' &&
+            document.getElementById('campaignShopInventory').textContent.includes('Sold'),
+            'Selling pays half the purchase price, frees a slot, and marks the offer sold');
+          purchaseCampaignShopItem(passiveOffer.id);
+          assert(shopPlayer.passiveSlots.length === 4 && getCampaignPassiveSaleValue({ shopCost: 101 }) === 50.5,
+            'Sold offers cannot be bought again and older cards use their base price');
+          shopPlayer.cash = 10000;
+          renderCampaignShop();
+          const replacementOffer = getCampaignShopItems().find(item => item.id !== passiveOffer.id);
+          const replacementButton = [...document.querySelectorAll('#campaignShopInventory button')]
+            .find(button => button.getAttribute('onclick') === `purchaseCampaignShopItem('${replacementOffer.id}')`);
+          assert(replacementButton && !replacementButton.disabled, 'Selling unlocks other affordable shop offers');
+          replacementButton.click();
+          assert(shopPlayer.passiveSlots.length === 5 && shopPlayer.passiveSlots.some(card => card.uid === replacementOffer.id),
+            'The freed slot can be filled during the same shop visit');
+          document.getElementById('campaignShopModal').classList.add('hidden');
+          const cashAfterShopClosed = shopPlayer.cash;
+          purchaseCampaignStockShopItem(1);
+          sellCampaignPassive(shopPlayer.passiveSlots[0].uid);
+          assert(shopPlayer.cash === cashAfterShopClosed && shopPlayer.passiveSlots.length === 5,
+            'Market cards cannot be purchased and passives cannot be sold after leaving the shop');
+          renderAll = renderBeforePrune;
+
           for (const revealIndex of [null, 0, 1, 2]) {
             const [owner, nextOwner] = setup();
             const template = playercarddeck.find(card => card.id === 'nest_egg');
@@ -276,7 +505,7 @@
           player.costBasis = [300, 0, 0, 0];
           player.secretShares = [2, 0, 0, 0];
           player.secretCostBasis = [200, 0, 0, 0];
-          drawFromOptionDeck = () => 20;
+          drawFromOptionDeck = () => 13;
           playFourDiceRollAnimation = () => {};
           resolveMarketTurn();
           assert(player.turnProfitHistory[0] === 13.5, 'Scorecard shows actual wealth');
@@ -409,22 +638,77 @@
 
           Math.random = () => 0.1;
           const commonPassive = createCampaignPassive(CAMPAIGN_SHOP_CARDS[0]);
-          assert(commonPassive.modifierTier === 'Common' && commonPassive.gameIncomeDelta === 200,
-            'Common passives add flat income');
+          const uncommonPassive = createCampaignPassive(CAMPAIGN_SHOP_CARDS.find(card => card.id === 'passive_rental_unit'));
+          const legendaryPassive = createCampaignPassive(CAMPAIGN_SHOP_CARDS.find(card => card.id === 'passive_vending_empire'));
+          assert(commonPassive.modifierTier === 'Common' && commonPassive.gameIncomeDelta === 150 &&
+            legendaryPassive.modifierTier === 'Legendary' && legendaryPassive.gameIncomeDelta === 1400,
+            'Passives keep their fixed rarity and income');
+          Math.random = () => 0;
+          const commonOffers = chooseCampaignShopTemplates(3);
+          assert(commonOffers.every(card => card.rarity === 'Common') && new Set(commonOffers.map(card => card.id)).size === 3,
+            'Weighted shop selection offers distinct fixed-rarity cards');
           Math.random = () => 0.99;
-          const legendaryPassive = createCampaignPassive(CAMPAIGN_SHOP_CARDS[0]);
-          assert(legendaryPassive.modifierTier === 'Legendary' && legendaryPassive.gameIncomeDelta === 300,
-            'Legendary passives multiply base income');
-          player.passiveSlots = [commonPassive, legendaryPassive];
+          assert(createCampaignPassive(CAMPAIGN_SHOP_CARDS[0]).modifierTier === 'Common',
+            'Finishes do not change a passive rarity');
+          let passiveRolls;
+          const finishes = [
+            [0.49, '', 150, false],
+            [0.50, 'Holographic', 187.5, false],
+            [0.70, 'Shiny', 225, false],
+            [0.82, 'Galactic', 300, false],
+            [0.85, 'Heavy', 150, true],
+            [0.92, 'Cardboard', 75, false]
+          ];
+          const renderShop = renderCampaignShop;
+          renderCampaignShop = () => {};
+          finishes.forEach(([roll, name, income, locked]) => {
+            passiveRolls = [roll, 0.1];
+            Math.random = () => passiveRolls.shift();
+            const passive = createCampaignPassive(CAMPAIGN_SHOP_CARDS[0]);
+            assert(passive.finishName === name && passive.gameIncomeDelta === income && passive.undiscardable === locked,
+              `${name || 'Unmodified'} passive has the expected effect`);
+            player.passiveSlots = [passive];
+            scrapCampaignPassive(passive.uid);
+            assert(player.passiveSlots.length === (locked ? 1 : 0), `${name || 'Unmodified'} passive scrap behavior`);
+          });
+          renderCampaignShop = renderShop;
+          passiveRolls = [0.92, 0.1];
+          Math.random = () => passiveRolls.shift();
+          assert(createCampaignPassive({ ...CAMPAIGN_SHOP_CARDS[0], gameIncomeDelta: 151 }).gameIncomeDelta === 75.5,
+            'Cardboard preserves fractional-dollar income');
+          player.passiveSlots = [commonPassive, uncommonPassive];
           const passiveCash = player.cash;
           applyHeldIncomeCardsAtTurnStart(player, gameState.turn);
-          assert(player.cash === passiveCash + 500 && player.passiveSlots.length === 2,
+          assert(player.cash === passiveCash + 375 && player.passiveSlots.length === 2,
             'Equipped passives persist and pay each turn');
 
-          const capIndex = CAMPAIGN_BOSS_ATTACKS.findIndex(card => card.effect === 'investment_cap');
-          Math.random = () => (capIndex + 0.1) / CAMPAIGN_BOSS_ATTACKS.length;
+          const attackRoll = effect => {
+            const index = CAMPAIGN_BOSS_ATTACKS.findIndex(card => card.effect === effect);
+            const before = CAMPAIGN_BOSS_ATTACKS.slice(0, index).reduce((sum, card) => sum + (card.weight || 1), 0);
+            const total = CAMPAIGN_BOSS_ATTACKS.reduce((sum, card) => sum + (card.weight || 1), 0);
+            return (before + (CAMPAIGN_BOSS_ATTACKS[index].weight || 1) / 2) / total;
+          };
+          Math.random = () => attackRoll('trading_halt');
           playCampaignBossAttack(opponent);
-          assert(player.campaignInvestmentCapTurn === 2 && player.campaignInvestmentCap === 560,
+          assert(player.tradingHaltTurn === 2 && gameState.campaign.lastTradingHaltTurn === 1,
+            'Trading Halt still prevents trading on the next turn');
+          for (let turn = 2; turn <= 4; turn++) {
+            gameState.turn = turn;
+            for (let step = 0; step < 100; step++) {
+              Math.random = () => step / 100;
+              assert(chooseCampaignBossAttack().effect !== 'trading_halt', 'Trading Halt stays on cooldown');
+            }
+          }
+          gameState.turn = 5;
+          Math.random = () => attackRoll('trading_halt');
+          assert(chooseCampaignBossAttack().effect === 'trading_halt', 'Trading Halt returns after three cooldown turns');
+          gameState.turn = 1;
+          gameState.campaign.lastTradingHaltTurn = null;
+          player.tradingHaltTurn = null;
+
+          Math.random = () => attackRoll('investment_cap');
+          playCampaignBossAttack(opponent);
+          assert(player.campaignInvestmentCapTurn === 2 && player.campaignInvestmentCap === 510,
             'Capital Controls schedules a 40% net-worth purchase cap');
           gameState.turn = 2;
           player.currentTurnTradeOrders = [];
@@ -433,8 +717,7 @@
           assert(player.shares[0] === 5 && player.campaignInvestmentSpent === 500,
             'Capital Controls caps the total new campaign investment');
 
-          const blackoutIndex = CAMPAIGN_BOSS_ATTACKS.findIndex(card => card.effect === 'block_upside');
-          Math.random = () => (blackoutIndex + 0.1) / CAMPAIGN_BOSS_ATTACKS.length;
+          Math.random = () => attackRoll('block_upside');
           playCampaignBossAttack(opponent);
           assert(gameState.campaign.regulatoryBlackoutTurn === 2 &&
             gameState.campaign.regulatoryBlackoutAsset === 0, 'Regulatory Blackout targets the largest holding');
@@ -450,11 +733,37 @@
           player.costBasis = [1200, 0, 0, 0];
           opponent.shares = [0, 0, 0, 0];
           opponent.costBasis = [0, 0, 0, 0];
-          const squeezeIndex = CAMPAIGN_BOSS_ATTACKS.findIndex(card => card.effect === 'squeeze_position');
-          Math.random = () => (squeezeIndex + 0.1) / CAMPAIGN_BOSS_ATTACKS.length;
+          Math.random = () => attackRoll('squeeze_position');
           playCampaignBossAttack(opponent);
           assert(player.shares[0] === 9 && opponent.shares[0] === 3,
             'Margin Squeeze transfers 25% of the largest position');
+          gameState.turn = 1;
+          player.cash = 0;
+          player.shares = [0, 0, 0, 0];
+          player.costBasis = [0, 0, 0, 0];
+          player.gameIncomeModifier = 50;
+          player.currentTurnIncome = 0;
+          player.passiveSlots = [commonPassive];
+          opponent.isAI = true;
+          Math.random = () => attackRoll('bad_press');
+          playCampaignBossAttack(opponent);
+          assert(player.badPressTurn === 2 && player.gameIncomeModifier === 50,
+            'Bad Press schedules a temporary penalty without changing permanent income');
+          const originalSplash = showEventSplash;
+          showEventSplash = () => {};
+          advanceToNextHumanOrResolve = () => {};
+          const quietDraw = DRAW_CARDS.findIndex(card => card.id === 'financial_news_day');
+          Math.random = () => (quietDraw + 0.1) / DRAW_CARDS.length;
+          gameState.turn = 2;
+          startMonth(false);
+          assert(player.cash === 200 && player.gameIncomeModifier === 50,
+            'Bad Press blocks only the base allowance, leaving other income intact');
+          gameState.turn = 3;
+          startMonth(false);
+          assert(player.cash === 500 && player.gameIncomeModifier === 50,
+            'The full base allowance returns the following turn');
+          showEventSplash = originalSplash;
+          advanceToNextHumanOrResolve = advance;
           renderAll = render;
           Math.random = random;
 
