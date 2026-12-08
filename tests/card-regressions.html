@@ -387,7 +387,78 @@
           Math.random = () => (neutral + 0.1) / DRAW_CARDS.length;
           startMonth();
           assert(player.hand[0].bondValue === 200, 'Interest accrues during Day Off in Business Rivals');
-          return 'PASS: Nest Egg, Nepobaby, Incognito Mode, Shorting and A Day Off';
+
+          [player, opponent] = setup();
+          const render = renderAll;
+          renderAll = () => {};
+          gameState.gameMode = 'campaign';
+          gameState.campaign = {
+            anteIndex: 0,
+            lastBossCard: null,
+            regulatoryBlackoutAsset: null,
+            regulatoryBlackoutTurn: null
+          };
+          gameState.prices = [100, 200, 300, 400];
+          player.shares = [2, 1, 0, 0];
+          player.costBasis = [100, 100, 0, 0];
+          player.cash = 500;
+          gameState.stockFeeOwners = [null, null, null, null];
+          liquidateCampaignPortfolio(player);
+          assert(player.cash === 900 && player.shares.every(quantity => quantity === 0),
+            'Closing bell automatically sells the campaign portfolio');
+
+          Math.random = () => 0.1;
+          const commonPassive = createCampaignPassive(CAMPAIGN_SHOP_CARDS[0]);
+          assert(commonPassive.modifierTier === 'Common' && commonPassive.gameIncomeDelta === 200,
+            'Common passives add flat income');
+          Math.random = () => 0.99;
+          const legendaryPassive = createCampaignPassive(CAMPAIGN_SHOP_CARDS[0]);
+          assert(legendaryPassive.modifierTier === 'Legendary' && legendaryPassive.gameIncomeDelta === 300,
+            'Legendary passives multiply base income');
+          player.passiveSlots = [commonPassive, legendaryPassive];
+          const passiveCash = player.cash;
+          applyHeldIncomeCardsAtTurnStart(player, gameState.turn);
+          assert(player.cash === passiveCash + 500 && player.passiveSlots.length === 2,
+            'Equipped passives persist and pay each turn');
+
+          const capIndex = CAMPAIGN_BOSS_ATTACKS.findIndex(card => card.effect === 'investment_cap');
+          Math.random = () => (capIndex + 0.1) / CAMPAIGN_BOSS_ATTACKS.length;
+          playCampaignBossAttack(opponent);
+          assert(player.campaignInvestmentCapTurn === 2 && player.campaignInvestmentCap === 560,
+            'Capital Controls schedules a 40% net-worth purchase cap');
+          gameState.turn = 2;
+          player.currentTurnTradeOrders = [];
+          player.campaignInvestmentSpent = 0;
+          buyShares(0, 'MAX');
+          assert(player.shares[0] === 5 && player.campaignInvestmentSpent === 500,
+            'Capital Controls caps the total new campaign investment');
+
+          const blackoutIndex = CAMPAIGN_BOSS_ATTACKS.findIndex(card => card.effect === 'block_upside');
+          Math.random = () => (blackoutIndex + 0.1) / CAMPAIGN_BOSS_ATTACKS.length;
+          playCampaignBossAttack(opponent);
+          assert(gameState.campaign.regulatoryBlackoutTurn === 2 &&
+            gameState.campaign.regulatoryBlackoutAsset === 0, 'Regulatory Blackout targets the largest holding');
+
+          const rivalCash = opponent.cash;
+          const rivalShares = [...opponent.shares];
+          Math.random = () => 0.99;
+          playCampaignBossMarketCard(opponent);
+          assert(opponent.cash === rivalCash && opponent.shares.every((qty, index) => qty === rivalShares[index]),
+            'Campaign rival market cards manipulate prices without investing');
+
+          player.shares = [12, 0, 0, 0];
+          player.costBasis = [1200, 0, 0, 0];
+          opponent.shares = [0, 0, 0, 0];
+          opponent.costBasis = [0, 0, 0, 0];
+          const squeezeIndex = CAMPAIGN_BOSS_ATTACKS.findIndex(card => card.effect === 'squeeze_position');
+          Math.random = () => (squeezeIndex + 0.1) / CAMPAIGN_BOSS_ATTACKS.length;
+          playCampaignBossAttack(opponent);
+          assert(player.shares[0] === 9 && opponent.shares[0] === 3,
+            'Margin Squeeze transfers 25% of the largest position');
+          renderAll = render;
+          Math.random = random;
+
+          return 'PASS: Core cards, campaign auto-sale and boss hindrance cards';
         };
         document.getElementById('result').textContent =
           document.getElementById('game').contentWindow.eval(`(${run.toString()})()`);
